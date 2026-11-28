@@ -665,7 +665,7 @@ async function makePortraits() {
     scene.add(new THREE.HemisphereLight(0xffffff, 0x664466, 2.2));
     const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(2, 3, 4); scene.add(d);
     const gltf = await loadGLTF(CHARACTERS[id].model);
-    const c = new Character(gltf, { extraClips: await fighterClips(id) });
+    const c = new Character(gltf, { id, extraClips: await fighterClips(id) });
     c.root.rotation.y = 0.55;
     scene.add(c.root);
     c.root.updateMatrixWorld(true);

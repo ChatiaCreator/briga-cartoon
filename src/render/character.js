@@ -162,13 +162,15 @@ export function setReferenceRig(root) {
 
 // The models carry a "neutral_bone" outside the body hierarchy. Vertices weighted to it stay
 // behind when the body travels (lying down, lunging) and show up as long thin spikes, so
-// their weight goes to the strongest other bone of that vertex (or the hips).
+// redistribute the stray weight to a valid influence. If the neutral bone was the
+// only influence, borrow weights from the surrounding surface, not from the hips.
 function fixStrayWeights(mesh) {
   const bones = mesh.skeleton.bones;
   const stray = bones.findIndex((b) => /neutral_bone/i.test(b.name));
   if (stray < 0) return;
   const hips = bones.findIndex((b) => /Hips$/.test(b.name));
   const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
+  const unweighted = new Map();
   for (let v = 0; v < si.count; v++) {
     let lost = 0, best = -1, bestW = 0;
     for (let k = 0; k < 4; k++) {
@@ -178,14 +180,112 @@ function fixStrayWeights(mesh) {
     }
     if (!lost) continue;
     if (best >= 0) sw.setComponent(v, best, sw.getComponent(v, best) + lost);
-    else { si.setComponent(v, 0, hips); sw.setComponent(v, 0, 1); }
+    else unweighted.set(v, new Set());
+  }
+  if (unweighted.size) {
+    const positions = mesh.geometry.attributes.position;
+    const index = mesh.geometry.index;
+    const count = index?.count ?? positions.count;
+    for (let i = 0; i < count; i += 3) {
+      const a = index ? index.getX(i) : i;
+      const b = index ? index.getX(i + 1) : i + 1;
+      const c = index ? index.getX(i + 2) : i + 2;
+      unweighted.get(a)?.add(b).add(c);
+      unweighted.get(b)?.add(a).add(c);
+      unweighted.get(c)?.add(a).add(b);
+    }
+    const point = new THREE.Vector3(), neighborPoint = new THREE.Vector3();
+    const alreadyWeighted = [];
+    for (let v = 0; v < positions.count; v++) {
+      if (!unweighted.has(v)) alreadyWeighted.push(v);
+    }
+    for (const [v, neighbors] of unweighted) {
+      point.fromBufferAttribute(positions, v);
+      let source = -1, distance = Infinity;
+      const findClosest = (candidates) => {
+        for (const n of candidates) {
+          if (unweighted.has(n)) continue;
+          const d = point.distanceToSquared(neighborPoint.fromBufferAttribute(positions, n));
+          if (d < distance) { source = n; distance = d; }
+        }
+      };
+      findClosest(neighbors);
+      // UV seams and detached pieces may have no valid weight on adjacent triangles.
+      if (source < 0) findClosest(alreadyWeighted);
+      if (source >= 0) {
+        for (let k = 0; k < 4; k++) {
+          si.setComponent(v, k, si.getComponent(source, k));
+          sw.setComponent(v, k, sw.getComponent(source, k));
+        }
+      } else {
+        si.setComponent(v, 0, hips >= 0 ? hips : neutral);
+        sw.setComponent(v, 0, 1);
+      }
+    }
   }
   si.needsUpdate = true; sw.needsUpdate = true;
 }
 
+// The sides of these two models mix torso weights with distant limb weights.
+// Reduce the cross-pull on torso-dominated vertices, preserving the arm and leg
+// surfaces themselves.
+function repairLowerBodyWeights(mesh, id) {
+  const bones = mesh.skeleton.bones;
+  const name = (bone) => bone.name.replace(/^mixamorig:?/, '');
+  const find = (key) => bones.findIndex((bone) => name(bone) === key);
+  const hips = find('Hips');
+  const left = find('LeftUpLeg');
+  const knee = find('LeftLeg');
+  if ([hips, left, knee].some((i) => i < 0)) return;
+  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+  const bindPoint = (i) => mesh.worldToLocal(bones[i].getWorldPosition(new THREE.Vector3()));
+  const pelvis = bindPoint(hips);
+  const thigh = bindPoint(left);
+  const thighHeight = thigh.y - bindPoint(knee).y;
+  if (thighHeight <= 0) return;
+
+  const spine = bones.map((bone) => /^Spine[12]?$/.test(name(bone)));
+  const crossPull = bones.map((bone) => /^(Hips|(Left|Right)(UpLeg|Arm|Shoulder))$/.test(name(bone)));
+  const waist = pelvis.y + 0.12 * thighHeight;
+  const fullRepair = thigh.y - 0.18 * thighHeight;
+  for (let v = 0; v < position.count; v++) {
+    const y = position.getY(v);
+    if (y >= waist) continue;
+    let torso = 0;
+    let crossWeight = 0;
+    for (let slot = 0; slot < 4; slot++) {
+      const i = skinIndex.getComponent(v, slot);
+      const weight = skinWeight.getComponent(v, slot);
+      if (spine[i]) torso += weight;
+      else if (crossPull[i]) crossWeight += weight;
+    }
+    if (!torso || !crossWeight) continue;
+    // Lula has a softer transition across the jacket and trousers.
+    const torsoFactor = id === 'lula'
+      ? 0.60 * THREE.MathUtils.smoothstep(torso, 0.05, 0.24)
+      : THREE.MathUtils.smoothstep(torso, 0.18, 0.38);
+    const repair = THREE.MathUtils.smoothstep(waist - y, 0, waist - fullRepair) * torsoFactor;
+    if (!repair) continue;
+    let moved = 0;
+    for (let slot = 0; slot < 4; slot++) {
+      const i = skinIndex.getComponent(v, slot);
+      const weight = skinWeight.getComponent(v, slot);
+      if (!crossPull[i]) continue;
+      skinWeight.setComponent(v, slot, weight * (1 - repair));
+      moved += weight - skinWeight.getComponent(v, slot);
+    }
+    for (let slot = 0; slot < 4; slot++) {
+      if (!spine[skinIndex.getComponent(v, slot)]) continue;
+      const weight = skinWeight.getComponent(v, slot);
+      skinWeight.setComponent(v, slot, weight + moved * weight / torso);
+    }
+  }
+  skinWeight.needsUpdate = true;
+}
+
 export class Character {
   // size: drawn bigger or smaller than HEIGHT (a model that came out shorter), visual only.
-  constructor(gltf, { tint = null, extraClips = [], size = 1 } = {}) {
+  constructor(gltf, { id, tint = null, extraClips = [], size = 1 } = {}) {
     this.root = new THREE.Group();
     this.tilt = new THREE.Group();
     this.root.add(this.tilt);
@@ -206,6 +306,7 @@ export class Character {
     });
     if (this.mesh) {
       fixStrayWeights(this.mesh);
+      if (id === 'hallsmonster' || id === 'lula') repairLowerBodyWeights(this.mesh, id);
       // The outline is a sibling of the mesh so it shares the skeleton.
       this.mesh.parent.add(makeOutline(this.mesh, 0.006));
     }
