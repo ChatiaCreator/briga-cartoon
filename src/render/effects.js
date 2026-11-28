@@ -134,6 +134,11 @@ export class Effects {
     grip.position.set(0, -0.04, -0.01); grip.rotation.x = -0.25;
     this.gun.add(slide, grip);
     this.gun = model('Pistol') || this.gun;
+    // Hallsmonster's wrapped bonbon (held before the throw, then thrown big).
+    this.chocModel = model('Chocolate');
+    this.handChoc = this.chocModel ? this.chocModel.clone() : new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshToonMaterial({ color: 0x9a1010 }));
+    this.handChoc.visible = false;
+    scene.add(this.handChoc);
     this.gun.visible = false;
     scene.add(this.gun);
     this.bulletGeo = new THREE.CapsuleGeometry(0.03, 0.1, 3, 8).rotateZ(Math.PI / 2);
@@ -280,6 +285,7 @@ export class Effects {
       let m = this.projMeshes.get(p.id);
       if (!m) {
         if (p.kind === 'bullet') m = this.makeBullet(Math.sign(p.vx) || 1);
+        else if (p.kind === 'chocolate') { m = new THREE.Group(); const c = this.chocModel ? this.chocModel.clone() : this.handChoc.clone(); c.visible = true; c.scale.setScalar(2.6); m.add(c); }
         else if (p.kind === 'screwdriver') { m = new THREE.Group(); const s = this.makeScrewdriver(); s.scale.setScalar(2.2); s.position.y = -0.3; m.add(s); }
         else m = this.makeBag();
         this.scene.add(m);
@@ -287,7 +293,11 @@ export class Effects {
       }
       const [px, py] = prev?.get(p.id) || [p.x, p.y];
       m.position.set((px + (p.x - px) * k) / 1000, (py + (p.y - py) * k) / 1000, 0);
-      if (p.kind === 'screwdriver') {
+      if (p.kind === 'chocolate') {
+        // Tumbles through the air, glinting.
+        m.rotation.z -= dt * 9 * Math.sign(p.vx || 1); m.rotation.y += dt * 4;
+        if (Math.random() < 0.3) this.sprite(this.dustTex, m.position.clone(), 0.4, 0.2, { grow: 0.5 });
+      } else if (p.kind === 'screwdriver') {
         // Spins end over end with a white blur behind.
         m.rotation.z -= dt * 22 * Math.sign(p.vx || 1);
         if (Math.random() < 0.5) this.sprite(this.dustTex, m.position.clone(), 0.5, 0.18, { grow: 0.4 });
@@ -307,6 +317,7 @@ export class Effects {
     this.can.visible = false;
     this.gun.visible = false;
     this.screwdriver.visible = false;
+    this.handChoc.visible = false;
     this.joint.visible = false;
     this.emberGlow.visible = false;
     this.lighter.visible = false;
@@ -354,6 +365,14 @@ export class Effects {
           mouth.addScaledVector(fwd, 0.14).y -= 0.05;
           this.sprite(this.smokeTex, mouth, 0.16, 2.0, { grow: 4.5, vel: fwd.multiplyScalar(0.55).add(new THREE.Vector3((Math.random() - 0.5) * 0.15, 0.22, 0)) });
         }
+        continue;
+      }
+      if (what === 'chocolate') {
+        this.handChoc.visible = true;
+        this.handChoc.position.copy(pos);
+        this.handChoc.quaternion.copy(q);
+        this.handChoc.translateY(0.1);
+        this.handChoc.translateZ(0.03);
         continue;
       }
       if (what === 'screwdriver') {

@@ -22,7 +22,7 @@ const renderer = createRenderer($('stage'));
 const hud = new Hud();
 attachKeyboard();
 const touch = initTouch({ onPause: () => openPause() });
-const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!' };
+const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!' };
 const canFull = !!document.documentElement.requestFullscreen;
 if (canFull) {
   $('fullBtn').classList.remove('hidden');
@@ -58,6 +58,7 @@ const DESCR = {
   davidson: 'Capoeirista. Especial: CHAPA GIRATÓRIA, chute giratório que avança e derruba. Super: BASEADO GIGANTE, fuma e recupera vida (se não apanhar). Combo: CHUTE, CHUTE+.',
   anderon: 'Capoeira e boxe. Especial: ARMADA, chute giratório que avança e derruba. Super: LIGANDO PRA CASADA, recupera vida (se não apanhar). Combo: SOCO+, CHUTE+.',
   trump: 'BOSS. Mais vida, mais lento e pesado. Especial: TARIFAÇO, um direto longo que avança e derruba. Super: VOCÊ ESTÁ DEMITIDO!, aponta o dedo e arremessa o adversário longe, mesmo de média distância. Combo: SOCO, SOCO, SOCO+.',
+  hallsmonster: 'Especial: TRUFADA, um soco pesado com um passo à frente que derruba. Super: CHOCOLATE DA CACAU SHOW!, arremessa um bombom gigante que atravessa a arena e derruba. Combo: SOCO, SOCO, SOCO+.',
   lula: 'BOSS. Mais vida, pesado e forte. Especial: PICANHA, um direto pesado com um passo à frente que derruba. Super: FAZ O L!, faz o L com a mão e solta uma onda verde e amarela em volta dele, arremessando quem estiver perto (até atrás dele). Combo: SOCO, SOCO, SOCO+.',
 };
 
@@ -451,6 +452,7 @@ function handleEvents(events) {
         if (f.char === 'flash' && ev.mv === 'super') { announce('Garra Energy!', 'super-flash'); setTimeout(() => sfx('glug'), 900); }
         else if (f.char === 'anderon' && ev.mv === 'super') { sfx('ring'); announce('Ligando pra casada!', 'super-anderon'); }
         else if (f.char === 'davidson' && ev.mv === 'super') { sfx('power'); announce('Baseado gigante!', 'super-davidson'); }
+        else if (f.char === 'hallsmonster' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 480); announce('Chocolate da Cacau Show!', 'super-hallsmonster'); }
         else if (f.char === 'lula' && ev.mv === 'super') { sfx('power'); announce('Faz o L!', 'super-lula'); }
         else if (f.char === 'trump' && ev.mv === 'super') { sfx('power'); announce('Você está demitido!', 'super-trump'); }
         else if (f.char === 'hgl' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('spin'), 500); announce('Chave de fenda!', 'super-hgl'); }
@@ -639,6 +641,7 @@ const PORTRAIT_FILES = {
   davidson: 'assets/portraits/davidson.webp',
   trump: 'assets/portraits/trump.webp', // made by tools/optimize/portrait_cutout.mjs
   lula: 'assets/portraits/lula.webp',
+  hallsmonster: 'assets/portraits/hallsmonster.webp',
 };
 
 async function makePortraits() {

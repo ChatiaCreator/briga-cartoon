@@ -218,6 +218,14 @@ const CLIP_ATTACKS = {
     tc: [KJU, 3.1, 3.55, 3.66, 4.25, 0, false, TRAVEL],   // ENQUADRO: the uppercut after the knees
     hk: MA.teep, tc2: MA.bodyKick, fk: MA.jumpFront,
   },
+  hallsmonster: {
+    ...MIXAMO_ATTACKS,
+    hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
+    hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
+    tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // DOCE PANCADA: a big hook
+    tc2: MA.spinHeel,
+    special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // TRUFADA
+  },
   lula: {
     ...MIXAMO_ATTACKS,
     hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
@@ -350,6 +358,15 @@ function specialPose(f, m) {
       : (time >= 4.4 && time < 5.8) || time >= 7.9 ? 'blow' : 'hold';
     return { ...CLIP, clip: 'Smoking', clipTime: time, lockXZ: true, hand: 'joint', smoke, blend: 0.12 };
   }
+  if (f.char === 'hallsmonster' && f.mv === 'special') return attackPose(f, m, 0); // TRUFADA
+  if (f.char === 'hallsmonster' && f.mv === 'super') {
+    // CHOCOLATE DA CACAU SHOW!: the baseball pitch (as HGL's screwdriver) with the bonbon in hand
+    // until it leaves at the release.
+    const k = (a, b, x) => a + (b - a) * clamp01(x);
+    const at = m.projectile.at;
+    const time = t < at ? k(1.0, 1.84, t / at) : k(1.84, 2.6, (t - at) / m.recovery);
+    return { ...CLIP, clip: 'pitch_baseball', clipTime: time, lockXZ: true, hand: t < at ? 'chocolate' : null, blend: 0.1 };
+  }
   if (f.char === 'hgl' && f.mv === 'super') {
     // The baseball pitch from his model: wind-up, release at 1.84 s (the frame the
     // screwdriver leaves his hand), follow-through.
@@ -426,6 +443,7 @@ const IDLES = {
   davidson: ['Capoeira', 3.4, 1, true], // the ginga sways sideways: keep the body on its spot
   trump: ['Fight_Idle', 2.36],
   lula: { clip: 'Boxing_Guard_B', from: 0.85, to: 2.0, period: 2.6 },
+  hallsmonster: ['Boxing_2', 2.18],
 };
 // The stances used before (kept in the game files so switching back is one line).
 export const PREVIOUS_IDLES = {

@@ -225,6 +225,38 @@ for j in range(NV):
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 bag = new_object('Bag', bm, (bag_side, bag_print))
 
+# ---------------------------------------------------------------- Chocolate (Hallsmonster super)
+# A wrapped bonbon: a ball in shiny red foil with a gold band, the wrapper twisted at both sides.
+# Centred, about 0.27 wide with the twists; the game throws it scaled up. No brand on it.
+foil_red = mat('foil_red', (0.6, 0.02, 0.03), 0.9, 0.25)
+foil_gold = mat('foil_gold', (0.8, 0.52, 0.08), 1.0, 0.25)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.07, location=(0, 0, 0))
+choc = bpy.context.object
+choc.name = 'Chocolate'
+choc.scale = (1.0, 0.92, 0.92)
+bpy.ops.object.transform_apply(scale=True)
+choc.data.materials.append(foil_red)
+choc.data.materials.append(foil_gold)
+for p in choc.data.polygons:  # a gold band around the middle
+    if abs(p.center.z) < 0.018:
+        p.material_index = 1
+    p.use_smooth = True
+for v in choc.data.vertices:  # crinkled foil
+    v.co += v.co.normalized() * 0.003 * math.sin(v.co.x * 260) * math.sin(v.co.z * 230)
+for side in (-1, 1):  # twisted wrapper ends
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.012, radius2=0.042, depth=0.075,
+                                    location=(side * 0.098, 0, 0), rotation=(0, side * math.pi / 2, 0))
+    end = bpy.context.object
+    end.name = f'Twist{side}'
+    for v in end.data.vertices:  # pleats
+        a = math.atan2(v.co.y, v.co.x)
+        v.co.x *= 1 + 0.18 * math.sin(a * 6)
+        v.co.y *= 1 + 0.18 * math.sin(a * 6)
+    end.data.materials.append(foil_gold)
+    for p in end.data.polygons:
+        p.use_smooth = True
+    end.parent = choc
+
 # ---------------------------------------------------------------- Pistol (barrel along Blender -Y)
 gun_dark = mat('gun_slide', (0.03, 0.03, 0.035), 0.6, 0.35)  # linear colours: these read as near black
 gun_black = mat('gun_frame', (0.012, 0.012, 0.014), 0.2, 0.6)
@@ -278,7 +310,7 @@ for o in (slide, frame, grip, guard):
     smooth(o)
 
 # ---------------------------------------------------------------- Export
-roots = [can, bag, joint, sd, slide]
+roots = [can, bag, joint, sd, slide, choc]
 for o in bpy.data.objects:
     o.select_set(False)
 for r in roots:
@@ -293,6 +325,7 @@ print('wrote', OUT, os.path.getsize(OUT), 'bytes')
 
 # ---------------------------------------------------------------- Review render
 if PREVIEW:
+    choc.location = (0.78, 0, 0.12)
     spots = {can: (-0.62, 0, 0.12, 90), bag: (-0.3, 0, 0.22, -28), joint: (0.0, -0.05, 0.1, 0),
              sd: (0.22, 0, 0.1, 0), slide: (0.52, 0, 0.12, 90)}
     for o, (x, y, z, rz) in spots.items():

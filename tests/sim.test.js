@@ -491,7 +491,7 @@ test('Davidson super BASEADO GIGANTE heals; special CHAPA GIRATÓRIA knocks down
 
 test('every fighter has a second signature string that knocks down', () => {
   const B = { LP, HP, LK, HK };
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     const t2 = moves.CHARACTERS[id].targets[1];
@@ -529,7 +529,7 @@ test('special wins over a signature string that shares its button (Flash: SOCO+ 
 
 test('combo step-in: every signature string still connects when it starts with a jab', () => {
   const B = { LP, HP, LK, HK };
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
     for (const t of moves.CHARACTERS[id].targets) {
       const g = createGame([id, 'genildo']);
       toFight(g); approach(g, 650);
@@ -542,7 +542,7 @@ test('combo step-in: every signature string still connects when it starts with a
 });
 
 test('jab, strong punch, special connects for everyone (the README combo)', () => {
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     const r = combo(g, [LP, HP, LP | HP]);
@@ -551,7 +551,7 @@ test('jab, strong punch, special connects for everyone (the README combo)', () =
 });
 
 test('air combo: launcher, jump after them, then SOCO > CHUTE > CHUTE+ in the air', () => {
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     step(g, [DOWN | HP, 0]);
@@ -670,4 +670,21 @@ test('Lula (BOSS) super FAZ O L! throws whoever is close, even behind him', () =
   const hp = g.f[1].hp;
   step(g, [SUP, 0]); run(g, 150);
   assert.equal(g.f[1].hp, hp, 'misses from 2.6 m');
+});
+
+test('Hallsmonster super CHOCOLATE DA CACAU SHOW! throws a bonbon across the stage that knocks down', () => {
+  const g = createGame(['hallsmonster', 'genildo']);
+  toFight(g);
+  g.f[0].x = -2500; g.f[1].x = 2500; g.f[0].meter = 1000;
+  const hp = g.f[1].hp;
+  step(g, [SUP, 0]);
+  let thrown = false, down = false;
+  for (let i = 0; i < 200; i++) {
+    step(g, [0, 0]);
+    if (g.proj.some((p) => p.kind === 'chocolate')) thrown = true;
+    if (['fall', 'down'].includes(g.f[1].st)) down = true;
+  }
+  assert.ok(thrown, 'the bonbon flew');
+  assert.equal(hp - g.f[1].hp, 220, 'full damage from across the stage');
+  assert.ok(down, 'knocked down');
 });

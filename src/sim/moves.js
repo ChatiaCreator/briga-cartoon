@@ -227,11 +227,34 @@ CHARACTERS.trump = {
   },
 };
 
+// Hallsmonster: a brawler who throws a giant chocolate bonbon as his super.
+CHARACTERS.hallsmonster = {
+  name: 'Hallsmonster',
+  hp: 1050, walk: 38, back: 30, jumpVy: 200, jumpVx: 40, gravity: 11,
+  model: 'assets/models/hallsmonster.glb',
+  combo: 'DOCE PANCADA',
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  moves: {
+    ...normals,
+    // Finisher of SOCO, SOCO, SOCO+ ("DOCE PANCADA"): a big hook that knocks down.
+    tc: { rank: 2, startup: 9, active: 4, recovery: 20, dmg: 105, hitstun: 0, blockstun: 16, push: 250, height: 'mid',
+      box: [120, 1000, 900, 1550], travel: [0, 9, 26], kd: true },
+    tc2: tc2({ dmg: 105 }),
+    // Special "TRUFADA": a heavy punch from above with a step in, knocks down.
+    special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 240, height: 'mid', chip: 10,
+      box: [120, 1000, 950, 1600], travel: [0, 14, 24], kd: true },
+    // Super "CHOCOLATE DA CACAU SHOW!": winds up like a pitcher and throws a giant wrapped bonbon
+    // that spins across the stage and knocks down.
+    super: { rank: 4, startup: 30, active: 0, recovery: 34, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
+      invuln: 30, projectile: { at: 30, dx: 450, y: 1400, vx: 140, vy: 0, g: 0, kind: 'chocolate' } },
+  },
+};
+
 // Second BOSS. Heavy like Trump, with a short-range area super.
 CHARACTERS.lula = {
   name: 'Lula',
   boss: true, stage: 'brasilia',
-  size: 1.09, // drawing scale (render only): the model came out a little shorter than the others
+  size: 1.07, // drawing scale (render only): this model came out a little shorter than the others
   hp: 1250, walk: 33, back: 27, jumpVy: 190, jumpVx: 36, gravity: 12,
   model: 'assets/models/lula.glb',
   combo: 'COMPANHEIRADA',

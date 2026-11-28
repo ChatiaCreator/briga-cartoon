@@ -15,7 +15,7 @@ import sharp from 'sharp';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SRC = path.join(ROOT, 'tools/models_src');
 const OUT = path.join(ROOT, 'assets/models');
-const FIGHTERS = ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula'];
+const FIGHTERS = ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster'];
 
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -84,7 +84,7 @@ for (const a of root.listAnimations()) {
   for (const ch of a.listChannels()) if (!keepChannel(ch.getTargetNode(), ch.getTargetPath())) ch.dispose();
 }
 
-const sources = [['flash_anims', 'flash'], ['anderon', 'anderon'], ['hgl', 'hgl'], ['davidson', 'davidson'], ['trump', 'trump'], ['extra_anims', 'mixamo'], ['mixamo_anims', 'mixamo'], ['ual_anims', 'mixamo']];
+const sources = [['flash_anims', 'flash'], ['anderon', 'anderon'], ['hgl', 'hgl'], ['davidson', 'davidson'], ['trump', 'trump'], ['hallsmonster', 'hallsmonster'], ['extra_anims', 'mixamo'], ['mixamo_anims', 'mixamo'], ['ual_anims', 'mixamo']];
 // Licensed pack clips (not in git): included when the file is present.
 const hasMotifect = fs.existsSync(path.join(SRC, 'motifect_anims.glb'));
 if (hasMotifect) sources.push(['motifect_anims', 'mixamo']);
