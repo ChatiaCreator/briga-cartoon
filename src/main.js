@@ -18,7 +18,7 @@ import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voice
 
 const STEP = 1 / 60;
 const $ = (id) => document.getElementById(id);
-const renderer = createRenderer($('stage'));
+let renderer;
 const hud = new Hud();
 attachKeyboard();
 const touch = initTouch({ onPause: () => openPause() });
@@ -274,6 +274,7 @@ function showLoading(files) {
 
 // ---------- Match ----------
 async function startMatch(mode, chars, opts = {}) {
+  if (!renderer) return;
   hideScreens();
   if (match) disposeMatch();
   // Only these two fighters (and the animations) are downloaded; a bar shows the progress.
@@ -569,6 +570,7 @@ window.addEventListener('blur', () => { if (match && match.mode !== 'online') op
 
 // ---------- Main loop ----------
 function resize() {
+  if (!renderer) return;
   renderer.setSize(innerWidth, innerHeight, false);
   match?.view.arena.resize(innerWidth, innerHeight);
 }
@@ -579,6 +581,7 @@ let last = performance.now();
 // then turn off the shadows.
 const perf = { t: 0, n: 0, noShadow: false };
 function applyQuality() {
+  if (!renderer) return;
   const touchDev = matchMedia?.('(pointer: coarse)').matches;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality === 'alta' || !touchDev ? 2 : 1.5));
   perf.noShadow = false; perf.t = 0; perf.n = 0;
@@ -678,6 +681,16 @@ async function makePortraits() {
 }
 
 async function boot() {
+  try {
+    renderer = createRenderer($('stage'));
+  } catch (error) {
+    console.error(error);
+    $('loading').textContent = 'O jogo precisa de WebGL 2. Ative a aceleração gráfica ou abra em outro navegador.';
+    for (const button of document.querySelectorAll('[data-go="online"], [data-go="local"], [data-go="cpu"], [data-go="train"]')) {
+      button.disabled = true;
+    }
+    return;
+  }
   applyQuality();
   // Hosts without WebRTC (e.g. a claude.ai preview) can't play online.
   if (document.querySelector('meta[name="briga-no-online"]')) {

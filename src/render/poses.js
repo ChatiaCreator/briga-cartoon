@@ -356,7 +356,9 @@ function specialPose(f, m) {
     // What the joint does at this point: lighter flame, a drag (glowing tip), blowing smoke.
     const smoke = time >= 1.4 && time < 3.4 ? 'light' : (time >= 3.5 && time < 4.3) || (time >= 6.0 && time < 7.7) ? 'drag'
       : (time >= 4.4 && time < 5.8) || time >= 7.9 ? 'blow' : 'hold';
-    return { ...CLIP, clip: 'Smoking', clipTime: time, lockXZ: true, hand: 'joint', smoke, blend: 0.12 };
+    const breath = smoke === 'drag' ? -0.045 : smoke === 'blow' ? 0.035 : 0;
+    return { ...CLIP, clip: 'Smoking', clipTime: time, lockXZ: true, hand: 'joint', smoke,
+      spine: [breath, 0, 0], blend: 0.12 };
   }
   if (f.char === 'hallsmonster' && f.mv === 'special') return attackPose(f, m, 0); // TRUFADA
   if (f.char === 'hallsmonster' && f.mv === 'super') {
@@ -379,17 +381,25 @@ function specialPose(f, m) {
     // Mixamo "Talking On A Cell Phone": hand up to the ear, a bit of the talk, then lowers it.
     const k = (a, b, x) => a + (b - a) * clamp01(x);
     const time = t < 24 ? k(0, 4.2, t / 24) : t < 104 ? k(4.2, 7.6, (t - 24) / 80) : k(8.0, 10.0, (t - 104) / 16); // 8-10 s = 34.5-36.5 s of the original (see tools/optimize SPLICE)
-    return { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true, blend: 0.12 };
+    return { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true,
+      hand: t >= 4 && t < 115 ? 'phone' : null, blend: 0.12 };
   }
   if (f.char === 'hotmonster' && f.mv === 'special') {
     // Wind up with the bag behind, then throw it overhand.
-    const W = withP(STANCE, { rh: [0.02, 0.2, -0.25], spine: [-0.2, -0.5, 0], head: [-0.1, 0, 0] });
-    const S = withP(STANCE, { rh: [-0.06, 0.18, 0.35], spine: [0.3, 0.6, 0], hip: [0, -0.04, 0.03] });
+    const W = withP(STANCE, { rh: [0.02, 0.21, -0.29], lh: [0, 0.03, 0.08],
+      spine: [-0.2, -0.42, 0.12], hip: [0, -0.05, -0.05], hipRot: [0, -0.24, 0] });
+    const S = withP(STANCE, { rh: [-0.06, 0.18, 0.35], lh: [-0.02, -0.08, -0.1],
+      spine: [0.31, 0.46, -0.08], hip: [0, -0.03, 0.08], hipRot: [0, 0.26, 0] });
+    const follow = withP(S, { rh: [0, -0.17, -0.09], spine: [0.09, 0.12, 0] });
     const at = m.projectile.at;
     const wind = at * 0.7;
     if (t < wind) return { ...mixPose(STANCE, W, ease(t / wind)), hand: 'racao', alpha: 0.6 };
     if (t < at) return { ...mixPose(W, S, ease((t - wind) / (at - wind))), hand: 'racao', alpha: 0.7 };
-    return { ...mixPose(S, STANCE, ease(clamp01((t - at) / m.recovery))), alpha: 0.4 };
+    const recovery = clamp01((t - at) / m.recovery);
+    const pose = recovery < 0.24
+      ? mixPose(S, follow, ease(recovery / 0.24))
+      : mixPose(follow, STANCE, ease((recovery - 0.24) / 0.76));
+    return { ...pose, alpha: 0.4 };
   }
   if (f.char === 'hotmonster' && f.mv === 'super') {
     // Arms up calling the rain, then pointing at the opponent.
@@ -425,8 +435,12 @@ function specialPose(f, m) {
     const DRINK = withP(STANCE, { rh: [-0.09, 0.24, 0.06], head: [-0.6, 0, 0], spine: [-0.2, 0, 0], hip: [0, -0.02, 0] });
     const FLEX = withP(STANCE, { lh: [0.12, 0.22, 0.0], rh: [-0.12, 0.22, 0.0], spine: [-0.1, 0, 0], hip: [0, -0.1, 0], head: [-0.2, 0, 0] });
     if (t < 12) return { ...mixPose(STANCE, LIFT, ease(t / 12)), hand: 'can', alpha: 0.5 };
-    if (t < 38) return { ...DRINK, head: [-0.6 + Math.sin(t * 0.8) * 0.06, 0, 0], hand: 'can', alpha: 0.5 };
-    return { ...mixPose(DRINK, FLEX, ease(clamp01((t - 38) / 10))), alpha: 0.5 };
+    if (t < 38) {
+      const sip = ease(clamp01((t - 12) / 8));
+      return { ...mixPose(LIFT, DRINK, sip), hand: 'can', sip, alpha: 0.5 };
+    }
+    const lower = ease(clamp01((t - 38) / 10));
+    return { ...mixPose(DRINK, FLEX, lower), hand: t < 46 ? 'can' : null, sip: 1 - lower, alpha: 0.5 };
   }
   return STANCE;
 }

@@ -55,9 +55,8 @@ export class Effects {
     this.bagGeo = new THREE.BoxGeometry(0.34, 0.44, 0.14);
     this.bagMats = [side, side, side, side, front, front];
     this.bagModel = model('Bag');
-    this.handBag = this.makeBag();
-    this.handBag.visible = false;
-    scene.add(this.handBag);
+    this.handBags = [this.makeBag(), this.makeBag()];
+    for (const bag of this.handBags) { bag.visible = false; scene.add(bag); }
     this.projMeshes = new Map();
 
     // GARRA can.
@@ -71,9 +70,16 @@ export class Effects {
     }
     const top = new THREE.MeshToonMaterial({ color: 0xbbbbbb });
     const body = new THREE.MeshToonMaterial({ map: canTex, color: canTex ? 0xffffff : 0x111111 });
-    this.can = model('Can') || new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.24, 20), [body, top, top]);
-    this.can.visible = false;
-    scene.add(this.can);
+    const can = model('Can') || new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.24, 20), [body, top, top]);
+    this.cans = [can, can.clone()];
+    const caseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.16, 0.018),
+      new THREE.MeshToonMaterial({ color: 0x233149 }));
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.072, 0.13),
+      new THREE.MeshBasicMaterial({ color: 0x73c6df }));
+    screen.position.z = 0.0095;
+    caseMesh.add(screen);
+    this.phones = [caseMesh, caseMesh.clone()];
+    for (const prop of [...this.cans, ...this.phones]) { prop.visible = false; scene.add(prop); }
 
     // Davidson's huge joint (along +Y: filter at 0, lit end at the top), the lighter flame and
     // the glow of the tip while he drags.
@@ -311,10 +317,9 @@ export class Effects {
     }
   }
 
-  // Item held in a fighter's hand this frame ('racao' bag, 'can', or nothing).
+  // Match props follow the animated hand, independently for each fighter in a mirror match.
   holdItems(chars, poses) {
-    this.handBag.visible = false;
-    this.can.visible = false;
+    for (const prop of [...this.handBags, ...this.cans, ...this.phones]) prop.visible = false;
     this.gun.visible = false;
     this.screwdriver.visible = false;
     this.handChoc.visible = false;
@@ -333,6 +338,10 @@ export class Effects {
       const hand = c.b.RightHand;
       const pos = hand.getWorldPosition(new THREE.Vector3());
       const q = hand.getWorldQuaternion(new THREE.Quaternion());
+      if (what === 'phone') {
+        this.phones[i].visible = c.phoneTransform(this.phones[i].position, this.phones[i].quaternion);
+        continue;
+      }
       if (what === 'joint') {
         const pinch = new THREE.Vector3(), dir = new THREE.Vector3();
         if (!c.jointTransform(pinch, dir)) continue;
@@ -361,7 +370,7 @@ export class Effects {
         }
         if (mode === 'blow' && Math.random() < 0.55) {
           const mouth = c.b.Head.getWorldPosition(new THREE.Vector3());
-          const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(c.model.getWorldQuaternion(new THREE.Quaternion()));
+          const fwd = c.mdir(0, 0, 1);
           mouth.addScaledVector(fwd, 0.14).y -= 0.05;
           this.sprite(this.smokeTex, mouth, 0.16, 2.0, { grow: 4.5, vel: fwd.multiplyScalar(0.55).add(new THREE.Vector3((Math.random() - 0.5) * 0.15, 0.22, 0)) });
         }
@@ -384,13 +393,19 @@ export class Effects {
         this.screwdriver.translateZ(0.025);
         continue;
       }
-      const obj = what === 'can' ? this.can : this.handBag;
+      const obj = what === 'can' ? this.cans[i] : this.handBags[i];
       obj.visible = true;
       obj.position.copy(pos);
       obj.quaternion.copy(q);
       // Offset into the palm.
       obj.translateY(what === 'can' ? 0.12 : 0.18);
       obj.translateZ(what === 'can' ? 0.03 : 0);
+      const sip = poses[i].sip;
+      if (what === 'can' && sip > 0) {
+        obj.position.lerp(pos, sip);
+        obj.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0), c.mdir(0, 0.4, -1)), sip);
+      }
     }
   }
 

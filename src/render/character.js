@@ -471,6 +471,18 @@ export class Character {
     return true;
   }
 
+  phoneTransform(pos, quat) {
+    const rest = this.handRest.Right;
+    if (!rest) return false;
+    const hand = this.b.RightHand;
+    const handRotation = hand.getWorldQuaternion(new THREE.Quaternion());
+    const palm = rest.palmLocal.clone().applyQuaternion(handRotation);
+    const fingers = rest.f.clone().applyQuaternion(rest.q.clone().invert()).applyQuaternion(handRotation);
+    quat.copy(basisQ(palm, fingers));
+    hand.getWorldPosition(pos).addScaledVector(fingers, 0.10).addScaledVector(palm, 0.025);
+    return true;
+  }
+
   // Where the pistol sits in the right hand (world space), or null.
   pistolTransform(pos, quat) {
     if (!this.handRest.Right) return false;
@@ -662,6 +674,16 @@ export class Character {
         this.mw(sr.x + rh[0], sr.y + rh[1], sr.z + rh[2]), this.mdir(-0.5, -1, -0.6));
     }
 
+    if (P.sip > 0) {
+      const hand = this.b.RightHand;
+      const wristRotation = hand.getWorldQuaternion(new THREE.Quaternion());
+      const mouth = this.b.Head.getWorldPosition(new THREE.Vector3())
+        .addScaledVector(this.mdir(0, -0.32, 1), 0.12);
+      const canCenter = mouth.addScaledVector(this.mdir(0, 0.4, -1), -0.12);
+      const target = hand.getWorldPosition(new THREE.Vector3()).lerp(canCenter, P.sip);
+      twoBoneIK(this.b.RightArm, this.b.RightForeArm, hand, target, this.mdir(-0.5, -1, -0.6));
+      setWorldQuaternion(hand, wristRotation);
+    }
     if (P.grip) this.gripPistol();
     // Closed fists for procedural guards (the clip's own fingers are left open).
     if (P.fists) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
