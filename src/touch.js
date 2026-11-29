@@ -46,7 +46,7 @@ export function initTouch({ onPause }) {
   stick.addEventListener('pointercancel', releaseStick);
 
   // Buttons.
-  for (const b of root.querySelectorAll('#tbuttons button')) {
+  for (const b of root.querySelectorAll('#tbuttons button, #ttaunt')) {
     const code = b.dataset.code;
     const up = () => { b.classList.remove('down'); setVirtual(code, false); };
     b.addEventListener('pointerdown', (e) => {

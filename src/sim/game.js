@@ -209,7 +209,8 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   }
   def.mv = ''; def.guard = false; def.sf = 0;
   // Which reaction animation to show: hits above the waist snap the head back.
-  def.hitKind = move.box && move.box[1] < 900 ? 'body' : 'head';
+  // 'low': swept off the feet (falls with Sweep Fall, gets up with a kip-up).
+  def.hitKind = move.height === 'low' ? 'low' : move.box && move.box[1] < 900 ? 'body' : 'head';
   def.hitRank = move.rank || 1;
   if (def.hp === 0) def.ko = true;
   const juggled = def.st === 'fall';

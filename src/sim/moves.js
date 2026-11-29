@@ -16,9 +16,8 @@ const normals = {
   // to jump after them (jc) and keep hitting while they fall.
   chp: { rank: 2, startup: 6, active: 5, recovery: 18, dmg: 80, hitstun: 20, blockstun: 14, push: 160, height: 'mid', box: [80, 900, 620, 1800], launch: 150, jc: true },
   clk: { rank: 1, startup: 5, active: 3, recovery: 9,  dmg: 40, hitstun: 14, blockstun: 10, push: 120, height: 'low', box: [150, 0, 780, 300] },
-  // Strong low kick. (The spinning sweep that knocked down is off until it has a better
-  // animation: { startup: 8, active: 4, recovery: 22, dmg: 80, hitstun: 0, push: 180, box: [150, 0, 950, 320], kd: true }.)
-  chk: { rank: 2, startup: 7, active: 4, recovery: 16, dmg: 60, hitstun: 18, blockstun: 12, push: 170, height: 'low', box: [150, 0, 880, 300] },
+  // RASTEIRA: spinning sweep on the floor (Mixamo "Leg Sweep") that knocks down. Block it crouching.
+  chk: { rank: 2, startup: 9, active: 4, recovery: 22, dmg: 80, hitstun: 0, blockstun: 12, push: 180, height: 'low', box: [150, 0, 950, 320], kd: true },
   jlp: { rank: 1, startup: 5, active: 8, recovery: 0,  dmg: 50, hitstun: 16, blockstun: 11, push: 100, height: 'high', box: [80, 650, 620, 1100], air: true },
   jhp: { rank: 2, startup: 7, active: 6, recovery: 0,  dmg: 80, hitstun: 19, blockstun: 14, push: 140, height: 'high', box: [80, 550, 680, 1100], air: true },
   jlk: { rank: 1, startup: 5, active: 10, recovery: 0, dmg: 50, hitstun: 16, blockstun: 11, push: 100, height: 'high', box: [100, 150, 700, 650], air: true },
@@ -50,6 +49,11 @@ const normals = {
   upper: { rank: 2, startup: 7, active: 6, recovery: 22, dmg: 85, hitstun: 20, blockstun: 14, push: 160, height: 'mid',
     box: [60, 1000, 720, 2150], invuln: 6 },
   // CHUTE POR CIMA (forward + CHUTE): slow axe kick that has to be blocked standing.
+  // CHUTE BAIXO (back + CHUTE): MMA low kick to the leg, standing. Block it crouching.
+  low: { rank: 2, startup: 8, active: 3, recovery: 16, dmg: 70, hitstun: 18, blockstun: 12, push: 160, height: 'low',
+    box: [150, 0, 850, 450] },
+  // PROVOCAR: taunts the opponent (wide open) and gains super meter at the end.
+  taunt: { rank: 0, startup: 70, active: 0, recovery: 0, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid', taunt: 150 },
   over: { rank: 2, startup: 18, active: 4, recovery: 18, dmg: 80, hitstun: 20, blockstun: 14, push: 160, height: 'high',
     box: [120, 950, 900, 1750] },
   dodge: { rank: 0, startup: 22, active: 0, recovery: 6, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid', invuln: 14, travel: [1, 15, -46] },
@@ -94,7 +98,7 @@ export const CHARACTERS = {
       ...normals,
       // Finisher of SOCO+, SOCO+ (elbow, then this): uppercut that launches.
       tc: { rank: 2, startup: 7, active: 4, recovery: 20, dmg: 90, hitstun: 0, blockstun: 15, push: 120, height: 'mid', box: [80, 900, 650, 1850], launch: 175, jc: true },
-      tc2: tc2({ startup: 11 }), // back kick
+      tc2: tc2({ startup: 10, active: 10, recovery: 16, travel: [0, 18, 26], box: [100, 600, 950, 1600] }), // hurricane kick (spins in the air)
       // Special: a fast shoulder dash.
       special: { rank: 3, startup: 8, active: 14, recovery: 16, dmg: 100, hitstun: 22, blockstun: 18, push: 250, height: 'mid', chip: 10,
         dash: 120, box: [60, 700, 620, 1550] },
@@ -117,7 +121,7 @@ CHARACTERS.genildo = {
     ...normals,
     // Finisher of CHUTE, CHUTE, SOCO+ (two knees, then this): uppercut that launches.
     tc: { rank: 2, startup: 8, active: 4, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 140, height: 'mid', box: [80, 900, 650, 1800], launch: 130, jc: true },
-    tc2: tc2({ push: 300 }), // body kick
+    tc2: tc2({ startup: 16, active: 6, recovery: 18, push: 300, travel: [0, 16, 30], box: [100, 800, 900, 1700] }), // flying knee, then a punch
     // Special: draws the pistol and fires one fast, straight shot.
     special: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 80, hitstun: 20, blockstun: 14, push: 180, height: 'mid', chip: 8,
       projectile: { at: 16, dx: 520, y: 1330, vx: 160, vy: 0, g: 0, kind: 'bullet' } },

@@ -1,7 +1,7 @@
 // Fighter state machine. Everything here is integer maths so both players' browsers
 // compute exactly the same result from the same inputs (needed for online play: rollback re-simulates frames).
 import { CHARACTERS, BUFF_SPEED, moveTotal } from './moves.js';
-import { dirOf, LP, HP, LK, HK, SUP, EX1, EX2, BUTTONS } from './bits.js';
+import { dirOf, LP, HP, LK, HK, SUP, EX1, EX2, TAUNT, BUTTONS } from './bits.js';
 import { qcf, doubleBack, HIST } from './motion.js';
 
 export const WALL = 4200;          // stage half-width (mm)
@@ -27,7 +27,7 @@ export function createFighter(id, char, x) {
     combo: 0, guard: false, airAtk: false, ko: false, jumpDir: 0, hitKind: 'head', hitRank: 1, chain: 0,
     jug: 0, bounce: 0, grab: 0, // juggle hits left while falling; ground bounce pending; throw connected
     step: 0, stepPer: 0, chase: 0, // combo step-in left (mm) and per frame; jumped after a launched opponent
-    hist: new Array(HIST).fill(5), prev: 0, press: [99, 99, 99, 99, 99, 99, 99],
+    hist: new Array(HIST).fill(5), prev: 0, press: BUTTONS.map(() => 99),
   };
 }
 
@@ -100,11 +100,13 @@ function chooseMove(f, dir, air, minRank) {
   }
   // ESQUIVA: only from neutral (never as a combo cancel).
   if (!air && minRank === 0 && doubleBack(f.hist) && ok('dodge')) return 'dodge';
+  // PROVOCAR: only from neutral.
+  if (!air && minRank === 0 && buffered(f, TAUNT) && ok('taunt')) { consume(f, TAUNT); return 'taunt'; }
   const crouch = !air && (dir === 1 || dir === 2 || dir === 3);
   // Direction + button moves, standing: forward + SOCO+ the CRUZADO, back + SOCO+ the UPPER
-  // (anti-air), forward + CHUTE the overhead kick (blocked standing only).
+  // (anti-air), forward + CHUTE the overhead kick (blocked standing only), back + CHUTE the low kick.
   if (!air && !crouch) {
-    for (const [d, bit, id] of [[6, HP, 'cross'], [4, HP, 'upper'], [6, LK, 'over']]) {
+    for (const [d, bit, id] of [[6, HP, 'cross'], [4, HP, 'upper'], [6, LK, 'over'], [4, LK, 'low']]) {
       if (dir === d && buffered(f, bit) && ok(id)) { consume(f, bit); return id; }
     }
   }
@@ -428,6 +430,11 @@ function stepAttack(f, dir, o, g) {
       f.hp += amount;
       g.events.push({ t: 'heal', f: f.id, amount });
     }
+  }
+  // PROVOCAR finished without being hit: super meter.
+  if (m.taunt && f.sf === m.startup) {
+    f.meter = Math.min(METER_MAX, f.meter + m.taunt);
+    g.events.push({ t: 'taunt', f: f.id });
   }
   if (m.buff && f.sf === m.startup - 12) {
     f.buff = m.buff;

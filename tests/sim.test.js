@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, checksum } from '../src/sim/game.js';
-import { LP, HP, LK, HK, SUP, EX1, EX2, LEFT, RIGHT, DOWN, UP } from '../src/sim/bits.js';
+import { LP, HP, LK, HK, SUP, EX1, EX2, TAUNT, LEFT, RIGHT, DOWN, UP } from '../src/sim/bits.js';
 import * as moves from '../src/sim/moves.js';
 import { RULES } from '../src/sim/fighter.js';
 
@@ -122,7 +122,7 @@ test('Hotmonster super rains bags on the opponent', () => {
   assert.ok(hp - g.f[1].hp >= 200, `rain dealt ${hp - g.f[1].hp}`);
 });
 
-test('crouching CHUTE+ is a strong low kick (the spinning sweep is off for now)', () => {
+test('crouching CHUTE+ is the RASTEIRA: a sweep that knocks down, blocked crouching', () => {
   const g = createGame(['hotmonster', 'flash']);
   toFight(g); approach(g);
   const hp = g.f[1].hp;
@@ -130,7 +130,30 @@ test('crouching CHUTE+ is a strong low kick (the spinning sweep is off for now)'
   let fell = false;
   for (let i = 0; i < 40; i++) { step(g, [DOWN, 0]); if (g.f[1].st === 'fall' || g.f[1].st === 'down') fell = true; }
   assert.ok(g.f[1].hp < hp, 'it hits');
-  assert.ok(!fell, 'it does not knock down');
+  assert.ok(fell, 'it knocks down');
+  assert.equal(g.f[1].hitKind, 'low');
+});
+
+test('back + CHUTE is the CHUTE BAIXO: hits low (a standing block does not stop it)', () => {
+  const g = createGame(['hotmonster', 'flash']);
+  toFight(g); approach(g, 650);
+  const hp = g.f[1].hp;
+  step(g, [LEFT | LK, 0]);
+  assert.equal(g.f[0].mv, 'low');
+  // P2 holds back (standing block) the whole time.
+  run(g, 30, () => [0, RIGHT]);
+  assert.ok(g.f[1].hp < hp, 'it hits through a standing block');
+});
+
+test('PROVOCAR gains super meter when it is not interrupted', () => {
+  const g = createGame(['hotmonster', 'flash']);
+  toFight(g);
+  const meter = g.f[0].meter;
+  step(g, [TAUNT, 0]);
+  assert.equal(g.f[0].mv, 'taunt');
+  run(g, 80);
+  assert.equal(g.f[0].meter, meter + moves.CHARACTERS.hotmonster.moves.taunt.taunt);
+  assert.equal(g.f[0].st, 'idle');
 });
 
 test('AGARRÃO is off: forward + SOCO+ up close is the CRUZADO, not a throw', () => {

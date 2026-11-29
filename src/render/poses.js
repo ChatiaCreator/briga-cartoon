@@ -112,7 +112,8 @@ const MIXAMO_ATTACKS = {
   clp: ['Punching', 0.2, 0.4, 0.46, 0.7, 0, false, CROUCH_UPPER],
   clp2: ['Quad_Punch', 0.58, 0.7, 0.75, 0.86, 0, false, CROUCH_UPPER],
   clk: ['Crouch_Idle', 0.5, 0.5, 0.5, 0.5, 0, false, LOW],
-  chk: ['Crouch_Idle', 0.5, 0.5, 0.5, 0.5, 0, false, LOW_FAR], // (SWEEP: the spinning sweep, off for now)
+  chk: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL], // RASTEIRA (Mixamo "Leg Sweep")
+  low: ['Mma_Low_Kick', 0.3, 0.56, 0.64, 1.1, 0, false, TRAVEL],      // CHUTE BAIXO (Mixamo "Mma Kick")
   // ESQUIVA: the deep duck from Mixamo "Dodging" (the game slides the fighter back).
   dodge: ['Dodging', 0.05, 0.55, 0.55, 0.75, 0, false, TRAVEL],
   // Air kicks: only the airborne part, with the clip's own travel and height taken out.
@@ -171,7 +172,8 @@ const CLIP_ATTACKS = {
     hp: [EUC, 0.35, 0.7, 0.8, 1.05, 0, false, TRAVEL],
     chp: [EUC, 1.0, 1.33, 1.43, 1.9, 0, false, TRAVEL],
     tc: [EUC, 0.95, 1.33, 1.43, 1.9, 0, false, TRAVEL],   // UPPER RELÂMPAGO: the uppercut after the elbow
-    lk: MA.sideKick, hk: MA.roundHigh, tc2: MA.backKick,
+    lk: MA.sideKick, hk: MA.roundHigh,
+    tc2: ['Hurricane_Kick', 0.35, 1.0, 1.25, 1.83, 0, false, TRAVEL], // hurricane kick (Mixamo)
   },
   hgl: {
     ...MIXAMO_ATTACKS,
@@ -216,7 +218,8 @@ const CLIP_ATTACKS = {
     hp: [KJU, 3.15, 3.55, 3.66, 4.25, 0, false, TRAVEL],
     chp: UPPERCUT,
     tc: [KJU, 3.1, 3.55, 3.66, 4.25, 0, false, TRAVEL],   // ENQUADRO: the uppercut after the knees
-    hk: MA.teep, tc2: MA.bodyKick, fk: MA.jumpFront,
+    hk: MA.teep, fk: MA.jumpFront,
+    tc2: ['Flying_Knee_Punch_Combo', 0.3, 0.9, 1.2, 1.55, 0, false, TRAVEL], // flying knee, then a punch (Mixamo)
   },
   hallsmonster: {
     ...MIXAMO_ATTACKS,
@@ -362,12 +365,12 @@ function specialPose(f, m) {
   }
   if (f.char === 'hallsmonster' && f.mv === 'special') return attackPose(f, m, 0); // TRUFADA
   if (f.char === 'hallsmonster' && f.mv === 'super') {
-    // CHOCOLATE DA CACAU SHOW!: the baseball pitch (as HGL's screwdriver) with the bonbon in hand
-    // until it leaves at the release.
+    // CHOCOLATE DA CACAU SHOW!: Mixamo "Fireball" (gathers the hands at the hip, pushes them out
+    // at 2.05 s) with the bonbon in hand until it leaves at the release.
     const k = (a, b, x) => a + (b - a) * clamp01(x);
     const at = m.projectile.at;
-    const time = t < at ? k(1.0, 1.84, t / at) : k(1.84, 2.6, (t - at) / m.recovery);
-    return { ...CLIP, clip: 'pitch_baseball', clipTime: time, lockXZ: true, hand: t < at ? 'chocolate' : null, blend: 0.1 };
+    const time = t < at ? k(0.9, 2.05, t / at) : k(2.05, 3.0, (t - at) / m.recovery);
+    return { ...CLIP, clip: 'Fireball', clipTime: time, lockXZ: true, hand: t < at ? 'chocolate' : null, blend: 0.1 };
   }
   if (f.char === 'hgl' && f.mv === 'super') {
     // The baseball pitch from his model: wind-up, release at 1.84 s (the frame the
@@ -402,12 +405,11 @@ function specialPose(f, m) {
     return { ...pose, alpha: 0.4 };
   }
   if (f.char === 'hotmonster' && f.mv === 'super') {
-    // Arms up calling the rain, then pointing at the opponent.
-    const UP = withP(STANCE, { lh: [0.05, 0.35, 0.02], rh: [-0.05, 0.35, 0.02], head: [-0.4, 0, 0], spine: [-0.15, 0, 0] });
-    const POINT = withP(STANCE, { rh: [-0.05, 0.2, 0.33], spine: [0, 0.4, 0] });
-    if (t < 20) return { ...mixPose(STANCE, UP, ease(t / 20)), alpha: 0.5 };
-    if (t < 40) return { ...UP, hip: [0, -0.06 + Math.sin(t * 0.6) * 0.02, 0], alpha: 0.5 };
-    return { ...mixPose(UP, POINT, ease(clamp01((t - 40) / 15))), alpha: 0.5 };
+    // Mixamo "Standing 2H Magic Attack": both arms up calling the rain (0.85-1.0 s, held while
+    // the bags fall), then both hands thrown at the opponent (1.4 s) and back to the guard.
+    const k = (a, b, x) => a + (b - a) * clamp01(x);
+    const time = t < 20 ? k(0.3, 0.85, t / 20) : t < 42 ? k(0.85, 1.0, (t - 20) / 22) : t < 54 ? k(1.0, 1.4, (t - 42) / 12) : k(1.4, 2.1, (t - 54) / 16);
+    return { ...CLIP, clip: 'Magic_Attack_2H', clipTime: time, lockXZ: true, blend: 0.1 };
   }
   if (f.char === 'flash' && f.mv === 'special') {
     // Shoulder dash: the run clip at double speed, leaning in.
@@ -542,6 +544,24 @@ function koFallPose(f) {
   return { ...CLIP, clip: 'Knocked_Out', clipTime: lerp(KO_IMPACT, KO_FLOOR, k), lockXZ: true, key: 'kofall', blend: 0.06 };
 }
 
+// A fall clip played so its landing (clip time `floor`) comes on the frame the body touches
+// the ground (as koFallPose).
+const SWEEP_FLOOR = 1.45, BACK_FLOOR = 1.3;
+function fallSync(f, clip, from, floor) {
+  const g = CHARACTERS[f.char].gravity;
+  const vy = f.vy, y = Math.max(0, f.y);
+  const left = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * y))) / g;
+  const k = clamp01(f.sf / Math.max(1, f.sf + left));
+  return { ...CLIP, clip, clipTime: lerp(from, floor, k), lockXZ: true, blend: 0.06 };
+}
+
+// PROVOCAR (Mixamo taunts, and the Motifect "come here"): [clip, from, to] played over the move.
+const TAUNTS = {
+  hotmonster: ['MO_taunt_come_here', 0.2, 3.6], trump: ['MO_taunt_come_here', 0.2, 3.6], hallsmonster: ['MO_taunt_come_here', 0.2, 3.6],
+  flash: ['Taunt_Boxing', 0.05, 1.6], genildo: ['Taunt_Boxing', 0.05, 1.6],
+  anderon: ['Taunt_Arms_Back', 0.1, 3.1], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
+};
+
 // Emotes from the Motifect "Emotes & Social" pack (MO_*): [clip, duration s, loop]. A loop
 // repeats; otherwise the clip plays once and holds its last pose.
 const MO = {
@@ -657,6 +677,10 @@ function rawPose(f, g, T) {
         return { ...THROWER, clipTime: t };
       }
       if (f.mv === 'special' || f.mv === 'super') return specialPose(f, m);
+      if (f.mv === 'taunt') {
+        const [clip, a, b] = TAUNTS[f.char] || TAUNTS.flash;
+        return { ...CLIP, clip, clipTime: a + (b - a) * clamp01(t / m.startup), lockXZ: true, blend: 0.12 };
+      }
       return attackPose(f, m, T);
     }
     case 'block': {
@@ -668,25 +692,36 @@ function rawPose(f, g, T) {
     case 'hit': {
       // Reaction clip stretched over the hit-stun: head snaps back, or doubles over.
       // A different reaction for each kind of hit: head or body, light or heavy.
+      // Mixamo reactions (Head Hit, Stomach Hit, Kidney Hit, Receiving An Uppercut); the heavy
+      // body hit alternates between the stomach and the kidneys.
       const k = clamp01(t / Math.max(1, t + f.stun));
       const heavy = f.hitRank >= 2;
-      if (f.hitKind === 'body' && f.hitRank < 3) {
-        if (heavy) return { ...CLIP, clip: 'hit_to_stomach', clipTime: 0.1 + k * 1.2 };   // doubles over
-        return { ...CLIP, clip: 'hit_to_body_01', clipTime: 0.1 + k * 1.0 };
+      if (f.hitKind !== 'head' && f.hitRank < 3) {
+        if (heavy) return f.combo % 2 ? { ...CLIP, clip: 'Big_Kidney_Hit', clipTime: 0.1 + k * 1.35 }
+          : { ...CLIP, clip: 'Big_Stomach_Hit', clipTime: 0.1 + k * 1.2 };                // doubles over
+        return { ...CLIP, clip: 'Stomach_Hit', clipTime: 0.05 + k * 0.95 };
       }
-      if (f.hitRank >= 3) return { ...CLIP, clip: 'hit_to_body_02', clipTime: 0.15 + k * 1.3 }; // specials
-      if (heavy) return { ...CLIP, clip: 'hit_to_head', clipTime: 0.05 + k * 1.0 };      // head snaps back
-      return { ...CLIP, clip: 'hit_to_side', clipTime: 0.1 + k * 0.95 };
+      if (f.hitRank >= 3) return { ...CLIP, clip: 'Receiving_Big_Uppercut', clipTime: 0.05 + k * 1.9 }; // specials: rocked
+      if (heavy) return { ...CLIP, clip: 'Head_Hit_Big', clipTime: 0.05 + k * 1.2 };    // head snaps back
+      return { ...CLIP, clip: 'Head_Hit_Light', clipTime: 0.05 + k * 0.75 };
     }
     case 'fall':
+      // Knocked out by a super: thrown flying on the back (Mixamo "Flying Back Death").
+      if (f.ko && f.hitRank >= 4) return { ...fallSync(f, 'Flying_Back_Death', 0.2, BACK_FLOOR), key: 'kofall' };
       if (f.ko) return koFallPose(f);
+      // Swept off the feet (Mixamo "Sweep Fall").
+      if (f.hitKind === 'low') return fallSync(f, 'Sweep_Fall', 0.8, SWEEP_FLOOR);
       return { ...CLIP, clip: 'fall', clipTime: 1.05 + clamp01(t / 26) * 0.65, alpha: 0.5 };
     case 'down':
+      if (f.hitKind === 'low') return { ...CLIP, clip: 'Sweep_Fall', clipTime: SWEEP_FLOOR + clamp01(t / 40) * 0.9, lockXZ: true };
       return { ...CLIP, clip: 'fall', clipTime: 1.7 + clamp01(t / 40) * 1.3 };
     case 'ko':
+      if (f.hitRank >= 4) return { ...CLIP, clip: 'Flying_Back_Death', clipTime: Math.min(2.95, BACK_FLOOR + t / 60), lockXZ: true, key: 'ko' };
       // Knocked out: lies flat on the back (Mixamo "Knocked Out", after the fall).
       return { ...CLIP, clip: 'Knocked_Out', clipTime: Math.min(KO_LIE_END, KO_FLOOR + t / 60), lockXZ: true, key: 'ko' };
     case 'rise':
+      // After a sweep (on the back): a kip-up (Mixamo "Kip Up"), sped up.
+      if (f.hitKind === 'low') return { ...CLIP, clip: 'Kip_Up', clipTime: 0.35 + clamp01(t / 18) * 1.4, lockXZ: true };
       // Mixamo "Getting Up", sped up: rolls onto the hands and springs back to the stance.
       return { ...CLIP, clip: 'Getting_Up', clipTime: 4.2 + clamp01(t / 18) * 1.7 };
     case 'win':
