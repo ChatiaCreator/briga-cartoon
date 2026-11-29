@@ -88,10 +88,13 @@ const sources = [['flash_anims', 'flash'], ['anderon', 'anderon'], ['hgl', 'hgl'
 // Licensed pack clips (not in git): included when the file is present.
 const hasMotifect = fs.existsSync(path.join(SRC, 'motifect_anims.glb'));
 if (hasMotifect) sources.push(['motifect_anims', 'mixamo']);
+// The Motifect Emotes & Social and Fantasy & Magic packs (MO_* clips, also not in git).
+const hasMotifect2 = fs.existsSync(path.join(SRC, 'motifect2_anims.glb'));
+if (hasMotifect2) sources.push(['motifect2_anims', 'mixamo']);
 // Without that file (a fresh clone), the clips no source here provides are carried over from the
 // current assets/models/anims.glb, so the licensed clips the game uses are not lost.
 const keptNames = new Set();
-if (!hasMotifect) {
+if (!hasMotifect || !hasMotifect2) {
   const provided = new Set(root.listAnimations().map((a) => a.getName()));
   for (const [file, prefix] of sources) {
     for (const a of (await io.read(path.join(SRC, `${file}.glb`))).getRoot().listAnimations()) provided.add(`${prefix}:${a.getName()}`);
@@ -122,7 +125,7 @@ if (!hasMotifect) {
       na.addChannel(base.createAnimationChannel().setTargetNode(target).setTargetPath(ch.getTargetPath()).setSampler(samplers.get(s)));
     }
   }
-  console.log(`motifect_anims.glb not found: kept ${keptNames.size} clips from the current anims.glb`);
+  console.log(`a Motifect file was not found: kept ${keptNames.size} clips from the current anims.glb`);
 }
 for (const [file, prefix] of sources) {
   const doc = await io.read(path.join(SRC, `${file}.glb`));

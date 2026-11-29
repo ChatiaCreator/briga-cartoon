@@ -542,6 +542,26 @@ function koFallPose(f) {
   return { ...CLIP, clip: 'Knocked_Out', clipTime: lerp(KO_IMPACT, KO_FLOOR, k), lockXZ: true, key: 'kofall', blend: 0.06 };
 }
 
+// Emotes from the Motifect "Emotes & Social" pack (MO_*): [clip, duration s, loop]. A loop
+// repeats; otherwise the clip plays once and holds its last pose.
+const MO = {
+  comeHere: ['MO_taunt_come_here', 4.97], armsCrossed: ['MO_arms_crossed_defiant', 9.97],
+  cheer: ['MO_cheer_arms_raised', 5.97, true], joy: ['MO_jump_for_joy', 5.97, true], fistPump: ['MO_fist_pump_victory', 4.97, true],
+  slump: ['MO_slump_defeated', 5.97], stomp: ['MO_stomp_frustrated', 3.97], facepalm: ['MO_facepalm', 4.97],
+};
+// Before the fight (fighters not listed keep their own: Hotmonster's anger, Genildo's pistol...).
+const INTROS = { lula: MO.comeHere, hallsmonster: MO.armsCrossed };
+// Winning (others keep their own dance, smoke, phone call, song or laugh).
+const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump };
+// Losing on time.
+const LOSES = {
+  hotmonster: MO.stomp, trump: MO.stomp, genildo: MO.slump, hgl: MO.slump, davidson: MO.slump, lula: MO.slump,
+  anderon: MO.facepalm, hallsmonster: MO.facepalm,
+};
+function emotePose([clip, dur, loop], secs) {
+  return { ...CLIP, clip, clipTime: loop ? secs % (dur - 0.05) : Math.min(dur - 0.05, secs), lockXZ: true };
+}
+
 function idleTime(T) {
   // Sway through the boxing stance part of box_01 (no punches between 1.0 and 2.2 s),
   // easing at both ends instead of bouncing.
@@ -590,11 +610,11 @@ function rawPose(f, g, T) {
         // HGL shows off his screwdriver.
         if (f.char === 'hgl') return { ...CLIP, clip: 'box_01', clipTime: idleTime(T), hand: 'screwdriver' };
         // Trump waits with his arms folded (his model's own "fold_arms").
-        // Lula flexes, angry, before the fight.
-        if (f.char === 'lula') return { ...CLIP, clip: 'angry_01', clipTime: Math.min(3.4, secs * 1.5) };
         if (f.char === 'trump') return { ...CLIP, clip: 'fold_arms', clipTime: TRUMP_FOLD[0] + (secs % (TRUMP_FOLD[1] - TRUMP_FOLD[0])), lockXZ: true };
         // Anderson makes the "on the phone" gesture (no phone in his hand).
         if (f.char === 'anderon') return { ...CLIP, clip: 'make_a_call_02', clipTime: 6.4 + 1.6 * (1 - Math.abs(((secs / 1.2) % 2) - 1)) };
+        const intro = INTROS[f.char];
+        if (intro) return emotePose(intro, secs);
         // Flash shows off with push-ups, then springs up into his stance.
         return { ...CLIP, clip: 'press-up', clipTime: Math.min(1.9, secs * 1.15) };
       }
@@ -681,14 +701,14 @@ function rawPose(f, g, T) {
       // HGL sings his victory (animation from his model).
       if (f.char === 'hgl') return { ...CLIP, clip: 'sing_02', clipTime: (t / 60) % 15, blend: 0.3 };
       // Trump laughs at the loser (his model's own "laugh_01").
-      // Lula dances the win.
-      if (f.char === 'lula') return { ...CLIP, clip: 'dance_05', clipTime: (t / 60) % 2.88, alpha: 0.35 };
       if (f.char === 'trump') return { ...CLIP, clip: 'laugh_01', clipTime: TRUMP_LAUGH[0] + ((t / 60) % (TRUMP_LAUGH[1] - TRUMP_LAUGH[0])), lockXZ: true, blend: 0.3 };
       // Anderson calls home to tell about the win.
       if (f.char === 'anderon') return { ...CLIP, clip: 'make_a_call_02', clipTime: 3.6 + Math.min(11, t / 60), blend: 0.3 };
+      if (WINS[f.char]) return { ...emotePose(WINS[f.char], t / 60), blend: 0.3 };
       return { ...CLIP, clip: 'dance_03', clipTime: (t / 60) % 12.7 };
     case 'lose':
-      // Lost on time. Hotmonster staggers and collapses; Flash hangs his head.
+      // Lost on time (or standing when the round ended): each fighter takes it his own way.
+      if (LOSES[f.char]) return { ...emotePose(LOSES[f.char], t / 60), blend: 0.3 };
       if (f.char !== 'flash') return { ...CLIP, clip: 'defeat_03', clipTime: Math.min(5.5, t / 60) };
       return { ...CLIP, clip: 'defeat_02', clipTime: (t / 60) % 8.4 };
     default:
