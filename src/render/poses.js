@@ -422,7 +422,7 @@ function specialPose(f, m) {
     const P = attackPose(f, m, 0);
     const S = m.startup, hold = S + m.active + 30, end = S + m.active + m.recovery;
     const e = t < S ? ease(clamp01(t / S)) : t < hold ? 1 : 1 - ease(clamp01((t - hold) / Math.max(1, end - hold)));
-    P.clipYaw = -f.facing * 0.6 * e;
+    P.clipYaw = -f.facing * 0.86 * e;
     return P;
   }
 

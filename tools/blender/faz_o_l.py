@@ -97,14 +97,24 @@ def roll(name, child, want):
     bpy.context.view_layer.update()
 
 
-def spine(lean_back=0.0, twist=0.0):
-    """Lean the torso back (radians, spread over three bones) and turn it towards his right."""
+def rotate(name, rotation):
+    """Apply an armature-space rotation around the bone's head."""
+    pb = B(name)
+    matrix = pb.matrix.copy()
+    pb.matrix = Matrix.Translation(matrix.translation) @ (rotation.to_matrix() @ matrix.to_3x3()).to_4x4()
+    bpy.context.view_layer.update()
+
+
+def spine(lean_back=0.0, twist=0.0, side_lean=0.0):
+    """Spread the torso turn and lean across the spine."""
+    r = Quaternion(FWD, side_lean / 3) @ Quaternion(RIGHT, lean_back / 3) @ Quaternion(UP, -twist / 3)
     for n in ('Spine', 'Spine1', 'Spine2'):
-        pb = B(n)
-        M = pb.matrix.copy()
-        r = Quaternion(RIGHT, -lean_back / 3) @ Quaternion(UP, -twist / 3)
-        pb.matrix = Matrix.Translation(M.translation) @ (r.to_matrix() @ M.to_3x3()).to_4x4()
-        bpy.context.view_layer.update()
+        rotate(n, r)
+
+
+def look(lift=0.0, turn=0.0):
+    for n in ('Neck', 'Head'):
+        rotate(n, Quaternion(RIGHT, lift / 2) @ Quaternion(UP, turn / 2))
 
 
 def finger(f, dirs):
@@ -112,51 +122,70 @@ def finger(f, dirs):
         aim(f'RightHand{f}{k}', d)
 
 
-def l_hand(height=1.0):
+def l_hand(lift=0.0, shoulder=0.0):
     """Right arm up with the hand at face height, palm forward, making the L."""
+    rotate('RightShoulder', Quaternion(FWD, -shoulder))
     chest_frame()
-    # Elbow forward and a little down, forearm up: the hand ends in front of the face, a little
-    # to his right (checked with FAZ_DEBUG=1: hand about 20 cm right, at face height, 30 cm forward).
-    aim('RightArm', D(r=0.4, u=-0.35 + 0.15 * (height - 1), f=0.85))
-    aim('RightForeArm', D(r=-0.05, u=1.0, f=0.1))
+    # Keep the wrist above the shoulder and outside the outline of the head.
+    aim('RightArm', D(r=0.61, u=-0.12 + lift, f=0.78))
+    aim('RightForeArm', D(r=0.04, u=1.0, f=0.13))
     aim('RightHand', DR(u=1.0))                             # wrist straight, hand upright
     roll('RightHand', 'RightHandThumb1', DR(r=-1.0, f=0.15))  # thumb side towards his left: palm to the viewer
-    # The L like the reference picture: index straight up, thumb straight out to the side
-    # (horizontal, towards his left), palm towards the viewer.
+    # Match the photo: upright index, thumb with a small arc, and uneven folded knuckles.
     finger('Index', [DR(u=1)] * 3)
-    finger('Thumb', [DR(r=-0.8, u=0.15, f=0.25), DR(r=-1, u=0.0, f=0.05), DR(r=-1, u=0.0)])
-    for f in ('Middle', 'Ring', 'Pinky'):                      # closed against the palm
-        finger(f, [DR(u=0.15, f=1.0), DR(u=-1.0, f=0.1), DR(u=-0.3, f=-1.0)])  # tight fist
+    finger('Thumb', [DR(r=-0.86, u=0.13, f=0.25), DR(r=-1, u=0.11, f=0.08), DR(r=-1, u=-0.21, f=0.02)])
+    for f, knuckle in (('Middle', 0.42), ('Ring', 0.31), ('Pinky', 0.20)):
+        finger(f, [DR(u=knuckle, f=1), DR(u=-0.92, f=0.35), DR(u=-0.39, f=-1)])
 
 
-def key(t):
-    fr = 1 + t * FPS
+def key(frame):
+    fr = 1 + frame
     for pb in P:
         pb.keyframe_insert('rotation_quaternion', frame=fr)
         pb.keyframe_insert('location', frame=fr)
 
 
 scene.render.fps, scene.render.fps_base = FPS, 1.0
-# 0.00 guard
-reset(); key(0.0)
-# 0.35 wind-up: right fist pulled down to the hip, torso leaning in and turned away
+# Guard, then the head leads before the shoulders and hands move.
+reset(); key(0)
+reset(); look(lift=0.045, turn=-0.11); key(4)
+# Put a little weight behind the gesture and lower the right shoulder.
 reset()
+spine(lean_back=-0.13, twist=-0.20, side_lean=0.08)
+look(lift=0.11, turn=-0.12)
 chest_frame()
-aim('RightArm', D(r=0.35, u=-1.0, f=-0.1)); aim('RightForeArm', D(r=0.1, u=-0.2, f=1.0))
-spine(lean_back=-0.25, twist=-0.35); key(0.35)
-# 0.60 the L goes up (the wave bursts here), chest out and head up
-reset(); spine(lean_back=0.22, twist=0.25); l_hand(); key(0.6)
+aim('RightArm', D(r=0.35, u=-1.0, f=-0.1))
+aim('RightForeArm', D(r=0.12, u=-0.2, f=1.0))
+key(8)
+# Lead the hand with the elbow. This key keeps the lift from being one long glide.
+reset()
+spine(lean_back=0.15, twist=-0.01, side_lean=0.045)
+look(lift=0.10, turn=-0.10)
+chest_frame()
+aim('RightArm', D(r=0.55, u=-0.37, f=0.81))
+aim('RightForeArm', D(r=0.10, u=0.55, f=0.86))
+key(13)
+# The L is complete at frame 17, one frame before the wave (0.60 s).
+reset(); spine(lean_back=0.30, twist=0.10); look(lift=0.06, turn=-0.075)
+l_hand(shoulder=0.07); key(17); key(19)
 if os.environ.get('FAZ_DEBUG'):
     c = B('Spine2').head
     for n in ('RightArm', 'RightForeArm', 'RightHand', 'Head', 'LeftHand'):
         v = B(n).head - c
         print('DEBUG', n, 'right %.2f up %.2f fwd %.2f' % (v.dot(FRAME[0]), v.dot(FRAME[1]), v.dot(FRAME[2])))
     print('DEBUG frame', [tuple(round(x, 2) for x in a) for a in FRAME], 'rest', [tuple(round(x, 2) for x in a) for a in (RIGHT, UP, FWD)])
-# hold with a little pump
-reset(); spine(lean_back=0.28, twist=0.25); l_hand(1.6); key(0.95)
-reset(); spine(lean_back=0.22, twist=0.25); l_hand(); key(1.3)
-# 1.80 back to the guard
-reset(); key(1.8)
+# The wrist and fingers keep the shape while the chest and head settle.
+reset(); spine(lean_back=0.26, twist=0.08, side_lean=-0.025); look(lift=0.035, turn=-0.055)
+l_hand(shoulder=0.05); key(25)
+reset(); spine(lean_back=0.28, twist=0.08, side_lean=-0.018); look(lift=0.025, turn=-0.04)
+l_hand(lift=0.018, shoulder=0.05); key(38)
+# Release the arm and fingers before the torso finishes turning to the guard.
+reset(); spine(lean_back=0.14, twist=0.04); look(turn=-0.035)
+chest_frame()
+aim('RightArm', D(r=0.38, u=-0.63, f=0.68))
+aim('RightForeArm', D(r=0.015, u=0.22, f=0.97))
+key(45)
+reset(); key(54)
 scene.frame_start, scene.frame_end = 1, int(1 + 1.8 * FPS)
 arm.animation_data.action.name = 'Faz_o_L'
 bpy.data.actions.remove(src_act)
