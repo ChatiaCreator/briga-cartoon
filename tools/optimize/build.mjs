@@ -127,10 +127,20 @@ if (!hasMotifect || !hasMotifect2) {
   }
   console.log(`a Motifect file was not found: kept ${keptNames.size} clips from the current anims.glb`);
 }
+// Clips mirrored in Blender (tools/blender/mirror_anim.py) can come out with the hips moved:
+// "Fist Fight A Mirror" stood 12 cm higher than "Fist Fight A" (the fighter floated on every
+// third SOCO+). Its hips are put back where the original's start: { mirror: original }.
+const HIPS_LIKE = { Fist_Fight_A_Mirror: 'Fist_Fight_A' };
+const hipsStart = (doc, name) => {
+  const a = doc.getRoot().listAnimations().find((x) => x.getName() === name);
+  const ch = a && a.listChannels().find((c) => c.getTargetPath() === 'translation');
+  return ch ? Array.from(ch.getSampler().getOutput().getArray().slice(0, 3)) : null;
+};
 for (const [file, prefix] of sources) {
   const doc = await io.read(path.join(SRC, `${file}.glb`));
   for (const a of doc.getRoot().listAnimations()) {
     if (!used(a.getName())) continue;
+    const like = HIPS_LIKE[a.getName()] && hipsStart(doc, HIPS_LIKE[a.getName()]);
     const na = base.createAnimation(`${prefix}:${a.getName()}`);
     const samplers = new Map();
     for (const ch of a.listChannels()) {
@@ -141,6 +151,11 @@ for (const [file, prefix] of sources) {
         let input = null, output = null;
         const win = SPLICE[a.getName()];
         if (win) [input, output] = splice(s.getInput().getArray(), s.getOutput().getArray(), s.getOutput().getElementSize(), win);
+        if (like && ch.getTargetPath() === 'translation') {
+          output = Float32Array.from(output || s.getOutput().getArray());
+          const d = [0, 1, 2].map((k) => output[k] - like[k]);
+          for (let i = 0; i < output.length; i++) output[i] -= d[i % 3];
+        }
         samplers.set(s, base.createAnimationSampler().setInterpolation(s.getInterpolation())
           .setInput(copyAccessor(s.getInput(), input)).setOutput(copyAccessor(s.getOutput(), output)));
         na.addSampler(samplers.get(s));
