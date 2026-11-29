@@ -18,7 +18,7 @@ const MAPS = {
   // Unreal-style skeleton (Quaternius "Universal Animation Library", CC0): pelvis, spine_01-03,
   // upperarm_l, lowerarm_l, thigh_l, calf_l, ball_l, index_01_l…
   ual: (() => {
-    const m = { root: '-', pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head' };
+    const m = { root: '-', pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head', head: 'Head', head_leaf: '-' };
     for (const [s, S] of [['l', 'Left'], ['r', 'Right']]) {
       Object.assign(m, { [`clavicle_${s}`]: `${S}Shoulder`, [`upperarm_${s}`]: `${S}Arm`, [`lowerarm_${s}`]: `${S}ForeArm`,
         [`hand_${s}`]: `${S}Hand`, [`thigh_${s}`]: `${S}UpLeg`, [`calf_${s}`]: `${S}Leg`, [`foot_${s}`]: `${S}Foot`,
@@ -32,9 +32,10 @@ const MAPS = {
     return m;
   })(),
 };
-// Files with many clips (the UAL has 43) are loaded once.
+// Files with many clips (the UAL has 43) are loaded once. A .glb works too (its scene, with its clips).
 const fbxCache = new Map();
-const loadFbx = (url) => { if (!fbxCache.has(url)) fbxCache.set(url, new FBXLoader().loadAsync(url)); return fbxCache.get(url); };
+const loadGlb = (url) => new GLTFLoader().loadAsync(url).then((g) => { g.scene.animations = g.animations; return g.scene; });
+const loadFbx = (url) => { if (!fbxCache.has(url)) fbxCache.set(url, /\.glb$/i.test(url) ? loadGlb(url) : new FBXLoader().loadAsync(url)); return fbxCache.get(url); };
 let MAP = null;
 const rename = (n) => { const c = clean(n); return MAP && MAP[c] ? MAP[c] : c; };
 const bonesOf = (root, map = false) => { const m = new Map(); root.traverse((o) => { if (o.isBone || /mixamorig/.test(o.name)) { const k = map ? rename(o.name) : clean(o.name); if (k !== '-' && !m.has(k)) m.set(k, o); } }); return m; };

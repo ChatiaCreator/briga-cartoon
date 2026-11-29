@@ -90,7 +90,9 @@ const hasMotifect = fs.existsSync(path.join(SRC, 'motifect_anims.glb'));
 if (hasMotifect) sources.push(['motifect_anims', 'mixamo']);
 // The Motifect Emotes & Social and Fantasy & Magic packs (MO_* clips, also not in git).
 const hasMotifect2 = fs.existsSync(path.join(SRC, 'motifect2_anims.glb'));
-if (hasMotifect2) sources.push(['motifect2_anims', 'mixamo']);
+if (fs.existsSync(path.join(SRC, 'motifect2_anims.glb'))) sources.push(['motifect2_anims', 'mixamo']);
+// Clips converted from .glb files (tools/mixamo/in_glb), e.g. Genildo's "Pistol Fire".
+if (fs.existsSync(path.join(SRC, 'glb_anims.glb'))) sources.push(['glb_anims', 'mixamo']);
 // Without that file (a fresh clone), the clips no source here provides are carried over from the
 // current assets/models/anims.glb, so the licensed clips the game uses are not lost.
 const keptNames = new Set();
@@ -129,18 +131,23 @@ if (!hasMotifect || !hasMotifect2) {
 }
 // Clips mirrored in Blender (tools/blender/mirror_anim.py) can come out with the hips moved:
 // "Fist Fight A Mirror" stood 12 cm higher than "Fist Fight A" (the fighter floated on every
-// third SOCO+). Its hips are put back where the original's start: { mirror: original }.
-const HIPS_LIKE = { Fist_Fight_A_Mirror: 'Fist_Fight_A' };
-const hipsStart = (doc, name) => {
-  const a = doc.getRoot().listAnimations().find((x) => x.getName() === name);
-  const ch = a && a.listChannels().find((c) => c.getTargetPath() === 'translation');
-  return ch ? Array.from(ch.getSampler().getOutput().getArray().slice(0, 3)) : null;
+// third SOCO+). Its hips are put back where the original's start: { clip: reference }.
+// "Pistol Fire" (from a .glb) came out with the hips twice as high: lined up with "Pistol Idle".
+const HIPS_LIKE = { Fist_Fight_A_Mirror: 'Fist_Fight_A', Pistol_Fire: 'Pistol_Idle' };
+const srcDocs = [];
+for (const [file, prefix] of sources) srcDocs.push([await io.read(path.join(SRC, `${file}.glb`)), prefix]);
+const hipsStart = (name) => {
+  for (const [doc] of srcDocs) {
+    const a = doc.getRoot().listAnimations().find((x) => x.getName() === name);
+    const ch = a && a.listChannels().find((c) => c.getTargetPath() === 'translation');
+    if (ch) return Array.from(ch.getSampler().getOutput().getArray().slice(0, 3));
+  }
+  return null;
 };
-for (const [file, prefix] of sources) {
-  const doc = await io.read(path.join(SRC, `${file}.glb`));
+for (const [doc, prefix] of srcDocs) {
   for (const a of doc.getRoot().listAnimations()) {
     if (!used(a.getName())) continue;
-    const like = HIPS_LIKE[a.getName()] && hipsStart(doc, HIPS_LIKE[a.getName()]);
+    const like = HIPS_LIKE[a.getName()] && hipsStart(HIPS_LIKE[a.getName()]);
     const na = base.createAnimation(`${prefix}:${a.getName()}`);
     const samplers = new Map();
     for (const ch of a.listChannels()) {

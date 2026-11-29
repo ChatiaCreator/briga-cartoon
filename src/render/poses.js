@@ -339,15 +339,20 @@ function attackPose(f, m, t) {
 function specialPose(f, m) {
   const t = f.sf;
   if (f.char === 'genildo' && (f.mv === 'special' || f.mv === 'super')) {
-    // Mixamo "Pistol Idle": two-handed aim, hands closed on the grip. Each shot kicks the
-    // upper body back for a few frames; the pistol is put away at the end of the recovery.
+    // "Pistol Fire" (the clip the player sent, a .glb: tools/mixamo/in_glb): raises the gun and
+    // aims (0-0.25 s), the shot kicks the arms up (0.25-0.5 s), then settles (to 0.95 s). Each
+    // shot of the burst plays the kick again; the pistol is put away at the end of the recovery.
     const shots = f.mv === 'special' ? [m.projectile.at] : m.burst.frames;
     const total = m.startup + m.active + m.recovery;
-    let k = 0;
-    for (const sh of shots) if (t >= sh && t < sh + 5) k = Math.max(k, 1 - (t - sh) / 5);
+    const k = (a, b, x) => a + (b - a) * clamp01(x);
+    const last = shots.filter((s) => t >= s).pop();
+    const AIM = 0.25, KICK = 0.5;
+    let time;
+    if (last == null) time = k(0, AIM, t / shots[0]);
+    else if (last !== shots[shots.length - 1]) time = k(AIM, KICK, (t - last) / (shots[shots.indexOf(last) + 1] - last));
+    else time = k(AIM, 0.95, (t - last) / Math.max(1, total - last));
     const holding = t < total - 6;
-    return { ...CLIP, clip: 'Pistol_Idle', clipTime: 1.0, spine: [-0.12 * k, 0, 0], head: [-0.06 * k, 0, 0],
-      hand: holding ? 'gun' : null, grip: holding, blend: 0.14 };
+    return { ...CLIP, clip: 'Pistol_Fire', clipTime: time, lockXZ: true, hand: holding ? 'gun' : null, grip: holding, blend: 0.12 };
   }
   if (f.char === 'anderon' && f.mv === 'special') return attackPose(f, m, 0); // ARMADA
   if (f.char === 'hgl' && f.mv === 'special') return attackPose(f, m, 0); // CARRINHO

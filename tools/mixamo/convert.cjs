@@ -21,21 +21,25 @@ function readGlbJson(file) {
   // in_motifect2/ holds the Motifect Emotes & Social and Fantasy & Magic packs (same rig as
   // in_motifect/, kept out of git): converted to motifect2_anims.glb as "MO_<file>".
   const IN3 = path.join(__dirname, 'in_motifect2');
-  if (fs.existsSync(IN3)) for (const f of fs.readdirSync(IN3).filter((x) => x.toLowerCase().endsWith('.fbx')).sort()) files.push(['in_motifect2/' + f, 'motifect', null, 'MO_' + f.replace(/\.fbx$/i, '')]);
+  if (fs.existsSync(IN3)) for (const f of fs.readdirSync(IN3).filter((x) => x.toLowerCase().endsWith('.fbx')).sort()) files.push(['in_motifect2/' + f, 'motifect', null, 'MO_' + f.replace(/\.fbx$/i, ''), 'motifect2']);
   // in_ual/ holds Quaternius' "Universal Animation Library" (CC0, Unreal-style rig, one file with
   // 43 clips, kept out of git): only UAL_CLIPS are converted, to ual_anims.glb as "UAL_<clip>".
   const UAL = path.join(__dirname, 'in_ual', 'UAL1_Standard.fbx');
   const UAL_CLIPS = ['Punch_Cross', 'Roll'];
   if (fs.existsSync(UAL)) for (const c of UAL_CLIPS) files.push(['in_ual/UAL1_Standard.fbx', 'ual', c]);
+  // in_glb/ holds single clips saved as .glb with an Unreal-style rig (e.g. Genildo's "Pistol Fire"):
+  // converted to glb_anims.glb, named after the file.
+  const GLBS = path.join(__dirname, 'in_glb');
+  if (fs.existsSync(GLBS)) for (const f of fs.readdirSync(GLBS).filter((x) => x.toLowerCase().endsWith('.glb')).sort()) files.push(['in_glb/' + f, 'ual', null, f.replace(/\.glb$/i, ''), 'glb']);
   const b = await chromium.launch();
   const p = await b.newPage();
   p.on('pageerror', (e) => console.log('pageerror:', e.message));
   await p.goto('http://127.0.0.1:8765/tools/mixamo/convert.html');
   await p.waitForFunction('window.ready===true', null, { timeout: 60000 });
   const clips = [];
-  for (const [f, map, clip = null, name = null] of files) {
+  for (const [f, map, clip = null, name = null, pack = null] of files) {
     const r = await p.evaluate(([u, m, c]) => window.convert(u, 30, m, c), [f, map, clip]);
-    clips.push({ name: name || (clip ? 'UAL_' + clip : path.basename(f).replace(/\.fbx$/i, '')), map, pack: name ? 'motifect2' : null, ...r });
+    clips.push({ name: name || (clip ? 'UAL_' + clip : path.basename(f).replace(/\.fbx$/i, '')), map, pack, ...r });
     console.log(f, r.duration.toFixed(2) + 's', Object.keys(r.rot).length, 'bones');
   }
   await b.close();
@@ -47,8 +51,10 @@ function readGlbJson(file) {
   if (lic.length) writeGlb(path.join(ROOT, 'tools/models_src/motifect_anims.glb'), lic);
   const lic2 = clips.filter((c) => c.pack === 'motifect2');
   if (lic2.length) writeGlb(path.join(ROOT, 'tools/models_src/motifect2_anims.glb'), lic2);
-  const ual = clips.filter((c) => c.map === 'ual');
+  const ual = clips.filter((c) => c.map === 'ual' && !c.pack);
   if (ual.length) writeGlb(path.join(ROOT, 'tools/models_src/ual_anims.glb'), ual);
+  const glbs = clips.filter((c) => c.pack === 'glb');
+  if (glbs.length) writeGlb(path.join(ROOT, 'tools/models_src/glb_anims.glb'), glbs);
 })();
 
 function writeGlb(out, list) {
