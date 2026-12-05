@@ -444,6 +444,40 @@ function maxPose(f, m) {
     const time = t < 20 ? k(0.3, 0.85, t / 20) : t < end ? k(0.85, 1.0, (t - 20) / (end - 20)) : t < end + 8 ? k(1.0, 1.4, (t - end) / 8) : k(1.4, 2.1, (t - end - 8) / Math.max(1, total - end - 8));
     return { ...CLIP, clip: 'Magic_Attack_2H', clipTime: time, lockXZ: true, blend: 0.1 };
   }
+  if (f.char === 'genildo') return specialPose(f, m); // OPERAÇÃO POLICIAL: the pistol, shot after shot
+  if (f.char === 'hgl') {
+    // OFICINA COMPLETA: the baseball pitch once per tool (the screwdriver in hand first).
+    const shots = m.burst.frames;
+    const s = segmentOf(t, shots);
+    const P = segment(t, shots, 2, total, s, ['pitch_baseball', 1.0, 1.84, 1.9, 2.6]);
+    return { ...P, hand: s === 0 && t < shots[0] ? 'screwdriver' : null };
+  }
+  // A move played later on its own frame data: frames from `from` on, as if it started there.
+  const later = (mv, from, startup, recovery) => attackPose({ ...f, mv, sf: Math.max(0, t - from) }, { startup, active: m.active, recovery });
+  if (f.char === 'anderon') {
+    // LIGAÇÃO DE VÍDEO: the phone call (healing), then hangs up and throws the ARMADA.
+    const armadaFrom = m.startup - 18;
+    if (t < armadaFrom) {
+      const time = t < 14 ? k(0, 4.2, t / 14) : k(4.2, 7.0, (t - 14) / (armadaFrom - 14));
+      return { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true, hand: t >= 4 && t < armadaFrom - 2 ? 'phone' : null, blend: 0.12 };
+    }
+    return { ...later('special', armadaFrom, 18, m.recovery), key: 'max:armada', blend: 0.1 };
+  }
+  if (f.char === 'davidson') {
+    // NUVEM DE FUMAÇA: crouches into the smoke (not drawn while gone, see view.js), then the CHAPA
+    // out of the second cloud behind the opponent.
+    const [, back] = m.vanish;
+    if (t < back) return { ...CLIP, clip: 'Crouch_Idle', clipTime: 0.5, lockXZ: true, blend: 0.1 };
+    return { ...later('special', back, m.startup - back, m.recovery), key: 'max:chapa', blend: 0.02 };
+  }
+  if (f.char === 'trump') {
+    // MURO NA FRONTEIRA: points up at the sky, then laughs while the wall comes down.
+    return attackPose({ ...f, mv: 'super' }, { startup: m.startup, active: 4, recovery: m.recovery - 4 });
+  }
+  if (f.char === 'kazaa') {
+    // TELA AZUL DA MORTE: both hands up for the whole crash.
+    return attackPose({ ...f, mv: 'super' }, m, 0);
+  }
   if (f.char === 'lula') {
     // FAZ O L GIGANTE: the FAZ O L! gesture on the max's timing, held longer to the camera.
     const P = attackPose({ ...f, mv: 'super' }, m, 0);
@@ -457,7 +491,7 @@ function maxPose(f, m) {
 
 function specialPose(f, m) {
   const t = f.sf;
-  if (f.char === 'genildo' && (f.mv === 'special' || f.mv === 'super')) {
+  if (f.char === 'genildo' && (f.mv === 'special' || f.mv === 'super' || f.mv === 'max')) {
     // "Pistol Fire" (the clip the player sent, a .glb: tools/mixamo/in_glb): raises the gun and
     // aims (0-0.25 s), the shot kicks the arms up (0.25-0.5 s), then settles (to 0.95 s). Each
     // shot of the burst plays the kick again; the pistol is put away at the end of the recovery.

@@ -326,6 +326,81 @@ export class Effects {
     // Spare bags on the floor get removed by syncProjectiles.
   }
 
+  // SUPER MÁXIMO props: HGL's wrench and hammer, Genildo's handcuffs, Trump's wall.
+  makeTool(kind) {
+    const toon = (c) => new THREE.MeshToonMaterial({ color: c });
+    const g = new THREE.Group();
+    if (kind === 'chave') {
+      const steel = toon(0xb9c0cc);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.025), steel);
+      const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.022, 6, 12, Math.PI * 1.4), steel);
+      jaw.position.y = 0.24; jaw.rotation.z = -Math.PI * 0.2;
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.16, 0.032), toon(0xe8402e));
+      grip.position.y = -0.12;
+      g.add(bar, jaw, grip);
+    } else if (kind === 'martelo') {
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.4, 8), toon(0xb07a3a));
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.07), toon(0x4a4e58));
+      head.position.y = 0.2;
+      g.add(handle, head);
+    } else if (kind === 'algema') {
+      const steel = new THREE.MeshToonMaterial({ color: 0xdfe6f0, emissive: 0x334455 });
+      for (const s of [-1, 1]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 6, 16), steel);
+        ring.position.x = s * 0.1;
+        g.add(ring);
+      }
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.018, 0.018), steel));
+    } else if (kind === 'muro') {
+      if (!this.brickMat) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+        const x = c.getContext('2d');
+        x.fillStyle = '#d9cbb0'; x.fillRect(0, 0, 256, 128);
+        for (let r = 0; r < 8; r++) for (let k = -1; k < 9; k++) {
+          x.fillStyle = ['#b5452f', '#a23b28', '#c4553a', '#99412c'][(r * 7 + k * 3) & 3];
+          x.fillRect(k * 32 + (r % 2) * 16 + 2, r * 16 + 2, 28, 12);
+        }
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2);
+        this.brickMat = new THREE.MeshToonMaterial({ map: t });
+      }
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.3), this.brickMat);
+      wall.castShadow = true;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.36), new THREE.MeshToonMaterial({ color: 0x8c8c8c }));
+      top.position.y = 0.54;
+      g.add(wall, top);
+    }
+    return g;
+  }
+
+  // Cloud of smoke (Davidson's NUVEM DE FUMAÇA): he disappears in it and comes out of another.
+  smoke(x) {
+    if (!this.smokeCloudTex) this.smokeCloudTex = glowTexture('rgba(245,248,240,0.75)');
+    for (let i = 0; i < 18; i++) {
+      const pos = new THREE.Vector3(x / 1000 + (Math.random() - 0.5) * 0.8, 0.2 + Math.random() * 1.6, 0.5);
+      this.sprite(this.smokeCloudTex, pos, 0.35 + Math.random() * 0.25, 0.7 + Math.random() * 0.4,
+        { grow: 2.4, vel: new THREE.Vector3((Math.random() - 0.5) * 0.9, 0.25 + Math.random() * 0.4, 0) });
+    }
+    this.dust(x);
+  }
+
+  // Handcuffed (Genildo's OPERAÇÃO POLICIAL): a "PRESO!" sign over the head.
+  cuff(x) {
+    if (!this.cuffTex) this.cuffTex = burstTexture('PRESO!', '#3da5ff', '#0b1a3a');
+    this.sprite(this.cuffTex, new THREE.Vector3(x / 1000, 2.2, 0.6), 1.3, 1.4, { grow: 1.2, rot: (Math.random() - 0.5) * 0.3 });
+    this.sparks(x, 1100);
+  }
+
+  // The wall hits the floor: rubble and a cloud of dust along it.
+  rubble(x) {
+    // The wall stays lying there a moment, sinking into the dust.
+    const wall = this.makeTool('muro');
+    wall.position.set(x / 1000, 0.5, 0);
+    this.scene.add(wall);
+    (this.fallen ||= []).push({ obj: wall, age: 0 });
+    this.splash(x, 200);
+    for (const dx of [-700, -250, 250, 700]) this.dust(x + dx);
+  }
+
   makeBullet(dir) {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(this.bulletGeo, this.bulletMat));
@@ -352,6 +427,8 @@ export class Effects {
         else if (p.kind === 'chocolate') { m = new THREE.Group(); const c = this.chocModel ? this.chocModel.clone() : this.handChoc.clone(); c.visible = true; c.scale.setScalar(2.6); m.add(c); }
         else if (p.kind === 'bola') { m = new THREE.Mesh(this.ballGeo, this.ballMat); m.castShadow = true; }
         else if (p.kind === 'screwdriver') { m = new THREE.Group(); const s = this.makeScrewdriver(); s.scale.setScalar(2.2); s.position.y = -0.3; m.add(s); }
+        else if (p.kind === 'chave' || p.kind === 'martelo') { m = new THREE.Group(); const s = this.makeTool(p.kind); s.scale.setScalar(1.8); s.position.y = -0.1; m.add(s); }
+        else if (p.kind === 'algema' || p.kind === 'muro') { m = this.makeTool(p.kind); if (p.kind === 'algema') m.scale.setScalar(1.6); }
         else m = this.makeBag();
         this.scene.add(m);
         this.projMeshes.set(p.id, m);
@@ -366,7 +443,12 @@ export class Effects {
         // Spins fast with a streak of dust behind.
         m.rotation.z -= dt * 26 * Math.sign(p.vx || 1);
         if (Math.random() < 0.6) this.sprite(this.dustTex, m.position.clone(), 0.45, 0.22, { grow: 0.6 });
-      } else if (p.kind === 'screwdriver') {
+      } else if (p.kind === 'muro') {
+        // Falls flat, wobbling a little.
+        m.rotation.z = Math.sin(p.y / 400) * 0.06;
+      } else if (p.kind === 'algema') {
+        m.rotation.z -= dt * 14 * Math.sign(p.vx || 1); m.rotation.y += dt * 3;
+      } else if (p.kind === 'screwdriver' || p.kind === 'chave' || p.kind === 'martelo') {
         // Spins end over end with a white blur behind.
         m.rotation.z -= dt * 22 * Math.sign(p.vx || 1);
         if (Math.random() < 0.5) this.sprite(this.dustTex, m.position.clone(), 0.5, 0.18, { grow: 0.4 });
@@ -481,6 +563,14 @@ export class Effects {
   }
 
   update(dt) {
+    if (this.fallen?.length) {
+      this.fallen = this.fallen.filter((w) => {
+        w.age += dt;
+        if (w.age >= 1.2) { this.scene.remove(w.obj); return false; }
+        w.obj.position.y = 0.5 - Math.max(0, w.age - 0.6) * 1.8;
+        return true;
+      });
+    }
     // Floor rings of the "FAZ O L!" wave: spread out and fade.
     if (this.floorWaves?.length) {
       this.floorWaves = this.floorWaves.filter((w) => {

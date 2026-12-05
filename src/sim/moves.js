@@ -149,6 +149,12 @@ CHARACTERS.genildo = {
     // Super "TOLERÂNCIA ZERO": a burst of five shots.
     super: { rank: 4, startup: 22, active: 0, recovery: 30, dmg: 55, hitstun: 22, blockstun: 12, push: 100, height: 'mid', chip: 8,
       invuln: 30, burst: { frames: [22, 29, 36, 43, 50], ys: [1330, 1250, 1380, 1290, 1340], dx: 520, vx: 170, kind: 'bullet' } },
+    // SUPER MÁXIMO "OPERAÇÃO POLICIAL": six shots, then the handcuffs: whoever they catch is stuck
+    // (cuff, long hitstun) and open to whatever Genildo does next.
+    max: { rank: 4, startup: 22, active: 0, recovery: 50, dmg: 60, hitstun: 24, blockstun: 12, push: 80, height: 'mid', chip: 8,
+      invuln: 30, burst: { frames: [22, 27, 32, 37, 42, 47, 58], ys: [1330, 1250, 1380, 1290, 1340, 1300, 1250], dx: 520, vx: 170,
+        kind: 'bullet', kinds: ['bullet', 'bullet', 'bullet', 'bullet', 'bullet', 'bullet', 'algema'] },
+      finish: { dmg: 80, hitstun: 100, push: 0, cuff: true } },
     // AGARRÃO "CLINCH": muay thai clinch, two knees and an uppercut that launches.
     throw: grab(70, { kind: 'launch', name: 'CLINCH', hold: 640, land: 84, after: 22, hits: [[19, 30], [37, 30]], launch: [95, 25] }),
   },
@@ -174,6 +180,11 @@ CHARACTERS.anderon = {
     // heals a little every few frames. Untouchable at first; a hit later hangs up.
     super: { rank: 4, startup: 24, active: 0, recovery: 96, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',
       invuln: 50, heal: { from: 24, to: 100, every: 6, amount: 24 } },
+    // SUPER MÁXIMO "LIGAÇÃO DE VÍDEO": a quick video call that heals a lot (untouchable), then
+    // hangs up and goes in with an ARMADA that throws far.
+    max: { rank: 4, startup: 84, active: 6, recovery: 26, dmg: 230, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,
+      box: [100, 900, 950, 1700], travel: [66, 90, 50], kd: true, fly: [150, 75], invuln: 66,
+      heal: { from: 14, to: 62, every: 4, amount: 22 } },
     // AGARRÃO "BAIANA": MMA double-leg takedown, shoots in and slams the opponent down.
     throw: grab(130, { kind: 'front', name: 'BAIANA', hold: 660, land: 32, after: 46 }),
   },
@@ -199,6 +210,10 @@ CHARACTERS.hgl = {
     // Super "CHAVE DE FENDA": winds up like a baseball pitch and throws his screwdriver.
     super: { rank: 4, startup: 30, active: 0, recovery: 34, dmg: 230, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
       invuln: 30, projectile: { at: 30, dx: 450, y: 1400, vx: 150, vy: 0, g: 0, kind: 'screwdriver' } },
+    // SUPER MÁXIMO "OFICINA COMPLETA": the screwdriver, a wrench and a hammer, one after the other.
+    max: { rank: 4, startup: 30, active: 0, recovery: 44, dmg: 115, hitstun: 32, blockstun: 18, push: 160, height: 'mid', chip: 15,
+      invuln: 30, burst: { frames: [30, 40, 50], ys: [1300, 1000, 1250], dx: 450, vx: 155, kind: 'screwdriver', kinds: ['screwdriver', 'chave', 'martelo'] },
+      pop: 125, finish: { dmg: 170, kd: true, fly: [140, 70] } },
     // AGARRÃO "CABEÇADA": grabs the collar and headbutts the opponent away.
     throw: grab(120, { kind: 'launch', name: 'CABEÇADA', hold: 620, land: 26, after: 28, launch: [70, 40] }),
   },
@@ -224,6 +239,10 @@ CHARACTERS.davidson = {
     // Untouchable at first; a hit later puts it out.
     super: { rank: 4, startup: 30, active: 0, recovery: 96, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',
       invuln: 50, heal: { from: 30, to: 120, every: 6, amount: 20 } },
+    // SUPER MÁXIMO "NUVEM DE FUMAÇA": vanishes in a cloud of smoke (untouchable), comes out behind
+    // the opponent and finishes with a CHAPA that throws far (block it the other way!).
+    max: { rank: 4, startup: 46, active: 6, recovery: 26, dmg: 350, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,
+      box: [100, 800, 950, 1700], kd: true, fly: [150, 75], invuln: 40, vanish: [6, 36], behind: 700 },
     // AGARRÃO "VINGATIVA": capoeira hip throw, the opponent goes down in front of him.
     throw: grab(130, { kind: 'front', name: 'VINGATIVA', hold: 620, land: 60, after: 30 }),
   },
@@ -253,6 +272,10 @@ CHARACTERS.trump = {
     // (fly: they are thrown far, high and long). Untouchable while pointing; laughs afterwards.
     super: { rank: 4, startup: 26, active: 4, recovery: 60, dmg: 240, hitstun: 0, blockstun: 22, push: 300, height: 'mid', chip: 20,
       box: [150, 700, 2600, 1700], kd: true, fly: [150, 70], invuln: 30, blast: true },
+    // SUPER MÁXIMO "MURO NA FRONTEIRA": a wall drops from the sky on the opponent, wherever they
+    // are. Walking away in time gets out from under it.
+    max: { rank: 4, startup: 26, active: 0, recovery: 60, dmg: 350, hitstun: 0, blockstun: 26, push: 200, height: 'mid', chip: 20, kd: true,
+      invuln: 30, rain: { frames: [26], offsets: [0], y: 5200, g: 6, kind: 'muro' } },
   },
 };
 
@@ -399,6 +422,11 @@ CHARACTERS.kazaa = {
     // drain: KaZaA heals that percentage of the damage done.
     super: { rank: 4, startup: 24, active: 6, recovery: 36, dmg: 200, hitstun: 0, blockstun: 20, push: 160, height: 'mid', chip: 15,
       box: [150, 0, 2600, 2000], kd: true, invuln: 26, drain: 100, glitch: true },
+    // SUPER MÁXIMO "TELA AZUL DA MORTE": the screen crashes and the opponent glitches five times
+    // in a row; every blow steals life.
+    max: { rank: 4, startup: 24, active: 52, recovery: 30, dmg: 70, hitstun: 30, blockstun: 16, push: 40, height: 'mid', chip: 15,
+      box: [150, 0, 2600, 2000], hits: [0, 12, 24, 36, 48], win: 4, invuln: 30, drain: 100, glitch: true, bsod: true,
+      pop: 125, finish: { dmg: 140, kd: true, fly: [140, 70] } },
   },
 };
 

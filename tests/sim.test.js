@@ -883,7 +883,9 @@ test('SUPER MÁXIMO: SUPER + SOCO+ with three levels spends them all; alone or s
 });
 
 test('SUPER MÁXIMO of each fighter: about 350 damage from mid range, knocks down (rain excepted)', () => {
-  const expect = { hotmonster: [330, 400], flash: [330, 380], lula: [350, 350], hallsmonster: [340, 390], gustavo: [320, 370], arthur: [330, 370] };
+  const expect = { hotmonster: [330, 400], flash: [330, 380], lula: [350, 350], hallsmonster: [340, 390], gustavo: [320, 370], arthur: [330, 370],
+    genildo: [280, 330], anderon: [230, 230], hgl: [330, 380], davidson: [350, 350], trump: [350, 350], kazaa: [300, 350] };
+  const single = ['lula', 'anderon', 'davidson', 'trump']; // one big blow
   for (const [char, [lo, hi]] of Object.entries(expect)) {
     const g = createGame([char, 'genildo']);
     toFight(g); g.f[0].x = -1000; g.f[1].x = 1000; g.f[0].meter = 3000;
@@ -897,8 +899,8 @@ test('SUPER MÁXIMO of each fighter: about 350 damage from mid range, knocks dow
     }
     const dmg = hp - g.f[1].hp;
     assert.ok(dmg >= lo && dmg <= hi, `${char}: ${dmg} damage`);
-    if (char !== 'lula') assert.ok(hits >= 3, `${char}: ${hits} hits`);
-    if (char !== 'hotmonster') assert.ok(down, `${char}: knocked down`);
+    if (!single.includes(char)) assert.ok(hits >= 3, `${char}: ${hits} hits`);
+    if (char !== 'hotmonster' && char !== 'genildo') assert.ok(down, `${char}: knocked down`);
   }
 });
 
@@ -929,4 +931,81 @@ test('SUPER MÁXIMO goes out of a special that connected (CANCELAR NO SUPER)', (
   }
   assert.ok(maxAt >= 0, 'the max came out of the special');
   assert.ok(g.f[1].hp < g.f[1].maxHp - 300, `special + max (${g.f[1].maxHp - g.f[1].hp})`);
+});
+
+test('Genildo SUPER MÁXIMO OPERAÇÃO POLICIAL: the handcuffs leave the opponent stuck long enough for a combo', () => {
+  const g = createGame(['genildo', 'flash']);
+  toFight(g); g.f[0].x = -800; g.f[1].x = 800; g.f[0].meter = 3000;
+  step(g, [SUP | HP, 0]);
+  let cuffed = false;
+  for (let i = 0; i < 200 && !cuffed; i++) { step(g, [0, 0]); cuffed = g.events.some((e) => e.t === 'cuff'); }
+  assert.ok(cuffed, 'handcuffed');
+  assert.equal(g.f[1].st, 'hit');
+  assert.ok(g.f[1].stun >= 90, `stuck for ${g.f[1].stun} frames`);
+  // Genildo walks up and hits again before the opponent is free.
+  const hp = g.f[1].hp;
+  for (let i = 0; i < 80 && g.f[1].hp === hp; i++) {
+    const near = Math.abs(g.f[1].x - g.f[0].x) < 650;
+    step(g, [g.f[0].st === 'attack' ? 0 : near ? (i % 2 ? HP : 0) : RIGHT, 0]);
+  }
+  assert.ok(g.f[1].hp < hp, 'a follow-up hit landed');
+});
+
+test('Anderson SUPER MÁXIMO LIGAÇÃO DE VÍDEO heals a lot untouched, then the ARMADA hits', () => {
+  const g = createGame(['anderon', 'flash']);
+  toFight(g); g.f[0].x = -700; g.f[1].x = 700; g.f[0].meter = 3000; g.f[0].hp = 400;
+  const hp = g.f[1].hp;
+  step(g, [SUP | HP, 0]);
+  // The opponent attacks all through the call.
+  run(g, 200, (fr) => [0, fr % 12 === 0 ? LP | HP : 0]);
+  assert.ok(g.f[0].hp >= 400 + 280, `healed to ${g.f[0].hp}`);
+  assert.ok(g.f[1].hp <= hp - 200, 'the armada hit');
+});
+
+test('Davidson SUPER MÁXIMO NUVEM DE FUMAÇA comes out behind the opponent (in front at the wall)', () => {
+  for (const [ox, behind] of [[800, true], [4200, false]]) {
+    const g = createGame(['davidson', 'flash']);
+    toFight(g); g.f[0].x = ox - 1500; g.f[1].x = ox; g.f[0].meter = 3000;
+    const hp = g.f[1].hp;
+    step(g, [SUP | HP, 0]);
+    let side = 0;
+    for (let i = 0; i < 200; i++) { step(g, [0, 0]); if (g.f[0].mv === 'max' && g.f[0].sf === 40) side = Math.sign(g.f[0].x - g.f[1].x); }
+    assert.equal(side, behind ? 1 : -1, behind ? 'behind' : 'in front, at the wall');
+    assert.equal(hp - g.f[1].hp, 350);
+  }
+});
+
+test('Trump SUPER MÁXIMO MURO NA FRONTEIRA falls on the opponent anywhere; getting out from under it or blocking saves them', () => {
+  const g = createGame(['trump', 'flash']);
+  toFight(g); g.f[0].x = -4000; g.f[1].x = 1500; g.f[0].meter = 3000;
+  const hp = g.f[1].hp;
+  step(g, [SUP | HP, 0]); run(g, 200);
+  assert.equal(hp - g.f[1].hp, 350, 'hit 5.5 m away');
+  const g2 = createGame(['trump', 'flash']);
+  toFight(g2); g2.f[0].x = -3500; g2.f[1].x = 0; g2.f[0].meter = 3000;
+  const hp2 = g2.f[1].hp;
+  step(g2, [SUP | HP, 0]);
+  run(g2, 200, () => [0, LEFT]); // walks out from under it (towards Trump)
+  assert.equal(g2.f[1].hp, hp2, 'walked out from under it');
+  // Holding back blocks it: only the chip damage.
+  const g3 = createGame(['trump', 'flash']);
+  toFight(g3); g3.f[0].x = -2000; g3.f[1].x = 0; g3.f[0].meter = 3000;
+  const hp3 = g3.f[1].hp;
+  step(g3, [SUP | HP, 0]);
+  run(g3, 200, () => [0, RIGHT]);
+  assert.equal(hp3 - g3.f[1].hp, 70, 'blocked: chip only');
+});
+
+test('KaZaA SUPER MÁXIMO TELA AZUL DA MORTE: five glitches, the screen crashes, steals all it takes', () => {
+  const g = createGame(['kazaa', 'flash']);
+  toFight(g); g.f[0].x = -1000; g.f[1].x = 1000; g.f[0].meter = 3000; g.f[0].hp = 300;
+  const hp = g.f[1].hp;
+  step(g, [SUP | HP, 0]);
+  let glitches = 0, bsod = false;
+  for (let i = 0; i < 200; i++) { step(g, [0, 0]); for (const e of g.events) { if (e.t === 'glitch') glitches++; if (e.t === 'bsod') bsod = true; } }
+  const taken = hp - g.f[1].hp;
+  assert.equal(glitches, 5);
+  assert.ok(bsod, 'blue screen');
+  assert.ok(taken >= 300, `took ${taken}`);
+  assert.equal(g.f[0].hp, 300 + taken, 'healed what it took');
 });

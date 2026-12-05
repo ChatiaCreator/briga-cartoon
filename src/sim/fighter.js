@@ -454,7 +454,24 @@ function stepAttack(f, dir, o, g) {
   // A wave bursting out all around (Lula's super): drawn by the view.
   if (m.wave && f.sf === m.startup) g.events.push({ t: 'wave', f: f.id, x: f.x, big: m.wave === 'big' });
   // A glitch shooting out of the hands (KaZaA's super): drawn by the view.
-  if (m.glitch && f.sf === m.startup) g.events.push({ t: 'glitch', f: f.id, x: f.x, dir: f.facing });
+  // (A multi-hit move glitches again on every blow.)
+  if (m.glitch && (f.sf === m.startup || (m.hits && f.sf > m.startup && m.hits.includes(f.sf - m.startup)))) g.events.push({ t: 'glitch', f: f.id, x: f.x, dir: f.facing });
+  // TELA AZUL DA MORTE (KaZaA's SUPER MÁXIMO): the screen "crashes" (drawn by main.js).
+  if (m.bsod && f.sf === m.startup) g.events.push({ t: 'bsod', f: f.id });
+  // NUVEM DE FUMAÇA (Davidson's SUPER MÁXIMO): vanishes in smoke and comes back out behind the
+  // opponent (in front if they are against the wall), turned to face them.
+  if (m.vanish && o) {
+    const [from, to] = m.vanish;
+    if (f.sf === from) g.events.push({ t: 'smoke', f: f.id, x: f.x });
+    if (f.sf === to) {
+      const clampX = (x) => Math.max(-WALL, Math.min(WALL, x));
+      let x = clampX(o.x + f.facing * m.behind);
+      if ((x - o.x) * f.facing < BODY_W) x = clampX(o.x - f.facing * m.behind);
+      else f.facing = -f.facing;
+      f.x = x;
+      g.events.push({ t: 'smoke', f: f.id, x: f.x, back: true });
+    }
+  }
   if (m.projectile && f.sf === m.projectile.at) {
     const p = m.projectile;
     g.spawn(f.id, {
@@ -467,7 +484,7 @@ function stepAttack(f, dir, o, g) {
     if (k >= 0) {
       // fin: the last shot of a SUPER MÁXIMO hits with the move's `finish` (see applyHit).
       g.spawn(f.id, {
-        kind: m.burst.kind, x: f.x + m.burst.dx * f.facing, y: m.burst.ys[k],
+        kind: m.burst.kinds ? m.burst.kinds[k] : m.burst.kind, x: f.x + m.burst.dx * f.facing, y: m.burst.ys[k],
         vx: Math.trunc((m.burst.vx * sp) / 100) * f.facing, vy: 0, g: 0, move: f.mv,
         fin: m.finish && k === m.burst.frames.length - 1 ? 1 : 0,
       });

@@ -133,7 +133,10 @@ export class GameView {
       else if (ev.t === 'splash' && ev.kind === 'racao') this.fx.splash(ev.x, ev.air ? 1200 : 0);
       else if (ev.t === 'splash' && ev.kind === 'chocolate') { this.fx.splash(ev.x, ev.air ? 1300 : 0); this.fx.sparks(ev.x, ev.air ? 1400 : 100); }
       else if (ev.t === 'splash' && ev.kind === 'bola') { this.fx.sparks(ev.x, ev.air ? 1300 : 600); this.fx.dust?.(ev.x); }
-      else if (ev.t === 'splash' && ev.kind === 'screwdriver') this.fx.sparks(ev.x, ev.air ? 1400 : 100);
+      else if (ev.t === 'splash' && (ev.kind === 'screwdriver' || ev.kind === 'chave' || ev.kind === 'martelo' || ev.kind === 'algema')) this.fx.sparks(ev.x, ev.air ? 1300 : 100);
+      else if (ev.t === 'splash' && ev.kind === 'muro') { this.fx.rubble(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.6); }
+      else if (ev.t === 'smoke') this.fx.smoke(ev.x);
+      else if (ev.t === 'cuff') this.fx.cuff(ev.x);
       else if (ev.t === 'thud') { this.fx.dust(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.1); }
       else if (ev.t === 'bounce') { this.fx.dust(ev.x); this.fx.dust(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.22); }
       else if (ev.t === 'shot') {
@@ -174,6 +177,11 @@ export class GameView {
       const [x, y] = pos[thrown ? 1 - i : i];
       c.root.position.set(x, y, 0);
       (this.posX ||= [0, 0])[i] = x;
+      // Vanished in the smoke (Davidson's NUVEM DE FUMAÇA): not drawn, no shadow.
+      const mv = f.st === 'attack' ? CHARACTERS[f.char].moves[f.mv] : null;
+      const gone = !!mv?.vanish && f.sf >= mv.vanish[0] + 4 && f.sf <= mv.vanish[1] + 1;
+      c.root.visible = !gone;
+      this.shadows[i].visible = !gone;
       // Whoever gets hit shakes in place during the hit-stop.
       if (g.hitstop > 0 && (f.st === 'hit' || f.st === 'block' || f.st === 'fall') && g.phase !== 'intro') {
         c.root.position.x += Math.sin(this.T * 95) * (f.st === 'block' ? 0.015 : 0.035);
@@ -182,6 +190,7 @@ export class GameView {
       const want = (thrown ? g.f[1 - i].facing : f.facing) * FACE_ANGLE;
       if (this.yaw[i] === null) this.yaw[i] = want;
       if (thrown) this.yaw[i] = this.yaw[1 - i] ?? want;
+      else if (gone) this.yaw[i] = want; // comes out of the smoke already turned
       else this.yaw[i] += (want - this.yaw[i]) * (1 - Math.pow(0.0005, dt));
       c.root.rotation.y = this.yaw[i];
       // Animation time runs between sim frames too (except while the hit-stop freezes it).

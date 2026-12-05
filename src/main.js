@@ -23,8 +23,10 @@ const hud = new Hud();
 attachKeyboard();
 const touch = initTouch({ onPause: () => openPause() });
 // SUPER MÁXIMO (SUPER + SOCO+ with the three levels full): name and announcer line of each fighter.
-const MAX_NAMES = { hotmonster: 'TEMPESTADE DE RAÇÃO!', flash: 'GARRA ENERGY MÁXIMO!', lula: 'FAZ O L GIGANTE!', hallsmonster: 'CAIXA DE BOMBONS!', gustavo: 'CHUTE A GOL!', arthur: 'HAT-TRICK!' };
-const MAX_LINES = { hotmonster: 'Tempestade de ração!', flash: 'Garra Energy máximo!', lula: 'Faz o L gigante!', hallsmonster: 'Caixa de bombons!', gustavo: 'Chute a gol!', arthur: 'Hat-trick!' };
+const MAX_NAMES = { hotmonster: 'TEMPESTADE DE RAÇÃO!', flash: 'GARRA ENERGY MÁXIMO!', lula: 'FAZ O L GIGANTE!', hallsmonster: 'CAIXA DE BOMBONS!', gustavo: 'CHUTE A GOL!', arthur: 'HAT-TRICK!',
+  genildo: 'OPERAÇÃO POLICIAL!', anderon: 'LIGAÇÃO DE VÍDEO!', hgl: 'OFICINA COMPLETA!', davidson: 'NUVEM DE FUMAÇA!', trump: 'MURO NA FRONTEIRA!', kazaa: 'TELA AZUL DA MORTE!' };
+const MAX_LINES = { hotmonster: 'Tempestade de ração!', flash: 'Garra Energy máximo!', lula: 'Faz o L gigante!', hallsmonster: 'Caixa de bombons!', gustavo: 'Chute a gol!', arthur: 'Hat-trick!',
+  genildo: 'Operação policial!', anderon: 'Ligação de vídeo!', hgl: 'Oficina completa!', davidson: 'Nuvem de fumaça!', trump: 'Muro na fronteira!', kazaa: 'Tela azul da morte!' };
 const MAX_DESCR = {
   hotmonster: 'uma tempestade de sacos de ração cai pela arena toda',
   flash: 'três investidas relâmpago seguidas, a última derruba longe',
@@ -32,6 +34,12 @@ const MAX_DESCR = {
   hallsmonster: 'três bombons gigantes seguidos, o último derruba',
   gustavo: 'duas boladas baixas e uma bicicleta que arremessa longe',
   arthur: 'três voadoras seguidas, a última arremessa longe',
+  genildo: 'rajada de seis tiros e a algema, que deixa o adversário preso para apanhar mais',
+  anderon: 'chamada de vídeo que recupera muita vida (ninguém encosta), depois uma ARMADA que arremessa longe',
+  hgl: 'arremessa a chave de fenda, a chave inglesa e o martelo, um atrás do outro',
+  davidson: 'some numa nuvem de fumaça e reaparece atrás do adversário com uma CHAPA (defenda para o outro lado)',
+  trump: 'um muro cai do céu em cima do adversário, onde ele estiver (só escapa saindo de baixo)',
+  kazaa: 'a tela trava em azul e o adversário dá erro cinco vezes; cada erro rouba vida',
 };
 const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!', gustavo: 'BICUDA!', arthur: 'VOADORA!', kazaa: 'BUG NO SISTEMA!' };
 const canFull = !!document.documentElement.requestFullscreen;
@@ -368,6 +376,14 @@ function showVersus(m) {
   }, 2400);
 }
 
+// TELA AZUL DA MORTE (KaZaA): the screen "crashes" blue for a moment.
+function showBsod() {
+  const el = $('bsod');
+  el.classList.remove('hidden', 'on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(showBsod.t);
+  showBsod.t = setTimeout(() => el.classList.add('hidden'), 1100);
+}
+
 function showCutin(f, max = false) {
   const el = $('cutin');
   $('cutImg').src = portraits[f.char] || '';
@@ -400,6 +416,7 @@ function endMatch() {
   touch.show(false);
   $('vs').classList.add('hidden');
   $('cutin').classList.add('hidden');
+  $('bsod').classList.add('hidden');
   $('pause').classList.add('hidden');
   $('victory').classList.add('hidden');
   $('trainPanel').classList.add('hidden');
@@ -510,6 +527,9 @@ function handleEvents(events) {
         break;
       }
       case 'buff': sfx('power'); hud.flash('GARRA!', 900, true); break;
+      case 'cuff': sfx('clank'); hud.flash('PRESO!', 1000, true); break;
+      case 'smoke': sfx('whoosh'); break;
+      case 'bsod': showBsod(); sfx('power'); break;
       case 'splash': if (ev.kind === 'racao') sfx('splash'); else if (ev.kind === 'screwdriver') sfx('clank'); break;
       case 'shot': sfx('shot'); break;
       case 'heal': sfx('heal'); break;

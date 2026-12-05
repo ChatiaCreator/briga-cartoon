@@ -756,6 +756,15 @@ button.sbtn:active { transform: skewX(-14deg) translate(3px, 3px); }
 #cutin .cut-text { position: absolute; right: 8%; top: 96%; flex-direction: row; align-items: center; gap: 0.6em; transform: skewX(-10deg); padding: 0.15em 0.9em 0.05em; background: #170c2b; border: 3px solid #ffc21a; border-radius: 5px; box-shadow: 0 0 18px rgba(255, 170, 0, 0.6); font-family: 'Luckiest Guy', var(--font); }
 #cutin .cut-text small { color: #ffd98a; font-size: clamp(12px, 1.8vw, 24px); }
 #cutin .cut-text b { font-weight: normal; font-size: clamp(18px, 3vw, 44px); -webkit-text-stroke: 0; text-shadow: 3px 3px 0 #000; color: #fff; }
+/* TELA AZUL DA MORTE (KaZaA's SUPER MÁXIMO): a blue "crash" screen flickering over the fight. */
+#bsod { position: fixed; inset: 0; z-index: 7; pointer-events: none; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 90, 200, 0.72); color: #fff; font-family: 'Segoe UI', Arial, sans-serif; mix-blend-mode: normal; }
+#bsod.on { animation: bsod 1.1s steps(1) both; }
+#bsod > div { max-width: 70vw; transform: skewX(-4deg); text-shadow: 3px 0 #ff2bd6, -3px 0 #2bf0ff; }
+#bsod b { display: block; font-size: clamp(60px, 11vw, 150px); font-weight: 300; line-height: 1; }
+#bsod p { font-size: clamp(16px, 2.6vw, 36px); margin: 0.4em 0; }
+#bsod small { font-size: clamp(11px, 1.4vw, 18px); opacity: 0.8; letter-spacing: 0.1em; }
+@keyframes bsod { 0% { opacity: 1; } 12% { opacity: 0.2; transform: translateX(8px); } 18% { opacity: 1; transform: none; } 70% { opacity: 0.85; } 78% { opacity: 0.1; } 84% { opacity: 0.7; } 100% { opacity: 0; } }
 /* SUPER MÁXIMO: golden rays behind the band and a gold name plate. */
 #cutin.max { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 200, 40, 0.3) 0 6deg, rgba(10, 4, 20, 0.62) 6deg 18deg); }
 #cutin.max .cut-text { border-color: #fff3a0; background: linear-gradient(#4a3000, #170c2b); box-shadow: 0 0 30px rgba(255, 200, 40, 0.95); }

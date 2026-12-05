@@ -245,6 +245,8 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     if (move.bounce && !def.ko) { def.vx = 30 * away; def.vy = 80; def.bounce = 1; big = true; }
   } else {
     def.st = 'hit'; def.stun = move.hitstun;
+    // Handcuffed (Genildo's SUPER MÁXIMO): stuck for a long while.
+    if (move.cuff) g.events.push({ t: 'cuff', f: def.id, x: def.x });
   }
   g.hitstop = (def.ko ? 20 : big ? 13 : move.rank >= 2 ? 9 : 7) + (counter ? 4 : 0);
   g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, big, juggle: juggled, counter });
