@@ -174,7 +174,7 @@ function holdsBlock(def, height) {
 }
 
 function applyHit(g, { att, def, move, proj, x, y }) {
-  if (!proj) att.hit = true;
+  if (!proj || (att.st === 'attack' && att.mv === proj.move)) att.hit = true;
   if (def.inv > 0) return;
   const away = def.x === att.x ? att.facing : Math.sign(def.x - att.x);
   const canBlock = (isNeutral(def) || def.st === 'block') && def.y === 0;
@@ -294,7 +294,7 @@ export function checksum(g) {
   for (const f of g.f) {
     mix(f.x); mix(f.y); mix(f.vx); mix(f.vy); mix(f.pv); mix(f.facing); mix(f.hp); mix(f.meter);
     mix(ST.indexOf(f.st)); mix(f.sf); mix(f.mv.length ? f.mv.charCodeAt(0) * 256 + f.mv.charCodeAt(f.mv.length - 1) : 0);
-    mix(f.stun); mix(f.inv); mix(f.buff); mix(f.combo); mix(f.jug); mix(f.bounce); mix(f.grab);
+    mix(f.stun); mix(f.inv); mix(f.buff); mix(f.combo); mix(f.jug); mix(f.bounce); mix(f.grab); mix(f.tap);
     mix(f.step); mix(f.chase);
   }
   for (const p of g.proj) { mix(p.x); mix(p.y); mix(p.vx); mix(p.vy); }

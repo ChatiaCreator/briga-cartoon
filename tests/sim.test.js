@@ -168,9 +168,8 @@ test('AGARRÃO is off: forward + SOCO+ up close is the CRUZADO, not a throw', ()
 test('jumping works and lands', () => {
   const g = createGame(['hotmonster', 'flash']);
   toFight(g);
-  step(g, [UP, 0]);
   let maxY = 0;
-  for (let i = 0; i < 80; i++) { step(g, [0, 0]); maxY = Math.max(maxY, g.f[0].y); }
+  for (let i = 0; i < 80; i++) { step(g, [i < 10 ? UP : 0, 0]); maxY = Math.max(maxY, g.f[0].y); } // up held: a full jump
   assert.ok(maxY > 1500);
   assert.equal(g.f[0].y, 0);
   assert.equal(g.f[0].st, 'idle');
@@ -749,4 +748,60 @@ test('CONTRA-ATAQUE: a jab that lands during the opponent\'s start-up deals 25% 
   const hp2 = g2.f[1].hp;
   tap(g2, LP);
   assert.equal(g2.f[1].hp, hp2 - 40);
+});
+
+test('PULINHO: up let go right away is a low, short hop', () => {
+  const air = (holdUp) => {
+    const g = createGame(['hotmonster', 'flash']);
+    toFight(g);
+    let maxY = 0, frames = 0;
+    for (let i = 0; i < 90; i++) { step(g, [i < holdUp ? UP : 0, 0]); maxY = Math.max(maxY, g.f[0].y); if (g.f[0].y > 0) frames++; }
+    return { maxY, frames };
+  };
+  const hop = air(2), jump = air(10);
+  assert.ok(hop.maxY < jump.maxY * 0.65, `hop ${hop.maxY} vs jump ${jump.maxY}`);
+  assert.ok(hop.frames < jump.frames * 0.8, `hop ${hop.frames} vs jump ${jump.frames} frames`);
+});
+
+test('jump-in combo: PULINHO, air CHUTE+, land, close SOCO+, special', () => {
+  for (const char of ['hotmonster', 'genildo', 'lula']) {
+    const g = createGame([char, 'flash']);
+    toFight(g); approach(g, 1300);
+    let best = 0, saw = new Set();
+    const watch = (bits) => { step(g, [bits, 0]); best = Math.max(best, g.f[1].combo); for (const e of g.events) if (e.t === 'move') saw.add(e.mv); };
+    watch(UP | RIGHT); watch(UP | RIGHT); // tap up-forward: hop in
+    let k = 0;
+    while (g.f[0].st !== 'air' && k++ < 10) watch(RIGHT);
+    // Air CHUTE+ on the way down, close SOCO+ as soon as he lands, then the special.
+    k = 0;
+    while (g.f[0].vy > 20 && k++ < 40) watch(0);
+    watch(HK);
+    k = 0;
+    while (g.f[0].y > 0 && k++ < 40) watch(0);
+    watch(HP);
+    for (let i = 0; i < 9; i++) watch(0);
+    watch(LP | HP);
+    for (let i = 0; i < 60; i++) watch(0);
+    assert.ok(saw.has('jhk') && saw.has('nhp') && saw.has('special'), `${char}: moves ${[...saw]}`);
+    assert.ok(best >= 3, `${char}: combo of ${best}`);
+  }
+});
+
+test('CANCELAR NO SUPER: a special that connects goes into the super, which still hits', () => {
+  for (const char of ['lula', 'hotmonster', 'genildo', 'gustavo', 'trump', 'hgl', 'hallsmonster']) { // (supers that strike)
+    const g = createGame([char, 'flash']);
+    toFight(g); approach(g, char === 'hotmonster' ? 1300 : 650);
+    g.f[0].meter = 1000;
+    let best = 0, superAt = -1;
+    step(g, [LP | HP, 0]);
+    for (let i = 0; i < 120; i++) {
+      // SUPER pressed as soon as the special has connected.
+      step(g, [g.f[0].mv === 'special' && g.f[0].hit && superAt < 0 ? SUP : 0, 0]);
+      if (g.f[0].mv === 'super' && superAt < 0) superAt = i;
+      best = Math.max(best, g.f[1].combo);
+    }
+    for (let i = 0; i < 200; i++) { step(g, [0, 0]); best = Math.max(best, g.f[1].combo); }
+    assert.ok(superAt >= 0, `${char}: the super came out of the special`);
+    assert.ok(best >= 2, `${char}: special + super combo of ${best}`);
+  }
 });

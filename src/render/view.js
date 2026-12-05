@@ -123,7 +123,7 @@ export class GameView {
   handleEvents(events) {
     for (const ev of events) {
       // Every strong punch thrown picks the next of its looks (straight, hook, other hook).
-      if (ev.t === 'move' && ev.mv === 'hp') (this.hpCount ||= [0, 0])[ev.f]++;
+      if (ev.t === 'move' && (ev.mv === 'hp' || ev.mv === 'nhp')) (this.hpCount ||= [0, 0])[ev.f]++;
       if (ev.t === 'hit') {
         this.fx.hit(ev);
         this.flash[ev.f] = ev.big ? 0.2 : ev.heavy ? 0.14 : 0.08;

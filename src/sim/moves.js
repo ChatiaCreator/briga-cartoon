@@ -8,6 +8,8 @@
 
 const normals = {
   lp:  { rank: 1, startup: 4, active: 3, recovery: 7,  dmg: 40, hitstun: 14, blockstun: 10, push: 120, height: 'mid', box: [120, 1200, 680, 1500] },
+  // SOCO+ up close (see NEAR in fighter.js): quicker and with more hitstun than the far one.
+  nhp: { rank: 2, startup: 5, active: 3, recovery: 15, dmg: 80, hitstun: 22, blockstun: 15, push: 150, height: 'mid', box: [100, 1100, 700, 1500] },
   hp:  { rank: 2, startup: 7, active: 4, recovery: 15, dmg: 85, hitstun: 20, blockstun: 15, push: 200, height: 'mid', box: [120, 1150, 800, 1500] },
   lk:  { rank: 1, startup: 5, active: 3, recovery: 10, dmg: 50, hitstun: 15, blockstun: 11, push: 140, height: 'mid', box: [150, 450, 780, 850] },
   hk:  { rank: 2, startup: 9, active: 4, recovery: 19, dmg: 95, hitstun: 21, blockstun: 16, push: 240, height: 'mid', box: [150, 900, 900, 1400] },

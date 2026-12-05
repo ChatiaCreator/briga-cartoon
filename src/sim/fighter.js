@@ -15,6 +15,9 @@ export const METER_MAX = 1000;
 // AGARRÃO is off until it has better animations (all its code stays; tests switch it on).
 export const RULES = { throws: false };
 export const SUPER_FREEZE = 45; // frames everything stops while a super starts
+export const NEAR = 650;          // SOCO+ this close (and the opponent on the ground) is the quick close punch
+export const SC_POP = 150;       // upward speed of an opponent caught by a super cancel
+export const HOP_VY = 72;         // % of the jump speed for the PULINHO (up released right away)
 
 const NEUTRAL = new Set(['idle', 'walk', 'crouch', 'land']);
 
@@ -27,6 +30,7 @@ export function createFighter(id, char, x) {
     combo: 0, guard: false, airAtk: false, ko: false, jumpDir: 0, hitKind: 'head', hitRank: 1, chain: 0,
     jug: 0, bounce: 0, grab: 0, // juggle hits left while falling; ground bounce pending; throw connected
     step: 0, stepPer: 0, chase: 0, // combo step-in left (mm) and per frame; jumped after a launched opponent
+    tap: 0, // just took off: up released within the first frames makes it a PULINHO
     hist: new Array(HIST).fill(5), prev: 0, press: BUTTONS.map(() => 99),
   };
 }
@@ -37,7 +41,7 @@ export function resetFighterForRound(f, x) {
     x, y: 0, vx: 0, vy: 0, pv: 0, facing: f.id === 0 ? 1 : -1, hp: c.hp,
     st: 'idle', sf: 0, mv: '', hit: false, stun: 0, inv: 0, buff: 0,
     combo: 0, guard: false, airAtk: false, ko: false, jumpDir: 0, jug: 0, bounce: 0, chain: 0, grab: 0,
-    step: 0, stepPer: 0, chase: 0,
+    step: 0, stepPer: 0, chase: 0, tap: 0,
   });
 }
 
@@ -81,7 +85,7 @@ function consume(f, bit) {
 }
 
 // Pick the move the player is asking for, or '' if none.
-function chooseMove(f, dir, air, minRank) {
+function chooseMove(f, dir, air, minRank, o = null) {
   const moves = CHARACTERS[f.char].moves;
   const ok = (id) => moves[id] && moves[id].rank >= minRank;
   if (!air) {
@@ -112,6 +116,11 @@ function chooseMove(f, dir, air, minRank) {
   }
   const prefix = air ? 'j' : crouch ? 'c' : '';
   const order = [[HK, 'hk'], [HP, 'hp'], [LK, 'lk'], [LP, 'lp']];
+  // SOCO+ up close (standing): the quick close punch, which leaves time to cancel or link.
+  if (!air && !crouch && o && o.y === 0 && Math.abs(o.x - f.x) <= NEAR && buffered(f, HP) && !buffered(f, HK) && ok('nhp')) {
+    consume(f, HP);
+    return 'nhp';
+  }
   for (const [bit, id] of order) {
     if (buffered(f, bit) && ok(prefix + id)) {
       consume(f, bit);
@@ -141,6 +150,12 @@ function startMove(f, id, g, o = null) {
   // How many times in a row this same move was chained (the animation alternates).
   f.chain = f.st === 'attack' && f.mv === id ? f.chain + 1 : 0;
   // `o` is given only for cancels out of a hit (see stepAttack).
+  // CANCELAR NO SUPER: out of a special that connected, the super still reaches an opponent the
+  // special knocked into the air.
+  // (Popped up a little higher and closer, floating, so slower supers still get there.)
+  if (m.rank === 4 && o && f.st === 'attack' && f.hit && CHARACTERS[f.char].moves[f.mv]?.rank === 3 && o.st === 'fall' && !o.ko) {
+    o.jug = Math.max(o.jug, 3); o.vy = Math.max(o.vy, SC_POP); o.vx = Math.trunc(o.vx / 4);
+  }
   stepIn(f, m, o);
   f.st = 'attack'; f.mv = id; f.sf = 0; f.hit = false; f.guard = false;
   if (m.invuln) f.inv = m.invuln;
@@ -256,7 +271,7 @@ export function stepFighter(f, input, o, g) {
       if (f.st === 'land' && f.sf < 4) break;
       // AGARRÃO: forward or back + SOCO+ right next to an opponent who can be grabbed.
       if (RULES.throws && (dir === 6 || dir === 4) && buffered(f, HP) && canGrab(f, o)) { consume(f, HP); startMove(f, 'throw', g); break; }
-      const mv = chooseMove(f, dir, false, 0);
+      const mv = chooseMove(f, dir, false, 0, o);
       if (mv) { startMove(f, mv, g); break; }
       if (dir >= 7) { startJump(f, dir); break; }
       if (dir <= 3) {
@@ -287,9 +302,15 @@ export function stepFighter(f, input, o, g) {
         f.vy = c.jumpVy;
         f.vx = Math.trunc((f.jumpDir * c.jumpVx * sp) / 100);
         f.y = 1;
+        f.tap = f.chase ? 0 : 1;
       }
       break;
     case 'air': {
+      // PULINHO: up let go within the first frames of the jump: a low, short hop.
+      if (f.tap) {
+        if (dir < 7) { f.vy = Math.trunc((f.vy * HOP_VY) / 100); f.tap = 0; }
+        else if (f.sf >= 3) f.tap = 0;
+      }
       if (!f.airAtk) {
         const mv = chooseMove(f, dir, true, 0);
         if (mv) { startMove(f, mv, g); applyGravity(f); break; }
@@ -348,7 +369,9 @@ export function stepFighter(f, input, o, g) {
 
 function land(f, g) {
   f.y = 0; f.vy = 0; f.vx = 0;
-  f.st = 'land'; f.sf = 0; f.mv = ''; f.airAtk = false; f.chase = 0;
+  // An air attack that connected lands ready to attack again (jump-in combos).
+  const ready = f.airAtk && f.hit;
+  f.st = 'land'; f.sf = ready ? 3 : 0; f.mv = ''; f.airAtk = false; f.chase = 0; f.tap = 0;
   g.events.push({ t: 'land', f: f.id });
 }
 
@@ -444,12 +467,12 @@ function stepAttack(f, dir, o, g) {
     // Special or super asked for (motion or shortcut): it wins over the fighter's own
     // sequence, whose button may be part of the same input (LP+HP has SOCO+ in it).
     if (m.rank < 4) {
-      const sp = chooseMove(f, dir, false, Math.max(3, m.rank + 1));
+      const sp = chooseMove(f, dir, false, Math.max(3, m.rank + 1), o);
       if (sp) { startMove(f, sp, g, o); return; }
     }
     // The fighter's own sequence (target combo): goes straight into its finisher.
     for (const t of CHARACTERS[f.char].targets || []) {
-      if (t.from === f.mv && f.chain >= t.minChain && buffered(f, BTN[t.btn])) {
+      if ((t.from === f.mv || (t.from === 'hp' && f.mv === 'nhp')) && f.chain >= t.minChain && buffered(f, BTN[t.btn])) {
         consume(f, BTN[t.btn]);
         startMove(f, t.to, g, o);
         g.events.push({ t: 'target', f: f.id, mv: t.to });
@@ -461,9 +484,9 @@ function stepAttack(f, dir, o, g) {
   }
   // Combo cancel: once a move connected, a stronger move can interrupt it. Light attacks
   // chain into each other up to JAB_CHAIN hits in a row.
-  if (f.hit && f.sf >= m.startup && f.sf < m.startup + m.active + 8) {
+  if (f.hit && f.sf >= m.startup && f.sf < (m.rank === 3 ? moveTotal(m) : m.startup + m.active + 8)) {
     const minRank = m.rank === 1 ? (o.combo >= JAB_CHAIN ? 2 : 1) : m.rank + 1;
-    const next = chooseMove(f, dir, false, minRank);
+    const next = chooseMove(f, dir, false, minRank, o);
     if (next) { startMove(f, next, g, o); return; }
   }
   if (f.sf >= moveTotal(m)) toNeutral(f);

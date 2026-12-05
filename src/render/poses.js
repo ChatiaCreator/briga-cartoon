@@ -319,9 +319,11 @@ function clipTimeAt(xs, ys, x) {
 function attackPose(f, m, t) {
   const set = CLIP_ATTACKS[f.char] || CLIP_ATTACKS.flash;
   // Chained repeats of the same move cycle through its variants (lp, lp2, lp3…).
-  const variants = [set[f.mv], set[f.mv + '2'], set[f.mv + '3'], set[f.mv + '4']].filter(Boolean);
+  // The close SOCO+ (nhp) plays the fighter's own strong punch, faster (its frame data is shorter).
+  const mv = f.mv === 'nhp' && !set.nhp ? 'hp' : f.mv;
+  const variants = [set[mv], set[mv + '2'], set[mv + '3'], set[mv + '4']].filter(Boolean);
   // The strong punch alternates every time it is thrown (counted by view.js), not only in chains.
-  const pick = f.mv === 'hp' && f.hpCount != null ? f.hpCount : f.chain;
+  const pick = mv === 'hp' && f.hpCount != null ? f.hpCount : f.chain;
   const ca = variants[pick % Math.max(1, variants.length)];
   if (ca) {
     const [clip, s0, a0, a1, r1, yaw = 0, ramp = false, opts = null] = ca;

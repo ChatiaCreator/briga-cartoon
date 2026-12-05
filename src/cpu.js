@@ -75,6 +75,11 @@ export class Cpu {
       this.plan([], back | (low ? DOWN : 0), react + 6);
       return;
     }
+    // Harder CPUs: special, then CANCELAR NO SUPER when it connects (supers that strike).
+    if (me.meter >= 1000 && lv > 0.5 && dist < 1500 && !['anderon', 'davidson', 'flash'].includes(me.char) && r < 0.3) {
+      this.plan([LP | HP, ...new Array(16).fill(0), SUP], 0, 18 - Math.round(lv * 8));
+      return;
+    }
     if (me.meter >= 1000 && (me.char === 'anderon' || me.char === 'davidson' ? me.hp < me.maxHp * 0.75 : me.char === 'trump' ? dist < 2300 : me.char === 'lula' ? dist < 1500 : me.char !== 'hotmonster' || dist < 3000) && r < 0.5) {
       this.plan([SUP, 0], 0, 20);
       return;
