@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 export const HEIGHT = 1.8; // metres on screen
-const IN_PLACE = new Set(['run', 'Short_Step_Forward']);
+const IN_PLACE = new Set(['run', 'Short_Step_Forward', 'Step_Backward']);
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder); // models are compressed (tools/optimize/build.mjs)
