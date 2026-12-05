@@ -4,6 +4,8 @@ import { UP, DOWN, LEFT, RIGHT, LP, HP, LK, HK, SUP, EX1, EX2 } from './sim/bits
 import { CHARACTERS } from './sim/moves.js';
 import { RULES } from './sim/fighter.js';
 
+const SHOT_GAP = 150; // 2.5 s
+
 export class Cpu {
   constructor(index, level = 0.6) {
     this.i = index;
@@ -11,6 +13,13 @@ export class Cpu {
     this.queue = [];
     this.wait = 0;
     this.seed = (Date.now() & 0xffff) + 1;
+    // Frame of the last projectile special (dog food, shot): at least SHOT_GAP frames between
+    // two, or a far-away Hotmonster kept throwing dog food non-stop.
+    this.lastShot = -1e9;
+  }
+
+  canShoot(char, g) {
+    return !!char.moves.special.projectile && g.frame - this.lastShot >= SHOT_GAP;
   }
 
   rnd() {
@@ -71,7 +80,7 @@ export class Cpu {
       return;
     }
     if (dist > 2400) {
-      if (char.moves.special.projectile && r < 0.3) { this.plan([DOWN, DOWN | fwd, fwd, fwd | LP, 0], 0, 25); return; }
+      if (this.canShoot(char, g) && r < 0.2) { this.lastShot = g.frame; this.plan([DOWN, DOWN | fwd, fwd, fwd | LP, 0], 0, 25); return; }
       if (me.char === 'flash' && dist < 3000 && r < 0.25) { this.plan([DOWN, DOWN | fwd, fwd, fwd | LP, 0], 0, 20); return; }
       if (r < 0.12) { this.plan([UP | fwd], 0, 30); return; }
       this.plan([], fwd, react + 10);
@@ -79,7 +88,7 @@ export class Cpu {
     }
     if (dist > 950) {
       if (r < 0.15) { this.plan([UP | fwd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...AIR], 0, 25); return; }
-      if (r < 0.25 && char.moves.special.projectile) { this.plan([DOWN, DOWN | fwd, fwd, fwd | HP, 0], 0, 20); return; }
+      if (r < 0.25 && this.canShoot(char, g)) { this.lastShot = g.frame; this.plan([DOWN, DOWN | fwd, fwd, fwd | HP, 0], 0, 20); return; }
       // VOADORA and ESTRELA travel forward, so they reach from mid range.
       if (me.char === 'davidson' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CHAPA
       if (me.char === 'hgl' && dist < 1700 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CARRINHO

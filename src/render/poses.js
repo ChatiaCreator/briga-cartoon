@@ -210,16 +210,25 @@ const CLIP_ATTACKS = {
     special: ['Armada', 0.25, 1.22, 1.32, 1.63, 0, false, TRAVEL],
     tc2: MA.mtRound,
   },
+  // Genildo (boxing and muay thai): Mixamo clips G_* (tools/mixamo/in), all with the feet on the
+  // floor. Times from the point where the fist or foot is furthest forward.
   genildo: {
     ...MIXAMO_ATTACKS,
-    // Clinch knees and the uppercut from "Knee Jabs To Uppercut".
-    lk: [KJU, 1.38, 1.6, 1.72, 1.95, 0, false, TRAVEL],
-    lk2: [KJU, 1.95, 2.15, 2.25, 2.45, 0, false, TRAVEL],
-    hp: [KJU, 3.15, 3.55, 3.66, 4.25, 0, false, TRAVEL],
-    chp: UPPERCUT,
-    tc: [KJU, 3.1, 3.55, 3.66, 4.25, 0, false, TRAVEL],   // ENQUADRO: the uppercut after the knees
-    hk: MA.teep, fk: MA.jumpFront,
-    tc2: ['Flying_Knee_Punch_Combo', 0.3, 0.9, 1.2, 1.55, 0, false, TRAVEL], // flying knee, then a punch (Mixamo)
+    // SOCO again and again: jab, the cross of "Jab Cross", a hook to the head.
+    lp: ['G_Lead_Jab', 0.15, 0.33, 0.42, 0.85, 0, false, TRAVEL],
+    lp2: ['G_Jab_Cross', 0.5, 0.68, 0.76, 1.1, 0, false, TRAVEL],
+    lp3: ['G_Hook_Head', 0.25, 0.48, 0.56, 0.95, 0, false, TRAVEL],
+    lp4: ['G_Jab_Cross', 0.5, 0.68, 0.76, 1.1, 0, false, TRAVEL],
+    // SOCO+: right cross, then a hook (alternating).
+    hp: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],
+    hp2: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],
+    clp: ['G_Body_Jab_Cross', 0.2, 0.42, 0.5, 0.8, 0, false, CROUCH_UPPER],
+    lk: ['G_Roundhouse_Front', 0.6, 0.97, 1.07, 1.5, 0, false, TRAVEL],   // mid kick
+    hk: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],    // high roundhouse
+    chp: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],          // uppercut (launches)
+    tc: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL],     // ENQUADRO: rising elbow
+    tc2: ['G_Muay_Thai_Knee', 0.35, 0.7, 0.8, 1.4, 0, false, TRAVEL],     // muay thai knee (knocks down)
+    fk: MA.jumpFront,
   },
   hallsmonster: {
     ...MIXAMO_ATTACKS,

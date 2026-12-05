@@ -121,7 +121,7 @@ CHARACTERS.genildo = {
     ...normals,
     // Finisher of CHUTE, CHUTE, SOCO+ (two knees, then this): uppercut that launches.
     tc: { rank: 2, startup: 8, active: 4, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 140, height: 'mid', box: [80, 900, 650, 1800], launch: 130, jc: true },
-    tc2: tc2({ startup: 16, active: 6, recovery: 18, push: 300, travel: [0, 16, 30], box: [100, 800, 900, 1700] }), // flying knee, then a punch
+    tc2: tc2({ startup: 12, active: 4, recovery: 20, push: 300, box: [100, 700, 850, 1500] }), // muay thai knee
     // Special: draws the pistol and fires one fast, straight shot.
     special: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 80, hitstun: 20, blockstun: 14, push: 180, height: 'mid', chip: 8,
       projectile: { at: 16, dx: 520, y: 1330, vx: 160, vy: 0, g: 0, kind: 'bullet' } },
