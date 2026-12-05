@@ -69,6 +69,9 @@ export class Effects {
     const ballTex = new THREE.CanvasTexture(bc); ballTex.colorSpace = THREE.SRGBColorSpace;
     this.ballGeo = new THREE.SphereGeometry(0.15, 20, 14);
     this.ballMat = new THREE.MeshToonMaterial({ map: ballTex });
+    this.handBall = new THREE.Mesh(this.ballGeo, this.ballMat);
+    this.handBall.visible = false;
+    scene.add(this.handBall);
 
     // GARRA can.
     let canTex = null;
@@ -339,6 +342,7 @@ export class Effects {
     this.gun.visible = false;
     this.screwdriver.visible = false;
     this.handChoc.visible = false;
+    this.handBall.visible = false;
     this.joint.visible = false;
     this.emberGlow.visible = false;
     this.lighter.visible = false;
@@ -390,6 +394,13 @@ export class Effects {
           mouth.addScaledVector(fwd, 0.14).y -= 0.05;
           this.sprite(this.smokeTex, mouth, 0.16, 2.0, { grow: 4.5, vel: fwd.multiplyScalar(0.55).add(new THREE.Vector3((Math.random() - 0.5) * 0.15, 0.22, 0)) });
         }
+        continue;
+      }
+      if (what === 'bola') {
+        // Held in both hands, in front of the chest.
+        const l = c.b.LeftHand.getWorldPosition(new THREE.Vector3()), r = c.b.RightHand.getWorldPosition(new THREE.Vector3());
+        this.handBall.visible = true;
+        this.handBall.position.copy(l).add(r).multiplyScalar(0.5).addScaledVector(c.mdir(0, 0, 1), 0.06);
         continue;
       }
       if (what === 'chocolate') {

@@ -390,12 +390,12 @@ function specialPose(f, m) {
   if (f.char === 'hallsmonster' && f.mv === 'special') return attackPose(f, m, 0); // TRUFADA
   if (f.char === 'gustavo' && f.mv === 'special') return attackPose(f, m, 0); // PEDALADA
   if (f.char === 'gustavo' && f.mv === 'super') {
-    // BICUDA!: Mixamo "Front Kick", the foot meets the ball at full stretch (1.2 s) on the frame
-    // the ball leaves.
+    // BICUDA!: Mixamo "Goalkeeper Drop Kick": holds the ball in both hands (until 0.95 s), drops
+    // it and kicks it hard; the foot is at full stretch (2.15 s) on the frame the ball leaves.
     const k = (a, b, x) => a + (b - a) * clamp01(x);
     const at = m.projectile.at;
-    const time = t < at ? k(0.5, 1.2, t / at) : k(1.2, 1.75, (t - at) / m.recovery);
-    return { ...CLIP, clip: 'Front_Kick', clipTime: time, lockXZ: true, blend: 0.1 };
+    const time = t < at ? k(0.55, 2.15, t / at) : k(2.15, 3.3, (t - at) / m.recovery);
+    return { ...CLIP, clip: 'Goalkeeper_Drop_Kick', clipTime: time, lockXZ: true, hand: time < 0.95 ? 'bola' : null, blend: 0.1 };
   }
   if (f.char === 'hallsmonster' && f.mv === 'super') {
     // CHOCOLATE DA CACAU SHOW!: Mixamo "Fireball" (gathers the hands at the hip, pushes them out
@@ -480,7 +480,9 @@ function specialPose(f, m) {
   return STANCE;
 }
 
-// Fighting stance of each fighter: [clip, loop length (s), speed, keep hips on the spot]. Others use box_01.
+// Fighting stance of each fighter: [clip, loop length (s), speed, keep hips on the spot]. A fighter
+// not listed gets DEFAULT_IDLE (Mixamo, closed fists). The old box_01 stance (made for Hotmonster's
+// own model) has open, flat hands that twist at the wrist on the other models: not used as a stance.
 // Or { clip, from, to, period }: sways back and forth inside one part of a clip (a guard clip that
 // also throws a punch somewhere: only its guard part is used), one round trip every `period` s.
 const IDLES = {
@@ -493,6 +495,7 @@ const IDLES = {
   trump: ['Fight_Idle', 2.36],
   lula: { clip: 'Boxing_Guard_B', from: 0.85, to: 2.0, period: 2.6 },
   hallsmonster: ['Boxing_2', 2.18],
+  gustavo: ['Bouncing_Fight_Idle', 2.95, 0.9], // light on his feet, like a footballer
 };
 // The stances used before (kept in the game files so switching back is one line).
 export const PREVIOUS_IDLES = {
@@ -501,6 +504,8 @@ export const PREVIOUS_IDLES = {
   anderon: ['Idle', 3.55, 0.9],
   genildo: ['MA_Muay_Thai_Guard_Stance', 9.9, 1, true],
 };
+const DEFAULT_IDLE = ['Fight_Idle', 2.36];
+const FIST_IDLES = new Set(['hgl']); // Mixamo "Fight Idle 2" circles with open hands
 function idlePose(idle, T) {
   if (Array.isArray(idle)) return { ...CLIP, clip: idle[0], clipTime: (T * (idle[2] || 1)) % idle[1], lockXZ: !!idle[3] };
   const k = 0.5 - 0.5 * Math.cos((2 * Math.PI * T) / idle.period); // eases at both ends
@@ -674,13 +679,19 @@ function rawPose(f, g, T) {
       // Getting up from a crouch: Mixamo "Crouch To Stand" (the rising part), guard kept up.
       if (f.standT != null && f.standT < STAND_TIME) return standPose(f.standT);
       const idle = IDLES[f.char];
-      if (idle) return idlePose(idle, T);
-      return { ...CLIP, clip: 'box_01', clipTime: idleTime(T) };
+      // Stances whose clip keeps the hands open get closed fists.
+      if (idle) return FIST_IDLES.has(f.char) ? { ...idlePose(idle, T), fists: true } : idlePose(idle, T);
+      return idlePose(DEFAULT_IDLE, T);
     }
     case 'walk': {
       if (f.standT != null && f.standT < STAND_TIME) return standPose(f.standT);
+      // Walking back (holding back): Mixamo "Step Backward", the guard up, one cycle = 0.60 m.
+      if (f.hist && f.hist[f.hist.length - 1] === 4) {
+        const b = (-(f.x / 1000) * f.facing) / 0.6;
+        return { ...CLIP, clip: 'Step_Backward', clipTime: (b - Math.floor(b)) * 0.79 };
+      }
       // Mixamo "Short Step Forward", looped in place and driven by the distance walked
-      // (one cycle = 0.56 m), so the feet stay planted; walking back plays it in reverse.
+      // (one cycle = 0.56 m), so the feet stay planted.
       const u = ((f.x / 1000) * f.facing) / 0.56;
       return { ...CLIP, clip: 'Short_Step_Forward', clipTime: (u - Math.floor(u)) * 0.99 };
     }
