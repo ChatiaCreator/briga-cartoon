@@ -514,7 +514,7 @@ test('Davidson super BASEADO GIGANTE heals; special CHAPA GIRATÓRIA knocks down
 
 test('every fighter has a second signature string that knocks down', () => {
   const B = { LP, HP, LK, HK };
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     const t2 = moves.CHARACTERS[id].targets[1];
@@ -552,7 +552,7 @@ test('special wins over a signature string that shares its button (Flash: SOCO+ 
 
 test('combo step-in: every signature string still connects when it starts with a jab', () => {
   const B = { LP, HP, LK, HK };
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
     for (const t of moves.CHARACTERS[id].targets) {
       const g = createGame([id, 'genildo']);
       toFight(g); approach(g, 650);
@@ -565,7 +565,7 @@ test('combo step-in: every signature string still connects when it starts with a
 });
 
 test('jab, strong punch, special connects for everyone (the README combo)', () => {
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     const r = combo(g, [LP, HP, LP | HP]);
@@ -574,7 +574,7 @@ test('jab, strong punch, special connects for everyone (the README combo)', () =
 });
 
 test('air combo: launcher, jump after them, then SOCO > CHUTE > CHUTE+ in the air', () => {
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     step(g, [DOWN | HP, 0]);

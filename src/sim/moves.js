@@ -254,6 +254,27 @@ CHARACTERS.hallsmonster = {
   },
 };
 
+// Gustavo: a footballer who fights with his feet. His super BICUDA! kicks a ball at the opponent.
+CHARACTERS.gustavo = {
+  name: 'Gustavo',
+  hp: 1000, walk: 42, back: 34, jumpVy: 205, jumpVx: 44, gravity: 11,
+  model: 'assets/models/gustavo.glb',
+  combo: 'GOLAÇO',
+  targets: [{ from: 'lk', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  moves: {
+    ...normals,
+    // GOLAÇO (CHUTE, CHUTE, CHUTE+): a high roundhouse that launches.
+    tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 160, height: 'mid', box: [100, 900, 900, 1750], launch: 155, jc: true },
+    tc2: tc2({ startup: 11, dmg: 105 }), // CHUTÃO: a strong front kick
+    // Special "PEDALADA": a spinning kick that steps in and knocks down.
+    special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
+      box: [100, 900, 900, 1700], travel: [0, 14, 30], kd: true },
+    // Super "BICUDA!": kicks a ball hard and low at the opponent; it knocks down.
+    super: { rank: 4, startup: 26, active: 0, recovery: 30, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
+      invuln: 30, projectile: { at: 26, dx: 520, y: 650, vx: 175, vy: 0, g: 0, kind: 'bola' } },
+  },
+};
+
 // Second BOSS. Heavy like Trump, with a short-range area super.
 CHARACTERS.lula = {
   name: 'Lula',

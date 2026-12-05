@@ -238,6 +238,16 @@ const CLIP_ATTACKS = {
     tc2: MA.spinHeel,
     special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // TRUFADA
   },
+  // Gustavo (footballer): kicks. Double front kick (Mixamo, both kicks), high roundhouse that
+  // launches, the strong front kick, and the spinning MMA kick as his special.
+  gustavo: {
+    ...MIXAMO_ATTACKS,
+    lk: ['G_Double_Front_Kick', 0.3, 0.62, 0.7, 1.4, 0, false, TRAVEL],
+    lk2: ['G_Double_Front_Kick', 0.72, 0.87, 0.95, 1.5, 0, false, TRAVEL],
+    tc: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],     // GOLAÇO
+    tc2: FRONT_KICK,                                                        // CHUTÃO
+    special: ['G_Mma_Roundhouse', 0.3, 0.73, 0.82, 1.5, 0, false, TRAVEL], // PEDALADA
+  },
   lula: {
     ...MIXAMO_ATTACKS,
     hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
@@ -378,6 +388,15 @@ function specialPose(f, m) {
       spine: [breath, 0, 0], blend: 0.12 };
   }
   if (f.char === 'hallsmonster' && f.mv === 'special') return attackPose(f, m, 0); // TRUFADA
+  if (f.char === 'gustavo' && f.mv === 'special') return attackPose(f, m, 0); // PEDALADA
+  if (f.char === 'gustavo' && f.mv === 'super') {
+    // BICUDA!: Mixamo "Front Kick", the foot meets the ball at full stretch (1.2 s) on the frame
+    // the ball leaves.
+    const k = (a, b, x) => a + (b - a) * clamp01(x);
+    const at = m.projectile.at;
+    const time = t < at ? k(0.5, 1.2, t / at) : k(1.2, 1.75, (t - at) / m.recovery);
+    return { ...CLIP, clip: 'Front_Kick', clipTime: time, lockXZ: true, blend: 0.1 };
+  }
   if (f.char === 'hallsmonster' && f.mv === 'super') {
     // CHOCOLATE DA CACAU SHOW!: Mixamo "Fireball" (gathers the hands at the hip, pushes them out
     // at 2.05 s) with the bonbon in hand until it leaves at the release.
@@ -572,7 +591,7 @@ function fallSync(f, clip, from, floor) {
 // PROVOCAR (Mixamo taunts, and the Motifect "come here"): [clip, from, to] played over the move.
 const TAUNTS = {
   hotmonster: ['MO_taunt_come_here', 0.2, 3.6], trump: ['MO_taunt_come_here', 0.2, 3.6], hallsmonster: ['MO_taunt_come_here', 0.2, 3.6],
-  flash: ['Taunt_Boxing', 0.05, 1.6], genildo: ['Taunt_Boxing', 0.05, 1.6],
+  flash: ['Taunt_Boxing', 0.05, 1.6], genildo: ['Taunt_Boxing', 0.05, 1.6], gustavo: ['Taunt_Arms_Back', 0.1, 3.1],
   anderon: ['Taunt_Arms_Back', 0.1, 3.1], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
 };
 
@@ -584,13 +603,13 @@ const MO = {
   slump: ['MO_slump_defeated', 5.97], stomp: ['MO_stomp_frustrated', 3.97], facepalm: ['MO_facepalm', 4.97],
 };
 // Before the fight (fighters not listed keep their own: Hotmonster's anger, Genildo's pistol...).
-const INTROS = { lula: MO.comeHere, hallsmonster: MO.armsCrossed };
+const INTROS = { lula: MO.comeHere, hallsmonster: MO.armsCrossed, gustavo: MO.armsCrossed };
 // Winning (others keep their own dance, smoke, phone call, song or laugh).
-const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump };
+const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump, gustavo: MO.cheer };
 // Losing on time.
 const LOSES = {
   hotmonster: MO.stomp, trump: MO.stomp, genildo: MO.slump, hgl: MO.slump, davidson: MO.slump, lula: MO.slump,
-  anderon: MO.facepalm, hallsmonster: MO.facepalm,
+  anderon: MO.facepalm, hallsmonster: MO.facepalm, gustavo: MO.stomp,
 };
 function emotePose([clip, dur, loop], secs) {
   return { ...CLIP, clip, clipTime: loop ? secs % (dur - 0.05) : Math.min(dur - 0.05, secs), lockXZ: true };

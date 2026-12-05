@@ -32,5 +32,6 @@ export function projectileBox(p) {
   if (p.kind === 'bullet') return [p.x - 120, p.y - 90, p.x + 120, p.y + 90];
   if (p.kind === 'screwdriver') return [p.x - 200, p.y - 120, p.x + 200, p.y + 120];
   if (p.kind === 'chocolate') return [p.x - 260, p.y - 220, p.x + 260, p.y + 220];
+  if (p.kind === 'bola') return [p.x - 200, p.y - 200, p.x + 200, p.y + 200];
   return [p.x - 180, p.y - 180, p.x + 180, p.y + 180];
 }

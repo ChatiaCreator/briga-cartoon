@@ -58,6 +58,17 @@ export class Effects {
     this.handBags = [this.makeBag(), this.makeBag()];
     for (const bag of this.handBags) { bag.visible = false; scene.add(bag); }
     this.projMeshes = new Map();
+    // Football (Gustavo's BICUDA!): white with black patches.
+    const bc = document.createElement('canvas'); bc.width = 256; bc.height = 128;
+    const bx = bc.getContext('2d'); bx.fillStyle = '#fafafa'; bx.fillRect(0, 0, 256, 128); bx.fillStyle = '#151515';
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) {
+      const x = col * 51.2 + (row % 2) * 25.6 + 12, y = 22 + row * 42; bx.beginPath();
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 - Math.PI / 2; bx.lineTo(x + Math.cos(a) * 13, y + Math.sin(a) * 13); }
+      bx.fill();
+    }
+    const ballTex = new THREE.CanvasTexture(bc); ballTex.colorSpace = THREE.SRGBColorSpace;
+    this.ballGeo = new THREE.SphereGeometry(0.15, 20, 14);
+    this.ballMat = new THREE.MeshToonMaterial({ map: ballTex });
 
     // GARRA can.
     let canTex = null;
@@ -292,6 +303,7 @@ export class Effects {
       if (!m) {
         if (p.kind === 'bullet') m = this.makeBullet(Math.sign(p.vx) || 1);
         else if (p.kind === 'chocolate') { m = new THREE.Group(); const c = this.chocModel ? this.chocModel.clone() : this.handChoc.clone(); c.visible = true; c.scale.setScalar(2.6); m.add(c); }
+        else if (p.kind === 'bola') { m = new THREE.Mesh(this.ballGeo, this.ballMat); m.castShadow = true; }
         else if (p.kind === 'screwdriver') { m = new THREE.Group(); const s = this.makeScrewdriver(); s.scale.setScalar(2.2); s.position.y = -0.3; m.add(s); }
         else m = this.makeBag();
         this.scene.add(m);
@@ -303,6 +315,10 @@ export class Effects {
         // Tumbles through the air, glinting.
         m.rotation.z -= dt * 9 * Math.sign(p.vx || 1); m.rotation.y += dt * 4;
         if (Math.random() < 0.3) this.sprite(this.dustTex, m.position.clone(), 0.4, 0.2, { grow: 0.5 });
+      } else if (p.kind === 'bola') {
+        // Spins fast with a streak of dust behind.
+        m.rotation.z -= dt * 26 * Math.sign(p.vx || 1);
+        if (Math.random() < 0.6) this.sprite(this.dustTex, m.position.clone(), 0.45, 0.22, { grow: 0.6 });
       } else if (p.kind === 'screwdriver') {
         // Spins end over end with a white blur behind.
         m.rotation.z -= dt * 22 * Math.sign(p.vx || 1);
