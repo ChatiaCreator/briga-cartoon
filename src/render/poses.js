@@ -153,6 +153,7 @@ const UPPERCUT = [UJ, 0.5, 0.86, 0.95, 1.3, 0, false, TRAVEL];
 const CLIP_ATTACKS = {
   hotmonster: {
     ...MIXAMO_ATTACKS,
+    tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // PATADA DO MONSTRO: rising uppercut
     // Jab string mixes in the hooks from "Fist Fight A".
     lp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
     lp3: [FFA, 2.55, 2.7, 2.76, 2.95, 0, false, TRAVEL],
@@ -167,6 +168,7 @@ const CLIP_ATTACKS = {
   },
   flash: {
     ...MIXAMO_ATTACKS,
+    tc3: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // RAIO: rising elbow
     fk: ['Flying_Kick', 0.0, 0.42, 0.56, 1.1, 0, false, TRAVEL], // VOADORA: flying kick
     // "Elbow Uppercut Combo": the elbow is his strong punch, the uppercut his crouching one.
     hp: [EUC, 0.35, 0.7, 0.8, 1.05, 0, false, TRAVEL],
@@ -177,6 +179,7 @@ const CLIP_ATTACKS = {
   },
   hgl: {
     ...MIXAMO_ATTACKS,
+    tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // PARAFUSADA: hook
     hp: ['Illegal_Headbutt', 0.4, 0.84, 0.92, 1.4, 0, false, TRAVEL],    // headbutt
     tc: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL],
     // Front kick (Mixamo "Kicking"); kicking again throws it with the other leg (the same clip
@@ -189,6 +192,7 @@ const CLIP_ATTACKS = {
   },
   davidson: {
     ...MIXAMO_ATTACKS,
+    tc3: [EUC, 1.0, 1.33, 1.43, 1.9, 0, false, TRAVEL],              // BOLADÃO: rising uppercut
     lk: ['Pontera', 0.2, 0.52, 0.68, 1.05, 0, false, TRAVEL],           // ponteira (front kick)
     // SOCO+ again and again: straight, hook, hook with the other hand ("Fist Fight A" mirrored in Blender).
     hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
@@ -199,6 +203,7 @@ const CLIP_ATTACKS = {
   },
   anderon: {
     ...MIXAMO_ATTACKS,
+    tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // SAIDEIRA: uppercut
     // Mixamo "Punching" opens the jab string, then the hooks of "Punch To Elbow Combo".
     lp: ['Punching', 0.2, 0.4, 0.46, 0.7],
     lp2: [PEC, 0.85, 1.08, 1.14, 1.4, 0, false, TRAVEL],
@@ -214,6 +219,7 @@ const CLIP_ATTACKS = {
   // floor. Times from the point where the fist or foot is furthest forward.
   genildo: {
     ...MIXAMO_ATTACKS,
+    tc3: UPPERCUT,                                                       // ABORDAGEM: uppercut
     // SOCO again and again: jab, the cross of "Jab Cross", a hook to the head.
     lp: ['G_Lead_Jab', 0.15, 0.33, 0.42, 0.85, 0, false, TRAVEL],
     lp2: ['G_Jab_Cross', 0.5, 0.68, 0.76, 1.1, 0, false, TRAVEL],
@@ -232,6 +238,7 @@ const CLIP_ATTACKS = {
   },
   hallsmonster: {
     ...MIXAMO_ATTACKS,
+    tc3: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],  // HEADSHOT: cross
     hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
     hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
     tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // DOCE PANCADA: a big hook
@@ -242,6 +249,7 @@ const CLIP_ATTACKS = {
   // launches, the strong front kick, and the spinning MMA kick as his special.
   gustavo: {
     ...MIXAMO_ATTACKS,
+    tc3: ['Illegal_Headbutt', 0.4, 0.84, 0.92, 1.4, 0, false, TRAVEL],  // CABEÇADA: header
     lk: ['G_Double_Front_Kick', 0.3, 0.62, 0.7, 1.4, 0, false, TRAVEL],
     lk2: ['G_Double_Front_Kick', 0.72, 0.87, 0.95, 1.5, 0, false, TRAVEL],
     tc: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],     // GOLAÇO
@@ -250,6 +258,7 @@ const CLIP_ATTACKS = {
   },
   lula: {
     ...MIXAMO_ATTACKS,
+    tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // SOCO DO POVÃO: hook
     hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
     hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
     tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // COMPANHEIRADA: a big hook
@@ -259,6 +268,7 @@ const CLIP_ATTACKS = {
   },
   trump: {
     ...MIXAMO_ATTACKS,
+    tc3: ['G_Hook_Head', 0.25, 0.48, 0.56, 0.95, 0, false, TRAVEL],     // TARIFA EXTRA: hook to the head
     // Straight cross from Quaternius' "Universal Animation Library" (CC0, converted from its
     // Unreal-style rig: tools/mixamo/convert.html, map "ual"); arm out 0.27-0.53 s.
     hp: ['UAL_Punch_Cross', 0.1, 0.27, 0.36, 0.85, 0, false, TRAVEL],
@@ -596,8 +606,8 @@ function fallSync(f, clip, from, floor) {
 // PROVOCAR (Mixamo taunts, and the Motifect "come here"): [clip, from, to] played over the move.
 const TAUNTS = {
   hotmonster: ['MO_taunt_come_here', 0.2, 3.6], trump: ['MO_taunt_come_here', 0.2, 3.6], hallsmonster: ['MO_taunt_come_here', 0.2, 3.6],
-  flash: ['Taunt_Boxing', 0.05, 1.6], genildo: ['Taunt_Boxing', 0.05, 1.6], gustavo: ['Taunt_Arms_Back', 0.1, 3.1],
-  anderon: ['Taunt_Arms_Back', 0.1, 3.1], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
+  flash: ['MO_taunt_mock_bow', 0.3, 3.0], genildo: ['Taunt_Boxing', 0.05, 1.6], gustavo: ['Taunt_Arms_Back', 0.1, 3.1],
+  anderon: ['MO_point_at_opponent', 0.2, 2.6], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
 };
 
 // Emotes from the Motifect "Emotes & Social" pack (MO_*): [clip, duration s, loop]. A loop

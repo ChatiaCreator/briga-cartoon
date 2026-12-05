@@ -553,7 +553,8 @@ test('special wins over a signature string that shares its button (Flash: SOCO+ 
 test('combo step-in: every signature string still connects when it starts with a jab', () => {
   const B = { LP, HP, LK, HK };
   for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
-    for (const t of moves.CHARACTERS[id].targets) {
+    // (The third string starts crouching: tested on its own, holding down.)
+    for (const t of moves.CHARACTERS[id].targets.filter((x) => x.from !== 'clk')) {
       const g = createGame([id, 'genildo']);
       toFight(g); approach(g, 650);
       const presses = [LP, ...Array(t.minChain + 1).fill(B[t.from.toUpperCase()]), B[t.btn]];
@@ -710,4 +711,42 @@ test('Hallsmonster super CHOCOLATE DA CACAU SHOW! throws a bonbon across the sta
   assert.ok(thrown, 'the bonbon flew');
   assert.equal(hp - g.f[1].hp, 220, 'full damage from across the stage');
   assert.ok(down, 'knocked down');
+});
+
+test('3ª sequência: ↓CHUTE → SOCO+ goes into each fighter\'s own finisher, which knocks down', () => {
+  for (const char of Object.keys(moves.CHARACTERS)) {
+    const g = createGame([char, 'genildo']);
+    toFight(g); approach(g, 650);
+    const hp = g.f[1].hp;
+    let target = null, fell = false;
+    const watch = (bits) => {
+      step(g, [bits, 0]);
+      for (const e of g.events) if (e.t === 'target') target = e.mv;
+      if (g.f[1].st === 'fall') fell = true;
+    };
+    watch(DOWN | LK);
+    for (let i = 0; i < 8; i++) watch(DOWN);
+    watch(HP);
+    for (let i = 0; i < 40; i++) watch(0);
+    assert.equal(target, 'tc3', `${char}: ↓CHUTE → SOCO+ is the third string`);
+    assert.ok(fell, `${char}: it knocks down`);
+    assert.ok(hp - g.f[1].hp >= 40 + 80, `${char}: dealt ${hp - g.f[1].hp}`);
+  }
+});
+
+test('CONTRA-ATAQUE: a jab that lands during the opponent\'s start-up deals 25% more', () => {
+  const g = createGame(['hotmonster', 'flash']);
+  toFight(g); approach(g);
+  const hp = g.f[1].hp;
+  let counter = false;
+  step(g, [LP, HK]); // P2 starts a slow kick, P1's jab lands first
+  for (let i = 0; i < 30; i++) { step(g, [0, 0]); for (const e of g.events) if (e.t === 'hit' && e.f === 1 && e.counter) counter = true; }
+  assert.ok(counter, 'the hit is a CONTRA-ATAQUE');
+  assert.equal(g.f[1].hp, hp - 50);
+  // A normal jab (P2 standing still) is not.
+  const g2 = createGame(['hotmonster', 'flash']);
+  toFight(g2); approach(g2);
+  const hp2 = g2.f[1].hp;
+  tap(g2, LP);
+  assert.equal(g2.f[1].hp, hp2 - 40);
 });

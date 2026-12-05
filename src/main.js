@@ -103,7 +103,8 @@ function renderCards() {
     }
     // The chosen fighter's name and moves under the cards.
     picker.querySelector('.pname').textContent = CHARACTERS[sel.chars[p]].name;
-    picker.querySelector('.pdesc').textContent = DESCR[sel.chars[p]];
+    const t3 = CHARACTERS[sel.chars[p]].moves.tc3;
+    picker.querySelector('.pdesc').textContent = DESCR[sel.chars[p]] + (t3 ? ` 3ª sequência: ↓CHUTE → SOCO+ (${t3.name}, derruba).` : '');
     // VISUAL: the fighter's own look and its skins, in turn.
     const c = CHARACTERS[sel.chars[p]];
     let vb = picker.querySelector('.skinbtn');
@@ -459,9 +460,14 @@ function handleEvents(events) {
         if (ev.big && !ev.ko && !ev.slam) sfx('launch');
         if (touch.enabled && ev.f === (m.mode === 'online' ? m.me : 0)) buzz(ev.heavy ? 60 : 25);
         hud.combo(ev.by, ev.combo, ev.dmg);
+        if (ev.counter) { hud.flash('CONTRA-ATAQUE!', 800, true); sfx('heavy'); }
         break;
       case 'block': sfx('block'); break;
-      case 'target': hud.flash(`${CHARACTERS[g.f[ev.f].char].combo}!`, 900, true); break;
+      case 'target': {
+        const c = CHARACTERS[g.f[ev.f].char];
+        hud.flash(`${c.moves[ev.mv]?.name || c.combo}!`, 900, true);
+        break;
+      }
       case 'bounce': sfx('bounce'); break;
       case 'move': {
         const f = g.f[ev.f];

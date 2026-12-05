@@ -127,6 +127,8 @@ export class Cpu {
       const first = Array(Math.max(1, t2.minChain + 1)).fill(0).flatMap(() => [B[t2.from.toUpperCase()], ...z(8)]);
       combos.push([...first, B[t2.btn]]);
     }
+    // Third string: crouching kick, then SOCO+ (see CHARACTERS[*].targets).
+    combos.push([DOWN | LK, ...z(8, DOWN), HP]);
     // Low game: crouching jab into the strong low kick.
     combos.push([DOWN | LP, ...z(8, DOWN), DOWN | HK, ...z(6, DOWN)]);
     // AGARRÃO when right next to the opponent (and they are not jumping).

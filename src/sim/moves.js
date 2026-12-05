@@ -64,6 +64,12 @@ const normals = {
 // A fighter's own AGARRÃO: the default throw with other numbers (see normals.throw).
 const grab = (dmg, t) => ({ ...normals.throw, dmg, throw: { ...normals.throw.throw, ...t } });
 
+// Third string of each fighter: ↓CHUTE (crouching kick) then SOCO+, a rising blow out of the
+// crouch that knocks down. Named and tuned per fighter below.
+const tc3 = (name, extra = {}) => ({ rank: 2, startup: 10, active: 4, recovery: 20, dmg: 95, hitstun: 0, blockstun: 15, push: 230,
+  height: 'mid', box: [100, 900, 900, 1600], travel: [0, 10, 18], kd: true, name, ...extra });
+const T3 = { from: 'clk', minChain: 0, btn: 'HP', to: 'tc3' };
+
 const tc2 = (extra = {}) => ({ rank: 2, startup: 12, active: 4, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 240,
   height: 'mid', box: [100, 700, 950, 1600], kd: true, ...extra });
 
@@ -73,13 +79,14 @@ export const CHARACTERS = {
     hp: 1000, walk: 38, back: 30, jumpVy: 200, jumpVx: 40, gravity: 11,
     model: 'assets/models/hotmonster.glb',
     combo: 'FÚRIA DO MONSTRO',
-    targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+    targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
     moves: {
       ...normals,
       // Finisher of SOCO, SOCO, SOCO+: a lunging haymaker that smashes the opponent into the
       // ground; they bounce back up (bounce) and can be hit again.
       tc: { rank: 2, startup: 9, active: 4, recovery: 18, dmg: 110, hitstun: 0, blockstun: 16, push: 260, height: 'mid', box: [120, 1000, 900, 1550], travel: [0, 10, 30], kd: true, bounce: true },
       tc2: tc2({ dmg: 105 }), // spinning heel kick
+      tc3: tc3('PATADA DO MONSTRO'), // rising uppercut
       // Special: throws a bag of dog food in an arc.
       special: { rank: 3, startup: 14, active: 0, recovery: 28, dmg: 100, hitstun: 22, blockstun: 16, push: 220, height: 'mid', chip: 10,
         projectile: { at: 14, dx: 350, y: 1350, vx: 75, vy: 70, g: 5, kind: 'racao' } },
@@ -93,12 +100,13 @@ export const CHARACTERS = {
     hp: 950, walk: 48, back: 38, jumpVy: 210, jumpVx: 46, gravity: 11,
     model: 'assets/models/flash.glb',
     combo: 'UPPER RELÂMPAGO',
-    targets: [{ from: 'hp', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'lk', minChain: 0, btn: 'HK', to: 'tc2' }],
+    targets: [{ from: 'hp', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'lk', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
     moves: {
       ...normals,
       // Finisher of SOCO+, SOCO+ (elbow, then this): uppercut that launches.
       tc: { rank: 2, startup: 7, active: 4, recovery: 20, dmg: 90, hitstun: 0, blockstun: 15, push: 120, height: 'mid', box: [80, 900, 650, 1850], launch: 175, jc: true },
       tc2: tc2({ startup: 10, active: 10, recovery: 16, travel: [0, 18, 26], box: [100, 600, 950, 1600] }), // hurricane kick (spins in the air)
+      tc3: tc3('RAIO', { startup: 9 }), // rising elbow
       // Special: a fast shoulder dash.
       special: { rank: 3, startup: 8, active: 14, recovery: 16, dmg: 100, hitstun: 22, blockstun: 18, push: 250, height: 'mid', chip: 10,
         dash: 120, box: [60, 700, 620, 1550] },
@@ -116,12 +124,13 @@ CHARACTERS.genildo = {
   hp: 1050, walk: 34, back: 28, jumpVy: 195, jumpVx: 38, gravity: 11,
   model: 'assets/models/genildo.glb',
   combo: 'ENQUADRO',
-  targets: [{ from: 'lk', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'lk', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     // Finisher of CHUTE, CHUTE, SOCO+ (two knees, then this): uppercut that launches.
     tc: { rank: 2, startup: 8, active: 4, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 140, height: 'mid', box: [80, 900, 650, 1800], launch: 130, jc: true },
     tc2: tc2({ startup: 12, active: 4, recovery: 20, push: 300, box: [100, 700, 850, 1500] }), // muay thai knee
+    tc3: tc3('ABORDAGEM'), // uppercut
     // Special: draws the pistol and fires one fast, straight shot.
     special: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 80, hitstun: 20, blockstun: 14, push: 180, height: 'mid', chip: 8,
       projectile: { at: 16, dx: 520, y: 1330, vx: 160, vy: 0, g: 0, kind: 'bullet' } },
@@ -139,12 +148,13 @@ CHARACTERS.anderon = {
   hp: 1000, walk: 40, back: 32, jumpVy: 200, jumpVx: 42, gravity: 11,
   model: 'assets/models/anderon.glb',
   combo: 'ARMADA DO ANDERSON',
-  targets: [{ from: 'hp', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'lp', minChain: 1, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'hp', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'lp', minChain: 1, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     // Finisher of SOCO+, CHUTE+ (elbow, then a spinning "armada" kick that launches).
     tc: { rank: 2, startup: 10, active: 5, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 160, height: 'mid', box: [100, 950, 900, 1750], launch: 160, jc: true },
     tc2: tc2({ startup: 12, dmg: 110 }), // muay thai roundhouse (fast enough to follow two jabs)
+    tc3: tc3('SAIDEIRA'), // uppercut
     // Special "ARMADA": a capoeira spinning kick that travels forward and knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
       box: [100, 900, 900, 1700], travel: [0, 14, 40], kd: true },
@@ -163,12 +173,13 @@ CHARACTERS.hgl = {
   hp: 1000, walk: 40, back: 32, jumpVy: 200, jumpVx: 42, gravity: 11,
   model: 'assets/models/hgl.glb',
   combo: 'CABEÇADA ILEGAL',
-  targets: [{ from: 'lk', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'lk', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     // Finisher of CHUTE, SOCO+: a big headbutt that launches.
     tc: { rank: 2, startup: 10, active: 4, recovery: 22, dmg: 95, hitstun: 0, blockstun: 16, push: 140, height: 'mid', box: [80, 1150, 650, 1750], launch: 150, jc: true, travel: [0, 10, 20] },
     tc2: tc2({ startup: 13, bounce: true, box: [100, 300, 900, 1700] }), // axe kick: smashes down, bounces
+    tc3: tc3('PARAFUSADA'), // hook
     // Special "CARRINHO": a long low slide that knocks down. His body is low while sliding,
     // so high attacks and bullets pass over him. Block it crouching.
     special: { rank: 3, startup: 10, active: 16, recovery: 18, dmg: 95, hitstun: 0, blockstun: 16, push: 200, height: 'low', chip: 10,
@@ -187,12 +198,13 @@ CHARACTERS.davidson = {
   hp: 1000, walk: 40, back: 32, jumpVy: 205, jumpVx: 44, gravity: 11,
   model: 'assets/models/davidson.glb',
   combo: 'GINGA DO DAVIDSON',
-  targets: [{ from: 'lk', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'lk', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     // Finisher of CHUTE, CHUTE+ (ponteira, then a spinning "chapa" that launches).
     tc: { rank: 2, startup: 11, active: 5, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 150, height: 'mid', box: [100, 900, 900, 1700], launch: 155, jc: true },
     tc2: tc2({ startup: 16, dmg: 110, travel: [0, 14, 30] }), // jumping spinning kick
+    tc3: tc3('BOLADÃO'), // rising uppercut
     // Special "CHAPA GIRATÓRIA": a spinning capoeira kick that travels and knocks down.
     special: { rank: 3, startup: 15, active: 5, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 230, height: 'mid', chip: 10,
       box: [100, 800, 950, 1700], travel: [0, 15, 42], kd: true },
@@ -212,7 +224,7 @@ CHARACTERS.trump = {
   hp: 1250, walk: 32, back: 26, jumpVy: 190, jumpVx: 36, gravity: 12,
   model: 'assets/models/trump.glb',
   combo: 'ACORDO FECHADO',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     // Heavier strong punch: slower, hits harder.
@@ -221,6 +233,7 @@ CHARACTERS.trump = {
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 115, hitstun: 0, blockstun: 16, push: 260, height: 'mid',
       box: [120, 1000, 900, 1550], travel: [0, 10, 26], kd: true },
     tc2: tc2({ startup: 12, dmg: 110 }), // roundhouse
+    tc3: tc3('TARIFA EXTRA', { dmg: 100, startup: 11 }), // hook to the head
     // Special "TARIFAÇO": a slow, long lunging straight that knocks down.
     special: { rank: 3, startup: 16, active: 5, recovery: 24, dmg: 110, hitstun: 0, blockstun: 18, push: 260, height: 'mid', chip: 10,
       box: [120, 1050, 950, 1550], travel: [0, 16, 44], kd: true },
@@ -238,13 +251,14 @@ CHARACTERS.hallsmonster = {
   model: 'assets/models/hallsmonster.glb',
   mixamo: true, // rigged by Mixamo's auto-rigger
   combo: 'DOCE PANCADA',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     // Finisher of SOCO, SOCO, SOCO+ ("DOCE PANCADA"): a big hook that knocks down.
     tc: { rank: 2, startup: 9, active: 4, recovery: 20, dmg: 105, hitstun: 0, blockstun: 16, push: 250, height: 'mid',
       box: [120, 1000, 900, 1550], travel: [0, 9, 26], kd: true },
     tc2: tc2({ dmg: 105 }),
+    tc3: tc3('HEADSHOT'), // cross
     // Special "TRUFADA": a heavy punch from above with a step in, knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 240, height: 'mid', chip: 10,
       box: [120, 1000, 950, 1600], travel: [0, 14, 24], kd: true },
@@ -261,12 +275,13 @@ CHARACTERS.gustavo = {
   hp: 1000, walk: 42, back: 34, jumpVy: 205, jumpVx: 44, gravity: 11,
   model: 'assets/models/gustavo.glb',
   combo: 'GOLAÇO',
-  targets: [{ from: 'lk', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'lk', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     // GOLAÇO (CHUTE, CHUTE, CHUTE+): a high roundhouse that launches.
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 160, height: 'mid', box: [100, 900, 900, 1750], launch: 155, jc: true },
     tc2: tc2({ startup: 11, dmg: 105 }), // CHUTÃO: a strong front kick
+    tc3: tc3('CABEÇADA', { startup: 12, dmg: 100, box: [100, 1300, 750, 1750] }), // header
     // Special "PEDALADA": a spinning kick that steps in and knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
       box: [100, 900, 900, 1700], travel: [0, 14, 30], kd: true },
@@ -287,7 +302,7 @@ CHARACTERS.lula = {
   hp: 1250, walk: 33, back: 27, jumpVy: 190, jumpVx: 36, gravity: 12,
   model: 'assets/models/lula.glb',
   combo: 'COMPANHEIRADA',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
   moves: {
     ...normals,
     hp: { ...normals.hp, startup: 8, recovery: 16, dmg: 95, push: 230 },
@@ -295,6 +310,7 @@ CHARACTERS.lula = {
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 115, hitstun: 0, blockstun: 16, push: 260, height: 'mid',
       box: [120, 1000, 900, 1550], travel: [0, 10, 26], kd: true },
     tc2: tc2({ startup: 12, dmg: 110 }),
+    tc3: tc3('SOCO DO POVÃO', { dmg: 100, startup: 11 }), // hook
     // Special "PICANHA": a heavy straight punch with one step in (no running) that knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 110, hitstun: 0, blockstun: 18, push: 260, height: 'mid', chip: 10,
       box: [120, 1000, 950, 1550], travel: [0, 14, 22], kd: true },

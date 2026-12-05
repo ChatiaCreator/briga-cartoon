@@ -452,7 +452,7 @@ function stepAttack(f, dir, o, g) {
       if (t.from === f.mv && f.chain >= t.minChain && buffered(f, BTN[t.btn])) {
         consume(f, BTN[t.btn]);
         startMove(f, t.to, g, o);
-        g.events.push({ t: 'target', f: f.id });
+        g.events.push({ t: 'target', f: f.id, mv: t.to });
         return;
       }
     }

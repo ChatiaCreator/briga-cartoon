@@ -9,6 +9,7 @@ import { spawnProjectile, stepProjectiles, projectileBox } from './projectile.js
 import { dirOf } from './bits.js';
 
 export const ROUND_SECONDS = 99;
+export const COUNTER_DMG = 125; // % damage of a CONTRA-ATAQUE
 export const WINS_NEEDED = 2;
 export const START_X = 1300;
 const INTRO_FRAMES = 110;
@@ -200,6 +201,11 @@ function applyHit(g, { att, def, move, proj, x, y }) {
 
   let dmg = move.dmg;
   if (att.buff > 0) dmg = Math.trunc((dmg * BUFF_DMG) / 100);
+  // CONTRA-ATAQUE: caught while starting or throwing a move of their own (first hit of a combo):
+  // +25% damage and a longer freeze.
+  const dm = def.st === 'attack' && def.combo === 0 && CHARACTERS[def.char].moves[def.mv];
+  const counter = !!dm && def.sf < dm.startup + dm.active;
+  if (counter) dmg = Math.trunc((dmg * COUNTER_DMG) / 100);
   dmg = Math.trunc((dmg * Math.max(40, 100 - 10 * def.combo)) / 100);
   def.combo++;
   def.hp = Math.max(0, def.hp - dmg);
@@ -231,8 +237,8 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   } else {
     def.st = 'hit'; def.stun = move.hitstun;
   }
-  g.hitstop = def.ko ? 20 : big ? 13 : move.rank >= 2 ? 9 : 7;
-  g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, big, juggle: juggled });
+  g.hitstop = (def.ko ? 20 : big ? 13 : move.rank >= 2 ? 9 : 7) + (counter ? 4 : 0);
+  g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, big, juggle: juggled, counter });
 }
 
 function separate(g) {
