@@ -1011,7 +1011,7 @@ test('KaZaA SUPER MÁXIMO TELA AZUL DA MORTE: five glitches, the screen crashes,
 });
 
 // Fase C: second and third specials (→↓↘ + soco, ↓↙← + chute).
-const SP_CHARS = ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson'];
+const SP_CHARS = Object.keys(moves.CHARACTERS);
 // Motion for P1 facing right: one direction per frame, the button on the last one.
 function motion(g, dirs, btn) { dirs.forEach((d, k) => step(g, [d | (k === dirs.length - 1 ? btn : 0), 0])); }
 
@@ -1082,4 +1082,32 @@ test('Flash CHUTE RELÂMPAGO hits three times and knocks down', () => {
   for (let i = 0; i < 100; i++) { step(g, [0, 0]); hits += g.events.filter((e) => e.t === 'hit' && e.f === 1).length; if (['fall', 'down'].includes(g.f[1].st)) down = true; }
   assert.equal(hits, 3);
   assert.ok(down);
+});
+
+test('Gustavo CANETA slides through and comes out behind the opponent', () => {
+  const g = createGame(['gustavo', 'genildo']);
+  toFight(g); g.f[0].x = -500; g.f[1].x = 500;
+  const hp = g.f[1].hp;
+  step(g, [LEFT | LP | HP, 0]);
+  assert.equal(g.f[0].mv, 'sp3');
+  run(g, 80);
+  assert.ok(g.f[0].x > g.f[1].x, `behind (${g.f[0].x} vs ${g.f[1].x})`);
+  assert.equal(hp - g.f[1].hp, 90);
+});
+
+test('Lula DISCURSO pushes the opponent far; long-range specials (golf ball, POP-UP) reach', () => {
+  const g = createGame(['lula', 'genildo']);
+  toFight(g); g.f[0].x = -600; g.f[1].x = 600;
+  step(g, [LEFT | LP | HP, 0]);
+  let shout = false;
+  for (let i = 0; i < 100; i++) { step(g, [0, 0]); if (g.events.some((e) => e.t === 'shout')) shout = true; }
+  assert.ok(shout);
+  assert.ok(g.f[1].x - g.f[0].x > 2000, `pushed away (${g.f[1].x - g.f[0].x})`);
+  for (const [char, dist] of [['trump', 2400], ['kazaa', 3000]]) {
+    const g2 = createGame([char, 'genildo']);
+    toFight(g2); g2.f[0].x = -dist / 2; g2.f[1].x = dist / 2;
+    const hp = g2.f[1].hp;
+    step(g2, [LEFT | LP | HP, 0]); run(g2, 160);
+    assert.ok(g2.f[1].hp < hp, `${char}: hits from ${dist / 1000} m`);
+  }
 });

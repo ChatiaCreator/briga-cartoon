@@ -133,9 +133,10 @@ export class GameView {
       else if (ev.t === 'splash' && ev.kind === 'racao') this.fx.splash(ev.x, ev.air ? 1200 : 0);
       else if (ev.t === 'splash' && ev.kind === 'chocolate') { this.fx.splash(ev.x, ev.air ? 1300 : 0); this.fx.sparks(ev.x, ev.air ? 1400 : 100); }
       else if (ev.t === 'splash' && ev.kind === 'bola') { this.fx.sparks(ev.x, ev.air ? 1300 : 600); this.fx.dust?.(ev.x); }
-      else if (ev.t === 'splash' && (ev.kind === 'screwdriver' || ev.kind === 'chave' || ev.kind === 'martelo' || ev.kind === 'algema' || ev.kind === 'pneu')) this.fx.sparks(ev.x, ev.air ? 1300 : 100);
+      else if (ev.t === 'splash' && (ev.kind === 'screwdriver' || ev.kind === 'chave' || ev.kind === 'martelo' || ev.kind === 'algema' || ev.kind === 'pneu' || ev.kind === 'golfe' || ev.kind === 'goma' || ev.kind === 'popup')) this.fx.sparks(ev.x, ev.air ? 1300 : 100);
       else if (ev.t === 'splash' && ev.kind === 'muro') { this.fx.rubble(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.6); }
       else if (ev.t === 'smoke') this.fx.smoke(ev.x);
+      else if (ev.t === 'shout') { this.fx.shout(ev.x, ev.dir); this.arena.shake = Math.max(this.arena.shake, 0.08); }
       else if (ev.t === 'cuff') this.fx.cuff(ev.x);
       else if (ev.t === 'thud') { this.fx.dust(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.1); }
       else if (ev.t === 'bounce') { this.fx.dust(ev.x); this.fx.dust(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.22); }

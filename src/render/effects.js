@@ -343,6 +343,37 @@ export class Effects {
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.07), toon(0x4a4e58));
       head.position.y = 0.2;
       g.add(handle, head);
+    } else if (kind === 'golfe') {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), toon(0xffffff));
+      ball.castShadow = true;
+      g.add(ball);
+    } else if (kind === 'goma') {
+      const candy = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshToonMaterial({ color: 0xff4fa8, emissive: 0x401028 }));
+      for (const s of [-1, 1]) {
+        const twist = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 8).rotateZ(-s * Math.PI / 2), toon(0xffe0f0));
+        twist.position.x = s * 0.15;
+        g.add(twist);
+      }
+      g.add(candy);
+    } else if (kind === 'popup') {
+      if (!this.popupTex) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 176;
+        const x = c.getContext('2d');
+        x.fillStyle = '#e8e8ee'; x.fillRect(0, 0, 256, 176);
+        x.fillStyle = '#1f5fd6'; x.fillRect(0, 0, 256, 34);
+        x.fillStyle = '#fff'; x.font = 'bold 20px Arial'; x.fillText('KaZaA.exe', 10, 24);
+        x.fillStyle = '#d33'; x.fillRect(222, 5, 28, 24); x.fillStyle = '#fff'; x.fillText('x', 230, 24);
+        x.fillStyle = '#f2b705'; x.beginPath(); x.moveTo(40, 64); x.lineTo(66, 110); x.lineTo(14, 110); x.closePath(); x.fill();
+        x.fillStyle = '#000'; x.font = 'bold 34px Arial'; x.fillText('!', 34, 104);
+        x.font = 'bold 26px Arial'; x.fillText('ERRO FATAL', 82, 84);
+        x.font = '18px Arial'; x.fillText('Você levou um bug.', 82, 112);
+        x.fillStyle = '#cfd3dc'; x.fillRect(160, 132, 80, 32); x.strokeStyle = '#555'; x.strokeRect(160, 132, 80, 32);
+        x.fillStyle = '#000'; x.font = 'bold 18px Arial'; x.fillText('OK', 186, 154);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+        this.popupTex = t;
+      }
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.43), new THREE.MeshBasicMaterial({ map: this.popupTex, transparent: true, side: THREE.DoubleSide }));
+      g.add(win);
     } else if (kind === 'pneu') {
       const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.09, 10, 24), toon(0x1d1d22));
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 16).rotateX(Math.PI / 2), toon(0xb9c0cc));
@@ -375,6 +406,15 @@ export class Effects {
       g.add(wall, top);
     }
     return g;
+  }
+
+  // DISCURSO (Lula): rings of sound out of the mouth, in front of him.
+  shout(x, dir) {
+    if (!this.waveTex) this.waveTex = [ringTexture('rgba(40,220,90,0.95)'), ringTexture('rgba(255,220,40,0.95)')];
+    for (let i = 0; i < 4; i++) {
+      const at = new THREE.Vector3(x / 1000 + dir * (0.5 + i * 0.3), 1.55, 0.5);
+      this.sprite(this.waveTex[i % 2], at, 0.5 + i * 0.15, 0.35 + i * 0.06, { grow: 2.2, additive: true, aspect: 0.55, vel: new THREE.Vector3(dir * 2.6, 0, 0) });
+    }
   }
 
   // Cloud of smoke (Davidson's NUVEM DE FUMAÇA): he disappears in it and comes out of another.
@@ -433,7 +473,7 @@ export class Effects {
         else if (p.kind === 'bola') { m = new THREE.Mesh(this.ballGeo, this.ballMat); m.castShadow = true; }
         else if (p.kind === 'screwdriver') { m = new THREE.Group(); const s = this.makeScrewdriver(); s.scale.setScalar(2.2); s.position.y = -0.3; m.add(s); }
         else if (p.kind === 'chave' || p.kind === 'martelo') { m = new THREE.Group(); const s = this.makeTool(p.kind); s.scale.setScalar(1.8); s.position.y = -0.1; m.add(s); }
-        else if (p.kind === 'pneu') m = this.makeTool('pneu');
+        else if (p.kind === 'pneu' || p.kind === 'golfe' || p.kind === 'goma' || p.kind === 'popup') m = this.makeTool(p.kind);
         else if (p.kind === 'algema' || p.kind === 'muro') { m = this.makeTool(p.kind); if (p.kind === 'algema') m.scale.setScalar(1.6); }
         else m = this.makeBag();
         this.scene.add(m);
@@ -449,6 +489,13 @@ export class Effects {
         // Spins fast with a streak of dust behind.
         m.rotation.z -= dt * 26 * Math.sign(p.vx || 1);
         if (Math.random() < 0.6) this.sprite(this.dustTex, m.position.clone(), 0.45, 0.22, { grow: 0.6 });
+      } else if (p.kind === 'popup') {
+        // Floats along, bobbing and glitching now and then.
+        m.position.y += Math.sin(p.age / 6) * 0.04;
+        m.rotation.y = Math.sin(p.age / 20) * 0.25;
+        if (this.pixTex && Math.random() < 0.15) this.sprite(this.pixTex[Math.floor(Math.random() * 3)], m.position.clone(), 0.12, 0.3, { vel: new THREE.Vector3((Math.random() - 0.5) * 2, Math.random(), 0) });
+      } else if (p.kind === 'golfe' || p.kind === 'goma') {
+        m.rotation.z -= dt * 18 * Math.sign(p.vx || 1);
       } else if (p.kind === 'pneu') {
         // Rolls along the floor, kicking up dust.
         m.rotation.z -= dt * 12 * Math.sign(p.vx || 1);

@@ -31,6 +31,9 @@ export function stepProjectiles(g) {
 export function projectileBox(p) {
   if (p.kind === 'bullet') return [p.x - 120, p.y - 90, p.x + 120, p.y + 90];
   if (p.kind === 'screwdriver' || p.kind === 'chave' || p.kind === 'martelo') return [p.x - 200, p.y - 130, p.x + 200, p.y + 130];
+  if (p.kind === 'golfe') return [p.x - 120, p.y - 120, p.x + 120, p.y + 120];
+  if (p.kind === 'goma') return [p.x - 150, p.y - 150, p.x + 150, p.y + 150];
+  if (p.kind === 'popup') return [p.x - 300, p.y - 220, p.x + 300, p.y + 220];
   if (p.kind === 'pneu') return [p.x - 250, p.y - 280, p.x + 250, p.y + 280];
   if (p.kind === 'algema') return [p.x - 160, p.y - 120, p.x + 160, p.y + 120];
   if (p.kind === 'muro') return [p.x - 700, p.y - 450, p.x + 700, p.y + 450];

@@ -301,6 +301,10 @@ CHARACTERS.trump = {
     // (fly: they are thrown far, high and long). Untouchable while pointing; laughs afterwards.
     super: { rank: 4, startup: 26, active: 4, recovery: 60, dmg: 240, hitstun: 0, blockstun: 22, push: 300, height: 'mid', chip: 20,
       box: [150, 700, 2600, 1700], kd: true, fly: [150, 70], invuln: 30, blast: true },
+    sp2: rising('VETO', { startup: 8, dmg: 120 }),
+    // TACADA DE GOLFE: a golf ball hit in an arc.
+    sp3: { rank: 3, startup: 14, active: 0, recovery: 26, dmg: 85, hitstun: 22, blockstun: 14, push: 180, height: 'mid', chip: 8,
+      projectile: { at: 14, dx: 450, y: 700, vx: 105, vy: 55, g: 3, kind: 'golfe' }, name: 'TACADA DE GOLFE' },
     // SUPER MÁXIMO "MURO NA FRONTEIRA": a wall drops from the sky on the opponent, wherever they
     // are. Walking away in time gets out from under it.
     max: { rank: 4, startup: 26, active: 0, recovery: 60, dmg: 350, hitstun: 0, blockstun: 26, push: 200, height: 'mid', chip: 20, kd: true,
@@ -326,6 +330,10 @@ CHARACTERS.hallsmonster = {
     // Special "TRUFADA": a heavy punch from above with a step in, knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 240, height: 'mid', chip: 10,
       box: [120, 1000, 950, 1600], travel: [0, 14, 24], kd: true },
+    sp2: rising('PIRULITO'),
+    // BALA DE GOMA: a chewy candy thrown low along the floor (block it crouching).
+    sp3: { rank: 3, startup: 14, active: 0, recovery: 26, dmg: 80, hitstun: 22, blockstun: 14, push: 180, height: 'low', chip: 8,
+      projectile: { at: 14, dx: 450, y: 350, vx: 120, vy: 0, g: 0, kind: 'goma' }, name: 'BALA DE GOMA' },
     // Super "CHOCOLATE DA CACAU SHOW!": winds up like a pitcher and throws a giant wrapped bonbon
     // that spins across the stage and knocks down.
     super: { rank: 4, startup: 30, active: 0, recovery: 34, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
@@ -354,6 +362,11 @@ CHARACTERS.gustavo = {
     // Special "PEDALADA": a spinning kick that steps in and knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
       box: [100, 900, 900, 1700], travel: [0, 14, 30], kd: true },
+    sp2: rising('BICICLETA', { startup: 8, box: [0, 1000, 800, 2300] }),
+    // CANETA: slides low between the opponent's legs and comes out behind them (through: the
+    // bodies don't push each other and the slide keeps going after it hits).
+    sp3: { rank: 3, startup: 8, active: 18, recovery: 20, dmg: 90, hitstun: 0, blockstun: 16, push: 120, height: 'low', chip: 10,
+      box: [-200, 0, 600, 400], travel: [4, 30, 75], through: true, kd: true, lowBody: true, name: 'CANETA' },
     // Super "BICUDA!": kicks a ball hard and low at the opponent; it knocks down.
     super: { rank: 4, startup: 26, active: 0, recovery: 30, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
       invuln: 30, projectile: { at: 26, dx: 520, y: 650, vx: 175, vy: 0, g: 0, kind: 'bola' } },
@@ -387,6 +400,10 @@ CHARACTERS.lula = {
     // Special "PICANHA": a heavy straight punch with one step in (no running) that knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 110, hitstun: 0, blockstun: 18, push: 260, height: 'mid', chip: 10,
       box: [120, 1000, 950, 1550], travel: [0, 14, 22], kd: true },
+    sp2: rising('PICANHA NO ALTO', { startup: 8, dmg: 120 }),
+    // DISCURSO: a short wave of sound out of the mouth that pushes the opponent far away.
+    sp3: { rank: 3, startup: 18, active: 6, recovery: 24, dmg: 90, hitstun: 0, blockstun: 18, push: 420, height: 'mid', chip: 10,
+      box: [100, 300, 1500, 1800], kd: true, fly: [90, 75], shout: true, name: 'DISCURSO' },
     // Super "FAZ O L!": raises the hand making the L and a green-and-yellow wave bursts out all
     // around him (behind him too), throwing whoever is close far away. Untouchable while he raises it.
     super: { rank: 4, startup: 28, active: 6, recovery: 46, dmg: 230, hitstun: 0, blockstun: 22, push: 300, height: 'mid', chip: 20,
@@ -417,6 +434,8 @@ CHARACTERS.arthur = {
     // Special "ELÁSTICO": a jumping spin kick that steps in and knocks down.
     special: { rank: 3, startup: 15, active: 5, recovery: 22, dmg: 95, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
       box: [100, 900, 950, 1700], travel: [0, 16, 32], kd: true },
+    sp2: rising('CABECEIO', { startup: 7, box: [40, 1100, 650, 2200] }),
+    sp3: sweep('CHUTE RASTEIRO', { startup: 10 }),
     // Super "VOADORA!": runs and flies feet first across the stage (about 2.3 m), throwing the
     // opponent far. Untouchable on the way up.
     super: { rank: 4, startup: 16, active: 12, recovery: 28, dmg: 230, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,
@@ -447,6 +466,10 @@ CHARACTERS.kazaa = {
     // Special "TELA AZUL": a long lunging straight that knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 240, height: 'mid', chip: 10,
       box: [120, 1000, 1000, 1550], travel: [0, 14, 30], kd: true },
+    sp2: rising('OVERCLOCK'),
+    // POP-UP: an error window that floats slowly across to the opponent.
+    sp3: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 85, hitstun: 24, blockstun: 14, push: 160, height: 'mid', chip: 8,
+      projectile: { at: 16, dx: 450, y: 1300, vx: 45, vy: 0, g: 0, kind: 'popup' }, name: 'POP-UP' },
     // Super "BUG NO SISTEMA!": raises both hands and the opponent glitches (reaches mid range);
     // drain: KaZaA heals that percentage of the damage done.
     super: { rank: 4, startup: 24, active: 6, recovery: 36, dmg: 200, hitstun: 0, blockstun: 20, push: 160, height: 'mid', chip: 15,

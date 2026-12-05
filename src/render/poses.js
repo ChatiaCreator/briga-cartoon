@@ -249,6 +249,8 @@ const CLIP_ATTACKS = {
   },
   hallsmonster: {
     ...MIXAMO_ATTACKS,
+    sp2: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // PIRULITO
+    sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // BALA DE GOMA
     tc3: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],  // HEADSHOT: cross
     hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
     hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
@@ -260,6 +262,8 @@ const CLIP_ATTACKS = {
   // launches, the strong front kick, and the spinning MMA kick as his special.
   gustavo: {
     ...MIXAMO_ATTACKS,
+    sp2: MA.jumpFront,                                                   // BICICLETA: jumping kick
+    sp3: ['Running_Slide', 0.05, 0.3, 0.75, 1.3, 0, false, TRAVEL],     // CANETA: the slide (through the legs)
     tc3: ['Illegal_Headbutt', 0.4, 0.84, 0.92, 1.4, 0, false, TRAVEL],  // CABEÇADA: header
     lk: ['G_Double_Front_Kick', 0.3, 0.62, 0.7, 1.4, 0, false, TRAVEL],
     lk2: ['G_Double_Front_Kick', 0.72, 0.87, 0.95, 1.5, 0, false, TRAVEL],
@@ -270,6 +274,8 @@ const CLIP_ATTACKS = {
   // Arthur (kid footballer): kicks like Gustavo, but quicker; his super is the flying kick.
   arthur: {
     ...MIXAMO_ATTACKS,
+    sp2: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL], // CABECEIO
+    sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],     // CHUTE RASTEIRO
     tc3: MA.frontHigh,                                                       // CHAPÉU: rising high kick
     lk: ['G_Double_Front_Kick', 0.3, 0.62, 0.7, 1.4, 0, false, TRAVEL],
     lk2: ['G_Double_Front_Kick', 0.72, 0.87, 0.95, 1.5, 0, false, TRAVEL],
@@ -281,6 +287,8 @@ const CLIP_ATTACKS = {
   // KaZaA (the game's creator): a boxer; his super raises both hands and glitches the opponent.
   kazaa: {
     ...MIXAMO_ATTACKS,
+    sp2: UPPERCUT,                                                       // OVERCLOCK
+    sp3: ['MO_point_at_opponent', 0.6, 1.3, 1.5, 2.4, 0, false, TRAVEL], // POP-UP
     tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],          // DEBUG: uppercut
     hp: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],
     hp2: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],
@@ -291,6 +299,8 @@ const CLIP_ATTACKS = {
   },
   lula: {
     ...MIXAMO_ATTACKS,
+    sp2: UPPERCUT,                                                       // PICANHA NO ALTO
+    sp3: ['MO_point_at_opponent', 0.6, 1.3, 1.5, 2.4, 0, false, TRAVEL], // DISCURSO
     tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // SOCO DO POVÃO: hook
     hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
     hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
@@ -301,6 +311,8 @@ const CLIP_ATTACKS = {
   },
   trump: {
     ...MIXAMO_ATTACKS,
+    sp2: UPPERCUT,                                                       // VETO
+    sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // TACADA DE GOLFE: a two-handed swing
     tc3: ['G_Hook_Head', 0.25, 0.48, 0.56, 0.95, 0, false, TRAVEL],     // TARIFA EXTRA: hook to the head
     // Straight cross from Quaternius' "Universal Animation Library" (CC0, converted from its
     // Unreal-style rig: tools/mixamo/convert.html, map "ual"); arm out 0.27-0.53 s.

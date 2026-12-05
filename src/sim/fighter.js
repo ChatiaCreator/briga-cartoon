@@ -454,11 +454,13 @@ function stepAttack(f, dir, o, g) {
   if (m.travel) {
     const [a, b, v] = m.travel;
     const there = m.stopAt && o && (o.x - f.x) * f.facing <= m.stopAt;
-    if (f.sf >= a && f.sf < b && !f.hit && !there) f.x += Math.trunc((v * sp) / 100) * f.facing;
+    if (f.sf >= a && f.sf < b && (!f.hit || m.through) && !there) f.x += Math.trunc((v * sp) / 100) * f.facing;
   }
   // A blast from the hand (Trump's super): muzzle flash on the first active frame (render only).
   if (m.blast && f.sf === m.startup) g.events.push({ t: 'shot', f: f.id, x: f.x, y: 1400, dir: f.facing });
   // A wave bursting out all around (Lula's super): drawn by the view.
+  // A shout (Lula's DISCURSO): sound rings out of the mouth, drawn by the view.
+  if (m.shout && f.sf === m.startup) g.events.push({ t: 'shout', f: f.id, x: f.x, dir: f.facing });
   if (m.wave && f.sf === m.startup) g.events.push({ t: 'wave', f: f.id, x: f.x, big: m.wave === 'big' });
   // A glitch shooting out of the hands (KaZaA's super): drawn by the view.
   // (A multi-hit move glitches again on every blow.)

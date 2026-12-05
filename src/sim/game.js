@@ -263,8 +263,9 @@ function separate(g) {
     left.x += excess >> 1;
     right.x -= excess - (excess >> 1);
   }
-  // Bodies don't overlap unless one is high in the air.
-  if (a.y < 900 && b.y < 900 && a.st !== 'down' && b.st !== 'down' && a.st !== 'ko' && b.st !== 'ko' && a.st !== 'thrown' && b.st !== 'thrown') {
+  // Bodies don't overlap unless one is high in the air, or slides through (Gustavo's CANETA).
+  const through = (f) => f.st === 'attack' && getMove(f)?.through;
+  if (a.y < 900 && b.y < 900 && !through(a) && !through(b) && a.st !== 'down' && b.st !== 'down' && a.st !== 'ko' && b.st !== 'ko' && a.st !== 'thrown' && b.st !== 'thrown') {
     const dx = b.x - a.x;
     if (Math.abs(dx) < BODY_W) {
       const s = dx !== 0 ? Math.sign(dx) : a.facing;
