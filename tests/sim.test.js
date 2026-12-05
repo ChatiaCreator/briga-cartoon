@@ -513,7 +513,7 @@ test('Davidson super BASEADO GIGANTE heals; special CHAPA GIRATÓRIA knocks down
 
 test('every fighter has a second signature string that knocks down', () => {
   const B = { LP, HP, LK, HK };
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo', 'arthur', 'kazaa']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     const t2 = moves.CHARACTERS[id].targets[1];
@@ -551,7 +551,7 @@ test('special wins over a signature string that shares its button (Flash: SOCO+ 
 
 test('combo step-in: every signature string still connects when it starts with a jab', () => {
   const B = { LP, HP, LK, HK };
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo', 'arthur', 'kazaa']) {
     // (The third string starts crouching: tested on its own, holding down.)
     for (const t of moves.CHARACTERS[id].targets.filter((x) => x.from !== 'clk')) {
       const g = createGame([id, 'genildo']);
@@ -565,7 +565,7 @@ test('combo step-in: every signature string still connects when it starts with a
 });
 
 test('jab, strong punch, special connects for everyone (the README combo)', () => {
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo', 'arthur', 'kazaa']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     const r = combo(g, [LP, HP, LP | HP]);
@@ -574,7 +574,7 @@ test('jab, strong punch, special connects for everyone (the README combo)', () =
 });
 
 test('air combo: launcher, jump after them, then SOCO > CHUTE > CHUTE+ in the air', () => {
-  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo']) {
+  for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo', 'arthur', 'kazaa']) {
     const g = createGame([id, 'genildo']);
     toFight(g); approach(g, 650);
     step(g, [DOWN | HP, 0]);
@@ -788,7 +788,7 @@ test('jump-in combo: PULINHO, air CHUTE+, land, close SOCO+, special', () => {
 });
 
 test('CANCELAR NO SUPER: a special that connects goes into the super, which still hits', () => {
-  for (const char of ['lula', 'hotmonster', 'genildo', 'gustavo', 'trump', 'hgl', 'hallsmonster']) { // (supers that strike)
+  for (const char of ['lula', 'hotmonster', 'genildo', 'gustavo', 'trump', 'hgl', 'hallsmonster', 'arthur', 'kazaa']) { // (supers that strike)
     const g = createGame([char, 'flash']);
     toFight(g); approach(g, char === 'hotmonster' ? 1300 : 650);
     g.f[0].meter = 1000;
@@ -804,4 +804,46 @@ test('CANCELAR NO SUPER: a special that connects goes into the super, which stil
     assert.ok(superAt >= 0, `${char}: the super came out of the special`);
     assert.ok(best >= 2, `${char}: special + super combo of ${best}`);
   }
+});
+
+test('Arthur super VOADORA! flies across to the opponent from mid range and knocks them far', () => {
+  const g = createGame(['arthur', 'genildo']);
+  toFight(g);
+  g.f[0].x = -1000; g.f[1].x = 1000; g.f[0].meter = 1000;
+  const hp = g.f[1].hp;
+  step(g, [SUP, 0]);
+  let down = false;
+  for (let i = 0; i < 150; i++) { step(g, [0, 0]); if (['fall', 'down'].includes(g.f[1].st)) down = true; }
+  assert.equal(hp - g.f[1].hp, 230, 'full damage from 2 m away');
+  assert.ok(down, 'knocked down');
+  // Too far: the kick lands short.
+  const g2 = createGame(['arthur', 'genildo']);
+  toFight(g2); g2.f[0].x = -2000; g2.f[1].x = 2000; g2.f[0].meter = 1000;
+  const hp2 = g2.f[1].hp;
+  step(g2, [SUP, 0]); run(g2, 150);
+  assert.equal(g2.f[1].hp, hp2, 'misses from 4 m');
+});
+
+test('KaZaA super BUG NO SISTEMA! steals the opponent\'s life from mid range', () => {
+  const g = createGame(['kazaa', 'genildo']);
+  toFight(g);
+  g.f[0].x = -1100; g.f[1].x = 1100; g.f[0].meter = 1000;
+  g.f[0].hp = 500;
+  const hp = g.f[1].hp;
+  step(g, [SUP, 0]);
+  let heal = 0, glitch = false;
+  for (let i = 0; i < 150; i++) {
+    step(g, [0, 0]);
+    for (const e of g.events) { if (e.t === 'heal' && e.f === 0) heal += e.amount; if (e.t === 'glitch') glitch = true; }
+  }
+  const taken = hp - g.f[1].hp;
+  assert.equal(taken, 200, 'full damage from 2.2 m away');
+  assert.equal(g.f[0].hp, 500 + taken, 'KaZaA heals what he took');
+  assert.equal(heal, taken);
+  assert.ok(glitch, 'the glitch was shown');
+  // Never heals past full life.
+  const g2 = createGame(['kazaa', 'genildo']);
+  toFight(g2); g2.f[0].x = -800; g2.f[1].x = 800; g2.f[0].meter = 1000; g2.f[0].hp = 950;
+  step(g2, [SUP, 0]); run(g2, 150);
+  assert.equal(g2.f[0].hp, 1000);
 });

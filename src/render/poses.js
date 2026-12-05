@@ -256,6 +256,28 @@ const CLIP_ATTACKS = {
     tc2: FRONT_KICK,                                                        // CHUTÃO
     special: ['G_Mma_Roundhouse', 0.3, 0.73, 0.82, 1.5, 0, false, TRAVEL], // PEDALADA
   },
+  // Arthur (kid footballer): kicks like Gustavo, but quicker; his super is the flying kick.
+  arthur: {
+    ...MIXAMO_ATTACKS,
+    tc3: MA.frontHigh,                                                       // CHAPÉU: rising high kick
+    lk: ['G_Double_Front_Kick', 0.3, 0.62, 0.7, 1.4, 0, false, TRAVEL],
+    lk2: ['G_Double_Front_Kick', 0.72, 0.87, 0.95, 1.5, 0, false, TRAVEL],
+    tc: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],     // TABELINHA
+    tc2: MA.teep,                                                           // LANÇAMENTO
+    special: MA.jumpSpin,                                                   // ELÁSTICO
+    super: ['Flying_Kick', 0.0, 0.42, 0.62, 1.1, 0, false, TRAVEL],        // VOADORA!
+  },
+  // KaZaA (the game's creator): a boxer; his super raises both hands and glitches the opponent.
+  kazaa: {
+    ...MIXAMO_ATTACKS,
+    tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],          // DEBUG: uppercut
+    hp: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],
+    hp2: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],
+    tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],                    // CTRL+ALT+DEL: a big hook
+    tc2: MA.roundHigh,                                                      // REINICIAR
+    special: [UJ, 1.5, 1.98, 2.06, 2.45, 0, false, TRAVEL],               // TELA AZUL: long lunging straight
+    super: ['Magic_Attack_2H', 0.3, 1.4, 1.5, 2.1, 0, false, TRAVEL],     // BUG NO SISTEMA!
+  },
   lula: {
     ...MIXAMO_ATTACKS,
     tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // SOCO DO POVÃO: hook
@@ -401,6 +423,8 @@ function specialPose(f, m) {
   }
   if (f.char === 'hallsmonster' && f.mv === 'special') return attackPose(f, m, 0); // TRUFADA
   if (f.char === 'gustavo' && f.mv === 'special') return attackPose(f, m, 0); // PEDALADA
+  // Arthur (ELÁSTICO, VOADORA!) and KaZaA (TELA AZUL, BUG NO SISTEMA!): plain clips.
+  if (f.char === 'arthur' || f.char === 'kazaa') return attackPose(f, m, 0);
   if (f.char === 'gustavo' && f.mv === 'super') {
     // BICUDA!: Mixamo "Goalkeeper Drop Kick": holds the ball in both hands (until 0.95 s), drops
     // it and kicks it hard; the foot is at full stretch (2.15 s) on the frame the ball leaves.
@@ -508,6 +532,8 @@ const IDLES = {
   lula: ['Fight_Idle', 2.36, 0.85], // Mixamo "Fight Idle", a little slower (heavy)
   hallsmonster: { clip: 'Boxing_Guard_A', from: 0.85, to: 1.65, period: 2.1 }, // Mixamo "Boxing", guard part
   gustavo: ['Bouncing_Fight_Idle', 2.95, 0.9], // light on his feet, like a footballer
+  arthur: ['Bouncing_Fight_Idle', 2.95, 1.05], // a kid: bouncier still
+  kazaa: ['KZ_Fight_Idle', 2.36], // his own Mixamo "Fight Idle" (sent by the player)
 };
 // The stances used before (kept in the game files so switching back is one line).
 export const PREVIOUS_IDLES = {
@@ -610,6 +636,7 @@ const TAUNTS = {
   hotmonster: ['MO_taunt_come_here', 0.2, 3.6], trump: ['MO_taunt_come_here', 0.2, 3.6], hallsmonster: ['MO_taunt_come_here', 0.2, 3.6],
   flash: ['MO_taunt_mock_bow', 0.3, 3.0], genildo: ['Taunt_Boxing', 0.05, 1.6], gustavo: ['Taunt_Arms_Back', 0.1, 3.1],
   anderon: ['MO_point_at_opponent', 0.2, 2.6], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
+  arthur: ['Taunt_Arms_Back', 0.1, 3.1], kazaa: ['MO_point_at_opponent', 0.2, 2.6],
 };
 
 // Emotes from the Motifect "Emotes & Social" pack (MO_*): [clip, duration s, loop]. A loop
@@ -620,13 +647,14 @@ const MO = {
   slump: ['MO_slump_defeated', 5.97], stomp: ['MO_stomp_frustrated', 3.97], facepalm: ['MO_facepalm', 4.97],
 };
 // Before the fight (fighters not listed keep their own: Hotmonster's anger, Genildo's pistol...).
-const INTROS = { lula: MO.comeHere, hallsmonster: MO.armsCrossed, gustavo: MO.armsCrossed };
+// KaZaA: his own entrance (Mixamo, sent by the player).
+const INTROS = { lula: MO.comeHere, hallsmonster: MO.armsCrossed, gustavo: MO.armsCrossed, arthur: MO.comeHere, kazaa: ['KZ_Entry', 10.37] };
 // Winning (others keep their own dance, smoke, phone call, song or laugh).
-const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump, gustavo: MO.cheer };
+const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump, gustavo: MO.cheer, arthur: MO.joy, kazaa: MO.fistPump };
 // Losing on time.
 const LOSES = {
   hotmonster: MO.stomp, trump: MO.stomp, genildo: MO.slump, hgl: MO.slump, davidson: MO.slump, lula: MO.slump,
-  anderon: MO.facepalm, hallsmonster: MO.facepalm, gustavo: MO.stomp,
+  anderon: MO.facepalm, hallsmonster: MO.facepalm, gustavo: MO.stomp, arthur: MO.stomp, kazaa: MO.facepalm,
 };
 function emotePose([clip, dur, loop], secs) {
   return { ...CLIP, clip, clipTime: loop ? secs % (dur - 0.05) : Math.min(dur - 0.05, secs), lockXZ: true };

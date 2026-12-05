@@ -8,7 +8,7 @@ import { shadowTexture, loadImage } from './textures.js';
 import { CHARACTERS, lookOf } from '../sim/moves.js';
 
 const FACE_ANGLE = 1.15; // radians: side-on, turned a little towards the camera
-const TRAIL_COLORS = { hotmonster: 0xff7a1a, flash: 0xffe14a, genildo: 0x3da5ff, anderon: 0xff3d6e, hgl: 0xff9a2e, davidson: 0x5fd35f, trump: 0xff3b3b, lula: 0x2fd35a, hallsmonster: 0xb8742a, gustavo: 0x2fbf3a };
+const TRAIL_COLORS = { hotmonster: 0xff7a1a, flash: 0xffe14a, genildo: 0x3da5ff, anderon: 0xff3d6e, hgl: 0xff9a2e, davidson: 0x5fd35f, trump: 0xff3b3b, lula: 0x2fd35a, hallsmonster: 0xb8742a, gustavo: 0x2fbf3a, arthur: 0xffd400, kazaa: 0x39ff6a };
 const LIMBS = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'];
 const FLIP_FRAMES = 30; // frames the forward-jump somersault takes
 
@@ -145,8 +145,10 @@ export class GameView {
         this.arena.shake = Math.max(this.arena.shake, 0.05);
       } else if (ev.t === 'land') this.fx.dust(this.lastState?.f[ev.f].x ?? 0);
       else if (ev.t === 'wave') { this.fx.wave(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.3); }
+      else if (ev.t === 'glitch') { this.fx.glitch(ev.x, ev.dir); this.arena.shake = Math.max(this.arena.shake, 0.12); }
       else if (ev.t === 'heal') {
         const c = this.chars[ev.f];
+        if (ev.drain != null) this.fx.drain(this.chars[ev.drain].b.Spine2?.getWorldPosition(new THREE.Vector3()) ?? this.chars[ev.drain].b.Head.getWorldPosition(new THREE.Vector3()), c.b.Spine2?.getWorldPosition(new THREE.Vector3()) ?? c.b.Head.getWorldPosition(new THREE.Vector3()));
         this.fx.heal(c.b.Head.getWorldPosition(new THREE.Vector3()), ev.amount);
         this.flash[ev.f] = 0;
       }

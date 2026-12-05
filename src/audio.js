@@ -115,6 +115,8 @@ export function setVoicePick(i) { voicePick = i; }
 export function getVoicePick() { return voicePick; }
 if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => {};
 
+export const hasVoice = (key) => recorded.has(key);
+
 export function announce(text, key = null) {
   if (muted || !voice) return;
   const opts = voiceOptions();

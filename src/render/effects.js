@@ -193,6 +193,38 @@ export class Effects {
     this.dust(x);
   }
 
+  // "BUG NO SISTEMA!": a burst of glitch pixels (green, magenta, cyan) shot out of the hands
+  // across the stage, and an "ERRO!" sign where it lands.
+  glitch(x, dir) {
+    if (!this.pixTex) {
+      this.pixTex = ['#39ff6a', '#ff2bd6', '#2bf0ff', '#ffffff'].map((col) => {
+        const c = document.createElement('canvas'); c.width = c.height = 16;
+        const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(1, 1, 14, 14);
+        const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t;
+      });
+      this.errTex = burstTexture('ERRO!', '#39ff6a', '#1b1b1b');
+    }
+    const from = new THREE.Vector3(x / 1000 + dir * 0.4, 1.3, 0.4);
+    for (let i = 0; i < 34; i++) {
+      const tex = this.pixTex[i % this.pixTex.length];
+      const v = new THREE.Vector3(dir * (3 + Math.random() * 3.5), (Math.random() - 0.5) * 1.6, 0);
+      this.sprite(tex, from.clone().add(new THREE.Vector3(0, (Math.random() - 0.5) * 0.5, 0)), 0.14 + Math.random() * 0.2, 0.45 + Math.random() * 0.25,
+        { vel: v, grow: 1 });
+    }
+    this.sprite(this.errTex, new THREE.Vector3(x / 1000 + dir * 1.9, 1.5, 0.6), 1.1, 0.6, { grow: 1.3, rot: (Math.random() - 0.5) * 0.4 });
+  }
+
+  // Life stolen (BUG NO SISTEMA!): green pixels flowing from the victim to the thief.
+  drain(from, to) {
+    if (!this.pixTex) this.glitch(0, 1); // builds the textures (and one harmless burst)
+    for (let i = 0; i < 16; i++) {
+      const p = from.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.6, 0.3));
+      const life = 0.45 + Math.random() * 0.25;
+      const v = to.clone().sub(p).divideScalar(life);
+      this.sprite(this.pixTex[i % 2 ? 0 : 2], p, 0.1 + Math.random() * 0.1, life, { vel: v, grow: 1 });
+    }
+  }
+
   // Phone call heal: a green "+18" rising from the head and sparkles.
   heal(pos, amount) {
     if (!this.healTex) this.healTex = {};

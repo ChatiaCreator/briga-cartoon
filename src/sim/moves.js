@@ -323,6 +323,58 @@ CHARACTERS.lula = {
   },
 };
 
+// Arthur: a kid footballer with the Seleção's number 9. Small, quick and light on his feet; his
+// super is a huge VOADORA (flying kick) that crosses the stage.
+CHARACTERS.arthur = {
+  name: 'Arthur',
+  size: 0.86, // a kid: drawn smaller (visual only)
+  mixamo: true, // rigged by Mixamo's auto-rigger
+  hp: 950, walk: 46, back: 37, jumpVy: 212, jumpVx: 48, gravity: 11,
+  model: 'assets/models/arthur.glb',
+  combo: 'TABELINHA',
+  targets: [{ from: 'lp', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  moves: {
+    ...normals,
+    // TABELINHA (SOCO, SOCO, CHUTE+): a high roundhouse that launches.
+    tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 90, hitstun: 0, blockstun: 16, push: 160, height: 'mid', box: [100, 900, 900, 1750], launch: 155, jc: true },
+    tc2: tc2({ startup: 11, dmg: 100, name: 'LANÇAMENTO' }), // a high front kick
+    tc3: tc3('CHAPÉU', { startup: 9, dmg: 90 }), // rising kick out of the crouch
+    // Special "ELÁSTICO": a jumping spin kick that steps in and knocks down.
+    special: { rank: 3, startup: 15, active: 5, recovery: 22, dmg: 95, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
+      box: [100, 900, 950, 1700], travel: [0, 16, 32], kd: true },
+    // Super "VOADORA!": runs and flies feet first across the stage (about 2.3 m), throwing the
+    // opponent far. Untouchable on the way up.
+    super: { rank: 4, startup: 16, active: 12, recovery: 28, dmg: 230, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,
+      box: [100, 800, 1050, 1750], travel: [2, 28, 88], stopAt: 450, kd: true, fly: [135, 70], invuln: 22 },
+  },
+};
+
+// KaZaA: the game's creator. His super BUG NO SISTEMA! glitches the opponent from afar and steals
+// their life: KaZaA heals as much as the hit takes away.
+CHARACTERS.kazaa = {
+  name: 'KaZaA',
+  mixamo: true, // rigged by Mixamo's auto-rigger
+  hp: 1000, walk: 40, back: 32, jumpVy: 205, jumpVx: 44, gravity: 11,
+  model: 'assets/models/kazaa.glb',
+  combo: 'CTRL+ALT+DEL',
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  moves: {
+    ...normals,
+    // Finisher of SOCO, SOCO, SOCO+ ("CTRL+ALT+DEL"): a big hook that knocks down.
+    tc: { rank: 2, startup: 9, active: 4, recovery: 20, dmg: 105, hitstun: 0, blockstun: 16, push: 250, height: 'mid',
+      box: [120, 1000, 900, 1550], travel: [0, 9, 26], kd: true },
+    tc2: tc2({ dmg: 105, name: 'REINICIAR' }),
+    tc3: tc3('DEBUG'), // uppercut
+    // Special "TELA AZUL": a long lunging straight that knocks down.
+    special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 240, height: 'mid', chip: 10,
+      box: [120, 1000, 1000, 1550], travel: [0, 14, 30], kd: true },
+    // Super "BUG NO SISTEMA!": raises both hands and the opponent glitches (reaches mid range);
+    // drain: KaZaA heals that percentage of the damage done.
+    super: { rank: 4, startup: 24, active: 6, recovery: 36, dmg: 200, hitstun: 0, blockstun: 20, push: 160, height: 'mid', chip: 15,
+      box: [150, 0, 2600, 2000], kd: true, invuln: 26, drain: 100, glitch: true },
+  },
+};
+
 // The look a fighter is drawn with: its own, or one of its skins (unknown ids fall back to its own).
 export function lookOf(char, skin) {
   const c = CHARACTERS[char];

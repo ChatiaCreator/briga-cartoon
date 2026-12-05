@@ -208,7 +208,13 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   if (counter) dmg = Math.trunc((dmg * COUNTER_DMG) / 100);
   dmg = Math.trunc((dmg * Math.max(40, 100 - 10 * def.combo)) / 100);
   def.combo++;
+  const before = def.hp;
   def.hp = Math.max(0, def.hp - dmg);
+  // Life steal (KaZaA's BUG NO SISTEMA!): heals a share of the life actually taken.
+  if (move.drain && att.hp > 0 && !att.ko) {
+    const heal = Math.min(Math.trunc(((before - def.hp) * move.drain) / 100), att.maxHp - att.hp);
+    if (heal > 0) { att.hp += heal; g.events.push({ t: 'heal', f: att.id, amount: heal, drain: def.id }); }
+  }
   if (move.rank < 4) {
     att.meter = Math.min(METER_MAX, att.meter + Math.trunc((move.dmg * 6) / 10));
     def.meter = Math.min(METER_MAX, def.meter + Math.trunc((move.dmg * 3) / 10));

@@ -15,7 +15,7 @@ import sharp from 'sharp';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SRC = path.join(ROOT, 'tools/models_src');
 const OUT = path.join(ROOT, 'assets/models');
-const FIGHTERS = ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo', 'lula_presidente'];
+const FIGHTERS = ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo', 'lula_presidente', 'arthur', 'kazaa'];
 
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -28,7 +28,7 @@ const ANIMS_ONLY = process.argv.includes('--anims-only');
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
 // Fighters whose mesh comes from another file (hotmonster.glb stays: it is the reference rig
 // and carries its own clips; its Mixamo-rigged body is hotmonster_mixamo.glb).
-const MODEL_FILE = { hotmonster: 'hotmonster_mixamo', anderon: 'anderon_mixamo', davidson: 'davidson_mixamo', hgl: 'hgl_mixamo', flash: 'flash_mixamo', gustavo: 'gustavo_mixamo', trump: 'trump_mixamo', lula: 'lula_mixamo' };
+const MODEL_FILE = { hotmonster: 'hotmonster_mixamo', anderon: 'anderon_mixamo', davidson: 'davidson_mixamo', hgl: 'hgl_mixamo', flash: 'flash_mixamo', gustavo: 'gustavo_mixamo', trump: 'trump_mixamo', lula: 'lula_mixamo', arthur: 'arthur_mixamo', kazaa: 'kazaa_mixamo' };
 for (const name of ANIMS_ONLY ? [] : ONLY ? [ONLY] : FIGHTERS) {
   const doc = await io.read(path.join(SRC, `${MODEL_FILE[name] || name}.glb`));
   for (const a of doc.getRoot().listAnimations()) a.dispose();
@@ -41,7 +41,7 @@ for (const name of ANIMS_ONLY ? [] : ONLY ? [ONLY] : FIGHTERS) {
   );
   const out = path.join(OUT, `${name}.glb`);
   await io.write(out, doc);
-  console.log(name.padEnd(12), kb(path.join(SRC, `${name}.glb`)), '->', kb(out));
+  console.log(name.padEnd(12), kb(path.join(SRC, `${MODEL_FILE[name] || name}.glb`)), '->', kb(out));
 }
 
 // ---- Animations ----

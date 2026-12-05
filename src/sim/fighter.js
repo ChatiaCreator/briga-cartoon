@@ -411,15 +411,20 @@ function stepAttack(f, dir, o, g) {
     f.vx = active && !f.hit ? Math.trunc((m.dash * sp) / 100) * f.facing : 0;
     f.x += f.vx;
   }
-  // Moves that carry the fighter forward (VOADORA, ESTRELA), until they connect.
+  // Moves that carry the fighter forward (VOADORA, ESTRELA), until they connect. A long flight
+  // (stopAt, mm) stops once the opponent is that close in front, so it can't fly under someone
+  // up in the air.
   if (m.travel) {
     const [a, b, v] = m.travel;
-    if (f.sf >= a && f.sf < b && !f.hit) f.x += Math.trunc((v * sp) / 100) * f.facing;
+    const there = m.stopAt && o && (o.x - f.x) * f.facing <= m.stopAt;
+    if (f.sf >= a && f.sf < b && !f.hit && !there) f.x += Math.trunc((v * sp) / 100) * f.facing;
   }
   // A blast from the hand (Trump's super): muzzle flash on the first active frame (render only).
   if (m.blast && f.sf === m.startup) g.events.push({ t: 'shot', f: f.id, x: f.x, y: 1400, dir: f.facing });
   // A wave bursting out all around (Lula's super): drawn by the view.
   if (m.wave && f.sf === m.startup) g.events.push({ t: 'wave', f: f.id, x: f.x });
+  // A glitch shooting out of the hands (KaZaA's super): drawn by the view.
+  if (m.glitch && f.sf === m.startup) g.events.push({ t: 'glitch', f: f.id, x: f.x, dir: f.facing });
   if (m.projectile && f.sf === m.projectile.at) {
     const p = m.projectile;
     g.spawn(f.id, {

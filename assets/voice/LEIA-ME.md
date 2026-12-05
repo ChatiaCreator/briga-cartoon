@@ -25,4 +25,9 @@ aparelho (escolhida em Opções → LOCUTOR) para o resto.
 | `venceu-hallsmonster.mp3` | a vitória do Hallsmonster |
 | `super-gustavo.mp3` | "Bateu de bico!" |
 | `venceu-gustavo.mp3` | "Gustavo ganhou!" |
+| `super-arthur.mp3` | "Voadora!" |
+| `venceu-arthur.mp3` | "Arthur ganhou!" |
+| `super-kazaa.mp3` | "Bug no sistema!" |
+| `venceu-kazaa.mp3` | a vitória do KaZaA |
+| `perdeu-<lutador>.mp3` | fala de quem perdeu, depois da vitória do outro (opcional; hoje só `perdeu-kazaa.mp3`) |
 | `vs-<lutador1>-<lutador2>.mp3` | "<lutador 1> contra <lutador 2>!" (opcional) |
