@@ -470,7 +470,7 @@ function handleEvents(events) {
         else if (f.char === 'anderon' && ev.mv === 'super') { sfx('ring'); announce('Ligando pra casada!', 'super-anderon'); }
         else if (f.char === 'davidson' && ev.mv === 'super') { sfx('power'); announce('Baseado gigante!', 'super-davidson'); }
         else if (f.char === 'hallsmonster' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 480); announce('Chocolate da Cacau Show!', 'super-hallsmonster'); }
-        else if (f.char === 'gustavo' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 420); announce('Bicuda!', 'super-gustavo'); }
+        else if (f.char === 'gustavo' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 420); announce('Bateu de bico!', 'super-gustavo'); }
         else if (f.char === 'lula' && ev.mv === 'super') { sfx('power'); announce('Faz o L!', 'super-lula'); }
         else if (f.char === 'trump' && ev.mv === 'super') { sfx('power'); announce('Você está demitido!', 'super-trump'); }
         else if (f.char === 'hgl' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('spin'), 500); announce('Chave de fenda!', 'super-hgl'); }

@@ -23,6 +23,6 @@ aparelho (escolhida em Opções → LOCUTOR) para o resto.
 | `venceu-lula.mp3` | "O amor venceu!" (voz de locutor) |
 | `super-hallsmonster.mp3` | "Cacau Show!" |
 | `venceu-hallsmonster.mp3` | a vitória do Hallsmonster |
-| `super-gustavo.mp3` | "Bicuda!" |
-| `venceu-gustavo.mp3` | a vitória do Gustavo |
+| `super-gustavo.mp3` | "Bateu de bico!" |
+| `venceu-gustavo.mp3` | "Gustavo ganhou!" |
 | `vs-<lutador1>-<lutador2>.mp3` | "<lutador 1> contra <lutador 2>!" (opcional) |
