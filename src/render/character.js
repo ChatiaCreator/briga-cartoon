@@ -355,6 +355,7 @@ export class Character {
       this.handRest[side] = { q, f, t, palmLocal: palm.applyQuaternion(q.clone().invert()) };
     }
     this.fingerBones = this.bones.filter((o) => /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(o.name));
+    this.fingerRest = new Map(this.fingerBones.map((b) => [b, b.quaternion.clone()])); // straight fingers
     // Upper arm -> forearm and forearm -> hand (in that order): rest rotation and the bone's own
     // axis (towards the next joint), for limitArmTwist.
     this.armTwist = [];
@@ -540,14 +541,14 @@ export class Character {
   }
 
   // Close one hand around a grip: every finger joint bends towards the palm.
-  curlFingers(side, amount = 1) {
+  curlFingers(side, amount = 1, only = null) {
     const R = this.handRest[side];
     if (!R) return;
     const hand = this.b[side + 'Hand'];
     const palm = R.palmLocal.clone().applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()));
     const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), axis = new THREE.Vector3(), q = new THREE.Quaternion();
     for (const bone of this.fingerBones) {
-      if (!bone.name.includes(side + 'Hand')) continue;
+      if (!bone.name.includes(side + 'Hand') || (only && !only.test(bone.name))) continue;
       const child = bone.children.find((c) => c.isBone);
       if (!child) continue;
       const thumb = bone.name.includes('Thumb');
@@ -789,6 +790,13 @@ export class Character {
     if (P.grip) this.gripPistol();
     // Closed fists for procedural guards (the clip's own fingers are left open).
     if (P.fists) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
+    // The "L" hand (Lula's FAZ O L!): thumb and index straight, the other fingers closed. The
+    // clip's own finger keys were made for another skeleton and crumple the fingers.
+    if (P.lHand) {
+      for (const [bone, q] of this.fingerRest) bone.quaternion.copy(q);
+      this.root.updateMatrixWorld(true);
+      this.curlFingers('Left', 1.4, /Middle|Ring|Pinky/); this.curlFingers('Right', 1.4, /Middle|Ring|Pinky/);
+    }
 
     if (!P.clip || P.legsIK) {
       const lf = P.lf, rf = P.rf;

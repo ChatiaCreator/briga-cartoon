@@ -255,7 +255,7 @@ const CLIP_ATTACKS = {
     tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // COMPANHEIRADA: a big hook
     tc2: MA.mtRound,
     special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // PICANHA: heavy straight with a step in
-    super: ['Faz_o_L', 0.0, 0.6, 0.7, 1.8, 0, false, TRAVEL],     // FAZ O L! (made in Blender)
+    super: ['Faz_o_L', 0.0, 0.6, 0.7, 1.8, 0, false, { ...TRAVEL, lHand: true }], // FAZ O L! (made in Blender)
   },
   trump: {
     ...MIXAMO_ATTACKS,
@@ -493,8 +493,8 @@ const IDLES = {
   genildo: ['Fight_Idle', 2.36], // Mixamo "Fight Idle": a firm guard
   davidson: ['Capoeira', 3.4, 1, true], // the ginga sways sideways: keep the body on its spot
   trump: ['Fight_Idle', 2.36],
-  lula: { clip: 'Boxing_Guard_B', from: 0.85, to: 2.0, period: 2.6 },
-  hallsmonster: ['Boxing_2', 2.18],
+  lula: ['Fight_Idle', 2.36, 0.85], // Mixamo "Fight Idle", a little slower (heavy)
+  hallsmonster: { clip: 'Boxing_Guard_A', from: 0.85, to: 1.65, period: 2.1 }, // Mixamo "Boxing", guard part
   gustavo: ['Bouncing_Fight_Idle', 2.95, 0.9], // light on his feet, like a footballer
 };
 // The stances used before (kept in the game files so switching back is one line).
