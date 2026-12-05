@@ -75,6 +75,13 @@ export class Cpu {
       this.plan([], back | (low ? DOWN : 0), react + 6);
       return;
     }
+    // SUPER MÁXIMO with the three levels full (SUPER + SOCO+): straight out, or out of a special
+    // that connected for the harder CPUs.
+    const maxMv = CHARACTERS[me.char].moves.max;
+    if (maxMv && me.meter >= 3000 && (me.char === 'flash' ? dist < 2800 : me.char === 'arthur' ? dist < 3500 : me.char === 'lula' ? o.y === 0 : true)) {
+      if (lv > 0.5 && dist < 1500 && r < 0.3) { this.plan([LP | HP, ...new Array(16).fill(0), SUP | HP], 0, 18 - Math.round(lv * 8)); return; }
+      if (r < 0.5) { this.plan([SUP | HP, 0], 0, 20); return; }
+    }
     // Harder CPUs: special, then CANCELAR NO SUPER when it connects (supers that strike).
     if (me.meter >= 1000 && lv > 0.5 && dist < 1500 && !['anderon', 'davidson', 'flash'].includes(me.char) && r < 0.3) {
       this.plan([LP | HP, ...new Array(16).fill(0), SUP], 0, 18 - Math.round(lv * 8));

@@ -30,4 +30,5 @@ aparelho (escolhida em Opções → LOCUTOR) para o resto.
 | `super-kazaa.mp3` | "Bug no sistema!" |
 | `venceu-kazaa.mp3` | a vitória do KaZaA |
 | `perdeu-<lutador>.mp3` | fala de quem perdeu, depois da vitória do outro (opcional; hoje só `perdeu-kazaa.mp3`) |
+| `maximo-<lutador>.mp3` | fala do SUPER MÁXIMO (opcional; sem ela o narrador fala "Super máximo!" e o nome do golpe). Hoje existem os de `hotmonster`, `flash`, `lula`, `hallsmonster`, `gustavo` e `arthur` |
 | `vs-<lutador1>-<lutador2>.mp3` | "<lutador 1> contra <lutador 2>!" (opcional) |

@@ -3,7 +3,7 @@
 // of the last combo (hits and damage) and the best one.
 import { UP, DOWN, LEFT, RIGHT } from './sim/bits.js';
 import { resetPositions } from './sim/game.js';
-import { METER_MAX } from './sim/fighter.js';
+import { METER_CAP } from './sim/fighter.js';
 
 // What the dummy (player 2) does.
 const DUMMY = [
@@ -86,7 +86,7 @@ export class Training {
       this.free[i] = FREE.has(f.st) ? this.free[i] + 1 : 0;
       if (this.free[i] >= REFILL_AFTER && f.hp < f.maxHp) f.hp = f.maxHp;
     });
-    if (this.infSuper) g.f[0].meter = METER_MAX;
+    if (this.infSuper) g.f[0].meter = METER_CAP;
   }
 
   render() {

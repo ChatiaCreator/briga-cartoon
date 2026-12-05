@@ -22,6 +22,17 @@ let renderer;
 const hud = new Hud();
 attachKeyboard();
 const touch = initTouch({ onPause: () => openPause() });
+// SUPER MÁXIMO (SUPER + SOCO+ with the three levels full): name and announcer line of each fighter.
+const MAX_NAMES = { hotmonster: 'TEMPESTADE DE RAÇÃO!', flash: 'GARRA ENERGY MÁXIMO!', lula: 'FAZ O L GIGANTE!', hallsmonster: 'CAIXA DE BOMBONS!', gustavo: 'CHUTE A GOL!', arthur: 'HAT-TRICK!' };
+const MAX_LINES = { hotmonster: 'Tempestade de ração!', flash: 'Garra Energy máximo!', lula: 'Faz o L gigante!', hallsmonster: 'Caixa de bombons!', gustavo: 'Chute a gol!', arthur: 'Hat-trick!' };
+const MAX_DESCR = {
+  hotmonster: 'uma tempestade de sacos de ração cai pela arena toda',
+  flash: 'três investidas relâmpago seguidas, a última derruba longe',
+  lula: 'a onda do L varre a arena inteira pelo chão (só escapa pulando)',
+  hallsmonster: 'três bombons gigantes seguidos, o último derruba',
+  gustavo: 'duas boladas baixas e uma bicicleta que arremessa longe',
+  arthur: 'três voadoras seguidas, a última arremessa longe',
+};
 const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!', gustavo: 'BICUDA!', arthur: 'VOADORA!', kazaa: 'BUG NO SISTEMA!' };
 const canFull = !!document.documentElement.requestFullscreen;
 if (canFull) {
@@ -106,7 +117,8 @@ function renderCards() {
     // The chosen fighter's name and moves under the cards.
     picker.querySelector('.pname').textContent = CHARACTERS[sel.chars[p]].name;
     const t3 = CHARACTERS[sel.chars[p]].moves.tc3;
-    picker.querySelector('.pdesc').textContent = DESCR[sel.chars[p]] + (t3 ? ` 3ª sequência: ↓CHUTE → SOCO+ (${t3.name}, derruba).` : '');
+    picker.querySelector('.pdesc').textContent = DESCR[sel.chars[p]] + (t3 ? ` 3ª sequência: ↓CHUTE → SOCO+ (${t3.name}, derruba).` : '')
+      + (MAX_DESCR[sel.chars[p]] ? ` SUPER MÁXIMO ${MAX_NAMES[sel.chars[p]]} (3 níveis, SUPER + SOCO+): ${MAX_DESCR[sel.chars[p]]}.` : '');
     // VISUAL: the fighter's own look and its skins, in turn.
     const c = CHARACTERS[sel.chars[p]];
     let vb = picker.querySelector('.skinbtn');
@@ -324,6 +336,7 @@ async function startMatch(mode, chars, opts = {}) {
     lock: null, frame: 0, stall: 0, hold: true,
   };
   hud.setup(game, tags, chars.map((c) => portraits[c]));
+  hud.me = mode === 'online' ? me : 0; // whose meter shows the touch MÁX button
   if (mode === 'online') {
     match.lock = new Rollback({ send: (m) => session.send(m) }, me, opts.delay, game, opts.matchNo || 0);
     hud.net(netLabel());
@@ -355,12 +368,12 @@ function showVersus(m) {
   }, 2400);
 }
 
-function showCutin(f) {
+function showCutin(f, max = false) {
   const el = $('cutin');
   $('cutImg').src = portraits[f.char] || '';
-  $('cutWho').textContent = CHARACTERS[f.char].name.toUpperCase();
-  $('cutName').textContent = SUPER_NAMES[f.char] || 'SUPER!';
-  el.className = `${f.id === 1 ? 'p2' : ''} ${f.char === 'flash' ? 'green' : f.char === 'genildo' ? 'blue' : ''}`;
+  $('cutWho').textContent = max ? `${CHARACTERS[f.char].name.toUpperCase()} · SUPER MÁXIMO` : CHARACTERS[f.char].name.toUpperCase();
+  $('cutName').textContent = max ? MAX_NAMES[f.char] || 'SUPER MÁXIMO!' : SUPER_NAMES[f.char] || 'SUPER!';
+  el.className = `${f.id === 1 ? 'p2' : ''} ${max ? 'max' : f.char === 'flash' ? 'green' : f.char === 'genildo' ? 'blue' : ''}`;
   for (const n of el.querySelectorAll('*')) { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }
   el.dataset.until = String(performance.now() + 400); // shown at least this long
   clearTimeout(showCutin.t);
@@ -371,7 +384,7 @@ function showCutin(f) {
 function updateCutin(g) {
   const el = $('cutin');
   if (el.classList.contains('hidden') || performance.now() < Number(el.dataset.until || 0)) return;
-  const freezing = g.hitstop > 0 && g.f.some((f) => f.st === 'attack' && f.mv === 'super' && f.sf <= 1);
+  const freezing = g.hitstop > 0 && g.f.some((f) => f.st === 'attack' && (f.mv === 'super' || f.mv === 'max') && f.sf <= 1);
   if (!freezing) el.classList.add('hidden');
 }
 
@@ -474,6 +487,13 @@ function handleEvents(events) {
       case 'move': {
         const f = g.f[ev.f];
         if (ev.mv === 'super') showCutin(f);
+        if (ev.mv === 'max') {
+          // Recorded line maximo-<fighter>.mp3 if there is one, otherwise the spoken name.
+          showCutin(f, true); sfx('power'); setTimeout(() => sfx('power'), 300);
+          announce(`Super máximo! ${MAX_LINES[f.char] || ''}`, `maximo-${f.char}`);
+          if (f.char === 'flash') setTimeout(() => sfx('glug'), 700);
+          break;
+        }
         if (f.char === 'flash' && ev.mv === 'super') { announce('Garra Energy!', 'super-flash'); setTimeout(() => sfx('glug'), 900); }
         else if (f.char === 'anderon' && ev.mv === 'super') { sfx('ring'); announce('Ligando pra casada!', 'super-anderon'); }
         else if (f.char === 'davidson' && ev.mv === 'super') { sfx('power'); announce('Baseado gigante!', 'super-davidson'); }

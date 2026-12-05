@@ -51,8 +51,8 @@
       </div>
     </div>
     <div class="bottom">
-      <div class="meter p1"><b id="supt1">SUPER</b><div class="bar sup"><div class="fill" id="sup1"></div></div><div class="buff" id="buff1"></div></div>
-      <div class="meter p2"><b id="supt2">SUPER</b><div class="bar sup"><div class="fill" id="sup2"></div></div><div class="buff" id="buff2"></div></div>
+      <div class="meter p1"><b id="supt1">SUPER<i id="supn1">0</i></b><div class="bar sup"><div class="fill" id="sup1"></div></div><div class="buff" id="buff1"></div></div>
+      <div class="meter p2"><b id="supt2"><i id="supn2">0</i>SUPER</b><div class="bar sup"><div class="fill" id="sup2"></div></div><div class="buff" id="buff2"></div></div>
     </div>
     <div class="combo p1" id="combo1"></div>
     <div class="combo p2" id="combo2"></div>
@@ -85,6 +85,7 @@
       <button data-code="KeyY" class="ex">ESTRELA</button>
       <button data-code="KeyL" class="sp">ESPECIAL</button>
       <button data-code="KeyO" class="su">SUPER</button>
+      <button data-code="KeyO KeyK" class="mx" id="tmax">MÁX</button>
       <button data-code="KeyJ">SOCO</button>
       <button data-code="KeyK" class="hv">SOCO+</button>
       <button data-code="KeyU">CHUTE</button>
@@ -192,7 +193,8 @@
           <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Pular, andar, agachar</td></tr>
           <tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td>Soco fraco / forte</td></tr>
           <tr><td><kbd>U</kbd> / <kbd>I</kbd></td><td>Chute fraco / forte</td></tr>
-          <tr><td><kbd>O</kbd></td><td>SUPER (barra cheia)</td></tr>
+          <tr><td><kbd>O</kbd></td><td>SUPER (1 nível da barra)</td></tr>
+          <tr><td><kbd>O</kbd> + <kbd>K</kbd></td><td>SUPER MÁXIMO (3 níveis cheios)</td></tr>
           <tr><td><kbd>L</kbd></td><td>Atalho do especial</td></tr>
           <tr><td><kbd>H</kbd> / <kbd>Y</kbd></td><td>VOADORA / ESTRELA</td></tr>
           <tr><td><kbd>T</kbd></td><td>PROVOCAR (ganha barra de super)</td></tr>
@@ -205,7 +207,7 @@
           <tr><td><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></td><td>Pular, andar, agachar</td></tr>
           <tr><td><kbd>,</kbd> / <kbd>.</kbd></td><td>Soco fraco / forte</td></tr>
           <tr><td><kbd>M</kbd> / <kbd>N</kbd></td><td>Chute fraco / forte</td></tr>
-          <tr><td><kbd>/</kbd></td><td>SUPER</td></tr>
+          <tr><td><kbd>/</kbd></td><td>SUPER · <kbd>/</kbd> + <kbd>.</kbd> SUPER MÁXIMO</td></tr>
           <tr><td><kbd>Ç</kbd> / <kbd>~</kbd></td><td>VOADORA / ESTRELA</td></tr>
           <tr><td>Teclado numérico</td><td>1 2 4 5 = golpes, 3 = super, 6 = especial, 7 = voadora, 8 = estrela, 9 = provocar</td></tr>
           <tr><td><kbd>B</kbd></td><td>PROVOCAR</td></tr>
@@ -217,7 +219,7 @@
           <tr><td>Analógico / direcional</td><td>Mover</td></tr>
           <tr><td>X / Y</td><td>Soco fraco / forte</td></tr>
           <tr><td>A / B</td><td>Chute fraco / forte</td></tr>
-          <tr><td>RB</td><td>SUPER</td></tr>
+          <tr><td>RB</td><td>SUPER · RB + Y: SUPER MÁXIMO</td></tr>
           <tr><td>LB</td><td>Atalho do especial</td></tr>
           <tr><td>LT / RT</td><td>VOADORA / ESTRELA</td></tr>
           <tr><td>Back / Select</td><td>PROVOCAR</td></tr>
@@ -241,6 +243,7 @@
           <tr><td>2ª sequência</td><td>Chute forte que <b>derruba</b>: Hotmonster SOCO+ → CHUTE+ · Flash CHUTE → CHUTE+ · Genildo SOCO+ → CHUTE+ · Anderson SOCO, SOCO → CHUTE+ · HGL SOCO+ → CHUTE+ (quica) · Davidson SOCO+ → CHUTE+</td></tr>
           <tr><td>PULINHO</td><td>Toque <b>↑</b> rapidinho (solte logo): pulo baixo para começar combo do alto, ex.: pulinho → CHUTE+ no ar → SOCO+ → ESPECIAL</td></tr>
           <tr><td>SOCO+ de perto</td><td>Colado no adversário o SOCO+ sai <b>mais rápido</b> e dá tempo de emendar o especial</td></tr>
+          <tr><td>SUPER MÁXIMO</td><td>A barra enche até <b>3 níveis</b> e passa de um round para o outro. Com os 3 cheios, <b>SUPER + SOCO+</b> juntos: o golpe mais forte do lutador (gasta tudo). Também sai do especial que acertou</td></tr>
           <tr><td>CANCELAR NO SUPER</td><td>Quando o <b>especial acerta</b>, aperte <b>SUPER</b> (barra cheia): o super sai na hora e pega o adversário no ar</td></tr>
           <tr><td>3ª sequência</td><td><b>↓ + CHUTE → SOCO+</b>: sobe com um golpe que <b>derruba</b> (cada lutador tem o seu)</td></tr>
           <tr><td>CONTRA-ATAQUE</td><td>Acertar o adversário no meio do golpe dele: <b>+25% de dano</b></td></tr>

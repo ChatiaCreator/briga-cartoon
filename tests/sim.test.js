@@ -847,3 +847,86 @@ test('KaZaA super BUG NO SISTEMA! steals the opponent\'s life from mid range', (
   step(g2, [SUP, 0]); run(g2, 150);
   assert.equal(g2.f[0].hp, 1000);
 });
+
+test('super meter: three levels, kept between rounds; the super spends one level', () => {
+  const g = createGame(['genildo', 'flash']);
+  toFight(g); approach(g);
+  for (let i = 0; i < 400 && g.f[0].meter < 3000; i++) { g.f[1].hp = g.f[1].maxHp; tap(g, LP, 0, 20); }
+  assert.equal(g.f[0].meter, 3000, 'fills up to three levels and stops there');
+  g.f[1].hp = 1;
+  run(g, 1, () => [LP, 0]); run(g, 400);
+  assert.equal(g.round, 2, 'next round');
+  assert.ok(g.f[0].meter >= 3000 - 100, `meter kept into round 2 (${g.f[0].meter})`);
+  toFight(g);
+  g.f[0].meter = 2500;
+  step(g, [SUP, 0]); run(g, 4);
+  assert.equal(g.f[0].mv, 'super');
+  assert.equal(g.f[0].meter, 1500, 'a super spends one level');
+});
+
+test('SUPER MÁXIMO: SUPER + SOCO+ with three levels spends them all; alone or short it is the super', () => {
+  const tries = [
+    { meter: 3000, ins: [SUP | HP], mv: 'max', left: 0 },
+    { meter: 3000, ins: [SUP, HP], mv: 'max', left: 0 },      // SOCO+ a frame late
+    { meter: 3000, ins: [HP, SUP], mv: 'max', left: 0 },      // SOCO+ a frame early
+    { meter: 3000, ins: [SUP], mv: 'super', left: 2000 },     // SUPER alone
+    { meter: 2999, ins: [SUP | HP], mv: 'super', left: 1999 }, // not full: the normal super
+  ];
+  for (const t of tries) {
+    const g = createGame(['arthur', 'genildo']);
+    toFight(g); g.f[0].x = -1500; g.f[1].x = 1500; g.f[0].meter = t.meter;
+    for (const b of t.ins) step(g, [b, 0]);
+    run(g, 3);
+    assert.equal(g.f[0].mv, t.mv, `${t.ins.join('+')} at ${t.meter}`);
+    assert.equal(g.f[0].meter, t.left);
+  }
+});
+
+test('SUPER MÁXIMO of each fighter: about 350 damage from mid range, knocks down (rain excepted)', () => {
+  const expect = { hotmonster: [330, 400], flash: [330, 380], lula: [350, 350], hallsmonster: [340, 390], gustavo: [320, 370], arthur: [330, 370] };
+  for (const [char, [lo, hi]] of Object.entries(expect)) {
+    const g = createGame([char, 'genildo']);
+    toFight(g); g.f[0].x = -1000; g.f[1].x = 1000; g.f[0].meter = 3000;
+    const hp = g.f[1].hp;
+    step(g, [SUP | HP, 0]);
+    let hits = 0, down = false;
+    for (let i = 0; i < 260; i++) {
+      step(g, [0, 0]);
+      hits += g.events.filter((e) => e.t === 'hit' && e.f === 1).length;
+      if (['fall', 'down'].includes(g.f[1].st)) down = true;
+    }
+    const dmg = hp - g.f[1].hp;
+    assert.ok(dmg >= lo && dmg <= hi, `${char}: ${dmg} damage`);
+    if (char !== 'lula') assert.ok(hits >= 3, `${char}: ${hits} hits`);
+    if (char !== 'hotmonster') assert.ok(down, `${char}: knocked down`);
+  }
+});
+
+test('Lula SUPER MÁXIMO FAZ O L GIGANTE reaches across the stage but a jump clears it', () => {
+  const g = createGame(['lula', 'genildo']);
+  toFight(g); g.f[0].x = -4000; g.f[1].x = 1500; g.f[0].meter = 3000;
+  const hp = g.f[1].hp;
+  step(g, [SUP | HP, 0]); run(g, 150);
+  assert.equal(hp - g.f[1].hp, 350, 'hits 5.5 m away');
+  const g2 = createGame(['lula', 'genildo']);
+  toFight(g2); g2.f[0].x = -1500; g2.f[1].x = 1500; g2.f[0].meter = 3000;
+  const hp2 = g2.f[1].hp;
+  step(g2, [SUP | HP, 0]);
+  // Jumps as the wave comes (the freeze, then the start-up).
+  run(g2, 150, () => [0, g2.f[0].sf >= 20 && g2.f[0].sf <= 22 && g2.f[0].mv === 'max' ? UP : 0]);
+  assert.equal(g2.f[1].hp, hp2, 'jumped over it');
+});
+
+test('SUPER MÁXIMO goes out of a special that connected (CANCELAR NO SUPER)', () => {
+  const g = createGame(['arthur', 'genildo']);
+  toFight(g); approach(g, 650);
+  g.f[0].meter = 3000;
+  let maxAt = -1;
+  step(g, [LP | HP, 0]);
+  for (let i = 0; i < 260; i++) {
+    step(g, [g.f[0].mv === 'special' && g.f[0].hit && maxAt < 0 ? SUP | HP : 0, 0]);
+    if (g.f[0].mv === 'max' && maxAt < 0) maxAt = i;
+  }
+  assert.ok(maxAt >= 0, 'the max came out of the special');
+  assert.ok(g.f[1].hp < g.f[1].maxHp - 300, `special + max (${g.f[1].maxHp - g.f[1].hp})`);
+});

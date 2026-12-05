@@ -1,6 +1,6 @@
 // HUD: health, timer, round pips, super meters, buff timer, combos and banners.
 import { CHARACTERS } from './sim/moves.js';
-import { METER_MAX } from './sim/fighter.js';
+import { METER_MAX, METER_CAP } from './sim/fighter.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -43,13 +43,22 @@ export class Hud {
       const hp = `${(100 * f.hp) / f.maxHp}%`;
       this.set(`hp${n}`, 'width', hp);
       this.set(`hplag${n}`, 'width', hp);
-      const m = (100 * f.meter) / METER_MAX;
+      // Three levels in one bar; the colours span the whole bar, so they are sized to it.
+      const m = (100 * f.meter) / METER_CAP;
       this.set(`sup${n}`, 'width', `${m}%`);
-      const full = f.meter >= METER_MAX;
-      if (this.last[`full${n}`] !== full) {
-        this.last[`full${n}`] = full;
-        $(`sup${n}`).parentElement.classList.toggle('full', full);
-        $(`supt${n}`).classList.toggle('full', full);
+      this.set(`sup${n}`, 'backgroundSize', m > 0 ? `${(100 * 100) / m}% 100%` : '100% 100%');
+      const lv = Math.floor(f.meter / METER_MAX);
+      if (this.last[`lv${n}`] !== lv) {
+        this.last[`lv${n}`] = lv;
+        const max = f.meter >= METER_CAP && !!CHARACTERS[f.char].moves.max; // SUPER MÁXIMO ready
+        $(`sup${n}`).parentElement.classList.toggle('max', max);
+        $(`sup${n}`).closest('.meter').classList.toggle('maxed', max);
+        $(`supt${n}`).classList.toggle('full', lv > 0);
+        const num = $(`supn${n}`);
+        num.textContent = max ? 'MÁX' : String(lv);
+        num.className = lv >= 3 ? 'l3' : lv === 2 ? 'l2' : '';
+        // The touch SUPER MÁXIMO button shows up only when it can be used (the local player).
+        if (i === (this.me || 0)) document.getElementById('tmax')?.classList.toggle('on', max);
       }
       this.set(`buff${n}`, 'width', f.buff > 0 ? `${(100 * f.buff) / 480}%` : '0%');
       const pips = $(`pips${n}`).children;

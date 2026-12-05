@@ -144,7 +144,7 @@ export class GameView {
         this.fx.muzzle(pos);
         this.arena.shake = Math.max(this.arena.shake, 0.05);
       } else if (ev.t === 'land') this.fx.dust(this.lastState?.f[ev.f].x ?? 0);
-      else if (ev.t === 'wave') { this.fx.wave(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.3); }
+      else if (ev.t === 'wave') { this.fx.wave(ev.x, ev.big); this.arena.shake = Math.max(this.arena.shake, ev.big ? 0.6 : 0.3); }
       else if (ev.t === 'glitch') { this.fx.glitch(ev.x, ev.dir); this.arena.shake = Math.max(this.arena.shake, 0.12); }
       else if (ev.t === 'heal') {
         const c = this.chars[ev.f];
@@ -263,7 +263,7 @@ export class GameView {
     }
     // Super freeze: zoom on whoever started it.
     if (g.hitstop > 0) {
-      const f = g.f.find((x) => x.st === 'attack' && x.mv === 'super' && x.sf <= 1);
+      const f = g.f.find((x) => x.st === 'attack' && (x.mv === 'super' || x.mv === 'max') && x.sf <= 1);
       if (f) return { x: f.x / 1000, z: 5.6 };
     }
     return null;

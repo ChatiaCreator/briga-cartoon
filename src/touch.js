@@ -47,12 +47,14 @@ export function initTouch({ onPause }) {
 
   // Buttons.
   for (const b of root.querySelectorAll('#tbuttons button, #ttaunt')) {
-    const code = b.dataset.code;
-    const up = () => { b.classList.remove('down'); setVirtual(code, false); };
+    // Several keys at once (data-code "KeyO KeyK": the SUPER MÁXIMO button).
+    const codes = b.dataset.code.split(' ');
+    const setKeys = (on) => { for (const c of codes) setVirtual(c, on); };
+    const up = () => { b.classList.remove('down'); setKeys(false); };
     b.addEventListener('pointerdown', (e) => {
       b.setPointerCapture(e.pointerId);
       b.classList.add('down');
-      setVirtual(code, true);
+      setKeys(true);
       e.preventDefault();
     });
     b.addEventListener('pointerup', up);

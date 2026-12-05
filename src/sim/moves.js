@@ -2,6 +2,9 @@
 // box = [forwardStart, heightStart, forwardEnd, heightEnd], relative to the fighter's feet.
 // rank: 1 light, 2 heavy, 3 special, 4 super. A move that connected can be cancelled into
 // a move of equal (lights only) or higher rank.
+// max: the SUPER MÁXIMO (SUPER + SOCO+ with the three meter levels full). hits/win: several blows
+// (start of each after the start-up, frames each lasts); finish: what the last blow, or the last
+// shot of a burst, changes (more damage, knocks down and throws).
 // height: 'mid' (any block), 'low' (crouch block only), 'high' (stand block only).
 // targets: each fighter's own button sequence. After `from` connects (hit or block) and was
 // repeated at least `minChain` times, pressing `btn` goes straight into the finisher `to`.
@@ -95,6 +98,10 @@ export const CHARACTERS = {
       // Super: a rain of dog food bags falls on the opponent.
       super: { rank: 4, startup: 20, active: 0, recovery: 50, dmg: 85, hitstun: 24, blockstun: 14, push: 120, height: 'mid', chip: 10,
         invuln: 30, rain: { frames: [20, 30, 40, 50, 60], offsets: [-450, 0, 450, -220, 220], y: 4200, g: 7, kind: 'racao' } },
+      // SUPER MÁXIMO "TEMPESTADE DE RAÇÃO": a storm of bags over the whole stage, most on the opponent.
+      max: { rank: 4, startup: 20, active: 0, recovery: 70, dmg: 80, hitstun: 26, blockstun: 14, push: 100, height: 'mid', chip: 10,
+        invuln: 30, rain: { frames: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75],
+          offsets: [0, -1500, 1500, -250, 250, -900, 900, 0, -2400, 2400, -150, 150], y: 4200, g: 7, kind: 'racao' } },
     },
   },
   flash: {
@@ -114,6 +121,9 @@ export const CHARACTERS = {
         dash: 120, box: [60, 700, 620, 1550] },
       // Super: drinks a can of GARRA Energy. +50% damage and +20% speed for 8 seconds.
       super: { rank: 4, startup: 55, active: 0, recovery: 0, dmg: 0, invuln: 55, buff: 480 },
+      // SUPER MÁXIMO "GARRA ENERGY MÁXIMO": three lightning dashes; the last knocks down far.
+      max: { rank: 4, startup: 12, active: 62, recovery: 22, dmg: 120, hitstun: 34, blockstun: 18, push: 200, height: 'mid', chip: 15,
+        hits: [0, 24, 48], win: 14, dash: 140, box: [60, 700, 620, 1550], invuln: 20, pop: 125, finish: { dmg: 150, kd: true, fly: [140, 75] } },
       // AGARRÃO "DERRUBADA": catches a leg and dumps the opponent on the floor.
       throw: grab(130, { kind: 'front', name: 'DERRUBADA', hold: 660, land: 50, after: 34 }),
     },
@@ -268,6 +278,11 @@ CHARACTERS.hallsmonster = {
     // that spins across the stage and knocks down.
     super: { rank: 4, startup: 30, active: 0, recovery: 34, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
       invuln: 30, projectile: { at: 30, dx: 450, y: 1400, vx: 140, vy: 0, g: 0, kind: 'chocolate' } },
+    // SUPER MÁXIMO "CAIXA DE BOMBONS": three giant bonbons in a row (low enough to hit a crouch);
+    // the last one knocks down.
+    max: { rank: 4, startup: 30, active: 0, recovery: 50, dmg: 120, hitstun: 32, blockstun: 18, push: 160, height: 'mid', chip: 15,
+      invuln: 30, burst: { frames: [30, 40, 50], ys: [1000, 1000, 1000], dx: 450, vx: 150, kind: 'chocolate' },
+      pop: 125, finish: { dmg: 170, kd: true, fly: [140, 70] } },
   },
 };
 
@@ -290,6 +305,10 @@ CHARACTERS.gustavo = {
     // Super "BICUDA!": kicks a ball hard and low at the opponent; it knocks down.
     super: { rank: 4, startup: 26, active: 0, recovery: 30, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
       invuln: 30, projectile: { at: 26, dx: 520, y: 650, vx: 175, vy: 0, g: 0, kind: 'bola' } },
+    // SUPER MÁXIMO "CHUTE A GOL": two low balls, then a bicycle kick whose ball throws far.
+    max: { rank: 4, startup: 22, active: 0, recovery: 46, dmg: 110, hitstun: 32, blockstun: 18, push: 160, height: 'mid', chip: 15,
+      invuln: 30, burst: { frames: [22, 32, 52], ys: [650, 650, 1100], dx: 520, vx: 180, kind: 'bola' },
+      pop: 125, finish: { dmg: 160, kd: true, fly: [155, 80] } },
   },
 };
 
@@ -320,6 +339,10 @@ CHARACTERS.lula = {
     // around him (behind him too), throwing whoever is close far away. Untouchable while he raises it.
     super: { rank: 4, startup: 28, active: 6, recovery: 46, dmg: 230, hitstun: 0, blockstun: 22, push: 300, height: 'mid', chip: 20,
       box: [-1300, 0, 1500, 2000], kd: true, fly: [145, 65], invuln: 34, wave: true },
+    // SUPER MÁXIMO "FAZ O L GIGANTE": the wave sweeps the whole stage along the floor (jumping
+    // over it is the way out).
+    max: { rank: 4, startup: 32, active: 8, recovery: 50, dmg: 350, hitstun: 0, blockstun: 26, push: 300, height: 'mid', chip: 20,
+      box: [-9000, 0, 9000, 600], kd: true, fly: [150, 70], invuln: 38, wave: 'big' },
   },
 };
 
@@ -346,6 +369,10 @@ CHARACTERS.arthur = {
     // opponent far. Untouchable on the way up.
     super: { rank: 4, startup: 16, active: 12, recovery: 28, dmg: 230, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,
       box: [100, 800, 1050, 1750], travel: [2, 28, 88], stopAt: 450, kd: true, fly: [135, 70], invuln: 22 },
+    // SUPER MÁXIMO "HAT-TRICK": three voadoras in a row; the last throws far.
+    max: { rank: 4, startup: 16, active: 64, recovery: 28, dmg: 110, hitstun: 36, blockstun: 20, push: 200, height: 'mid', chip: 15,
+      box: [100, 800, 1050, 1750], hits: [0, 26, 52], win: 12, travel: [2, 76, 80], stopAt: 450, invuln: 22,
+      pop: 125, finish: { dmg: 170, kd: true, fly: [150, 85] } },
   },
 };
 

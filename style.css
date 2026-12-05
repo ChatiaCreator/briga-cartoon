@@ -163,11 +163,17 @@ kbd { display: inline-block; min-width: 24px; padding: 2px 6px; margin: 0 2px; b
 #hud .meter.p2 b { transform: skewX(-24deg); }
 #hud .meter b.full { color: #ffe234; animation: pulse 0.5s ease-in-out infinite alternate; }
 #hud .meter .bar { flex: 1; height: clamp(10px, 1.5vw, 22px); background: #0c1838; box-shadow: none; border-width: 2px; }
-#hud .meter .bar .fill { left: 0; background: linear-gradient(#bff4ff, #36c5ff 40%, #1676e8); }
-#hud .meter.p2 .bar .fill { left: auto; right: 0; }
+/* Three levels: blue, purple, gold (the gradient spans the whole bar: ui.js sizes it). */
+#hud .meter .bar .fill { left: 0; background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.25)), linear-gradient(90deg, #36c5ff 0 33.34%, #b45cff 33.34% 66.67%, #ffb81f 66.67%); }
+#hud .meter.p2 .bar .fill { left: auto; right: 0; background-position: right; background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.25)), linear-gradient(270deg, #36c5ff 0 33.34%, #b45cff 33.34% 66.67%, #ffb81f 66.67%); }
 /* Four segments */
-#hud .meter .bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(25% - 2px), var(--ink2) calc(25% - 2px) 25%, transparent 25% calc(50% - 2px), var(--ink2) calc(50% - 2px) 50%, transparent 50% calc(75% - 2px), var(--ink2) calc(75% - 2px) 75%, transparent 75%); }
-#hud .meter .bar.full .fill { background: linear-gradient(90deg, #ffd23f, #fff, #ffd23f); animation: shine 0.5s linear infinite alternate; }
+#hud .meter .bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(33.34% - 2px), var(--ink2) calc(33.34% - 2px) 33.34%, transparent 33.34% calc(66.67% - 2px), var(--ink2) calc(66.67% - 2px) 66.67%, transparent 66.67%); }
+#hud .meter .bar.max .fill { background: linear-gradient(90deg, #ffd23f, #fff, #ffd23f) !important; animation: shine 0.35s linear infinite alternate; }
+#hud .meter b i { font-style: normal; display: inline-block; min-width: 1.1em; margin-left: 0.35em; text-align: center; color: #7fe3ff; }
+#hud .meter b i.l2 { color: #d9a3ff; }
+#hud .meter b i.l3 { color: #ffd23f; text-shadow: 0 0 8px #ff9d00, 2px 2px 0 var(--ink2); }
+#hud .meter.p2 b i { margin-left: 0; margin-right: 0.35em; }
+#hud .meter.maxed { border-color: #ffd23f; box-shadow: 0 0 0 2px var(--ink2), 0 0 18px rgba(255, 200, 40, 0.8); }
 #hud .meter .buff { position: absolute; bottom: calc(100% + 5px); height: 6px; background: var(--green); border-radius: 3px; box-shadow: 0 0 8px var(--green); }
 #hud .meter.p1 .buff { left: 0; }
 #hud .meter.p2 .buff { right: 0; }
@@ -750,6 +756,10 @@ button.sbtn:active { transform: skewX(-14deg) translate(3px, 3px); }
 #cutin .cut-text { position: absolute; right: 8%; top: 96%; flex-direction: row; align-items: center; gap: 0.6em; transform: skewX(-10deg); padding: 0.15em 0.9em 0.05em; background: #170c2b; border: 3px solid #ffc21a; border-radius: 5px; box-shadow: 0 0 18px rgba(255, 170, 0, 0.6); font-family: 'Luckiest Guy', var(--font); }
 #cutin .cut-text small { color: #ffd98a; font-size: clamp(12px, 1.8vw, 24px); }
 #cutin .cut-text b { font-weight: normal; font-size: clamp(18px, 3vw, 44px); -webkit-text-stroke: 0; text-shadow: 3px 3px 0 #000; color: #fff; }
+/* SUPER MÁXIMO: golden rays behind the band and a gold name plate. */
+#cutin.max { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 200, 40, 0.3) 0 6deg, rgba(10, 4, 20, 0.62) 6deg 18deg); }
+#cutin.max .cut-text { border-color: #fff3a0; background: linear-gradient(#4a3000, #170c2b); box-shadow: 0 0 30px rgba(255, 200, 40, 0.95); }
+#cutin.max .cut-text b { color: #ffd23f; font-size: clamp(22px, 3.8vw, 56px); text-shadow: 0 0 12px #ff9d00, 3px 3px 0 #000; }
 
 /* ---------- Combo counter: fiery gold numbers, red plate ---------- */
 #hud .combo b { font-weight: normal; background: linear-gradient(#fffbd0, #ffe14a 30%, #ff9d00 60%, #e8401a); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 2px #170c2b; filter: drop-shadow(3px 3px 0 #170c2b) drop-shadow(0 0 10px rgba(255, 120, 0, 0.8)); text-shadow: none; }
@@ -773,6 +783,11 @@ button.sbtn:active { transform: skewX(-14deg) translate(3px, 3px); }
 #tbuttons button[data-code="KeyH"] { background-image: url(assets/ui/touch/voadora.webp); }
 #tbuttons button[data-code="KeyY"] { background-image: url(assets/ui/touch/estrela.webp); }
 #tbuttons button.down { transform: scale(0.9); filter: brightness(1.25) drop-shadow(0 0 8px #fff); box-shadow: none; }
+/* SUPER MÁXIMO (SUPER + SOCO+): only while the three levels are full, above the buttons. */
+#tbuttons button#tmax { display: none; position: absolute; right: 0; bottom: 100%; margin-bottom: 8px; width: calc(2 * clamp(56px, 14vmin, 90px) + 8px);
+  aspect-ratio: auto; height: clamp(34px, 8vmin, 50px); border-radius: 999px; color: #2a1600; font-size: clamp(13px, 3vmin, 19px); font-weight: bold; letter-spacing: 0.06em;
+  background: linear-gradient(#fff6b0, #ffd23f 45%, #ff9d00); box-shadow: 0 0 14px #ffb81f; filter: none; animation: shine 0.35s linear infinite alternate; }
+#tbuttons button#tmax.on { display: block; }
 #tpause, #ttaunt { font-family: 'Luckiest Guy', var(--font); background: #120a24; color: #fff; border: 3px solid #ffc21a; border-radius: 10px; box-shadow: 0 0 0 2px #170c2b; }
 #ttaunt.down { filter: brightness(1.3); }
 /* Card names shrink with the card (5+ fighters on narrow screens). */

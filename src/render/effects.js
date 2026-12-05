@@ -178,19 +178,31 @@ export class Effects {
 
   // "FAZ O L!": green and yellow shock-wave rings bursting out of the fighter, one standing up
   // facing the camera and one flat on the floor, with dust.
-  wave(x) {
+  // big (FAZ O L GIGANTE): three rings in a row and floor waves that sweep the whole stage.
+  wave(x, big = false) {
     if (!this.waveTex) this.waveTex = [ringTexture('rgba(40,220,90,0.95)'), ringTexture('rgba(255,220,40,0.95)')];
     const at = new THREE.Vector3(x / 1000, 1.0, 0.4);
     this.sprite(this.waveTex[0], at, 2.2, 0.55, { grow: 6, additive: true, depthTest: true });
     this.sprite(this.waveTex[1], at.clone(), 1.6, 0.7, { grow: 7.5, additive: true, depthTest: true });
+    if (big) {
+      for (let i = 1; i <= 3; i++) {
+        setTimeout(() => this.floorWave(x, 3.2, 0.9), i * 120);
+        this.sprite(this.waveTex[i % 2], at.clone(), 1.2, 0.8 + i * 0.15, { grow: 9 + i * 2, additive: true, depthTest: true });
+      }
+      for (const dx of [-3, -1.5, 1.5, 3]) this.dust(x + dx * 1000);
+    }
+    this.floorWave(x);
+    this.dust(x);
+  }
+
+  floorWave(x, reach = 1, life = 0.7) {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.waveTex[1], transparent: true,
       blending: THREE.AdditiveBlending, depthWrite: false }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(x / 1000, 0.03, 0);
     this.scene.add(floor);
     this.floorWaves = this.floorWaves || [];
-    this.floorWaves.push({ obj: floor, age: 0 });
-    this.dust(x);
+    this.floorWaves.push({ obj: floor, age: 0, reach, life });
   }
 
   // "BUG NO SISTEMA!": a burst of glitch pixels (green, magenta, cyan) shot out of the hands
@@ -473,9 +485,9 @@ export class Effects {
     if (this.floorWaves?.length) {
       this.floorWaves = this.floorWaves.filter((w) => {
         w.age += dt;
-        const k = w.age / 0.7;
+        const k = w.age / (w.life || 0.7);
         if (k >= 1) { this.scene.remove(w.obj); w.obj.material.dispose(); w.obj.geometry.dispose(); return false; }
-        w.obj.scale.setScalar(0.6 + 7 * k);
+        w.obj.scale.setScalar(0.6 + 7 * (w.reach || 1) * k);
         w.obj.material.opacity = 1 - k;
         return true;
       });

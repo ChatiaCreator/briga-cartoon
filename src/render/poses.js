@@ -389,6 +389,72 @@ function attackPose(f, m, t) {
   return p;
 }
 
+// A clip played once per blow of a multi-hit move: segment k runs from LEAD frames before blow k
+// (from 0 for the first) to the next segment, keyed so each restart crossfades.
+// clip = [name, start, strikeFrom, strikeTo, end]; hold: the frame each blow lands (default the
+// blow's start) and how long it stays out.
+function segment(t, starts, len, total, k, clip, lead = 8) {
+  const [name, s0, a0, a1, r1] = clip;
+  const last = k === starts.length - 1;
+  const from = k === 0 ? 0 : starts[k] - lead;
+  const to = last ? total : starts[k + 1] - lead;
+  const time = clipTimeAt([from, starts[k], starts[k] + len, to], [k === 0 ? s0 : lerp(s0, a0, 0.5), a0, a1, last ? r1 : lerp(a1, r1, 0.5)], t);
+  return { ...CLIP, clip: name, clipTime: time, lockXZ: true, key: `max:${k}`, blend: 0.08 };
+}
+function segmentOf(t, starts, lead = 8) {
+  let k = 0;
+  for (let i = 1; i < starts.length; i++) if (t >= starts[i] - lead) k = i;
+  return k;
+}
+
+// SUPER MÁXIMO of each fighter.
+function maxPose(f, m) {
+  const t = f.sf;
+  const total = m.startup + m.active + m.recovery;
+  const k = (a, b, x) => a + (b - a) * clamp01(x);
+  if (f.char === 'arthur' || f.char === 'flash') {
+    // HAT-TRICK: VOADORA, ELÁSTICO in the air, VOADORA. Flash: three shoulder dashes.
+    const starts = m.hits.map((h) => m.startup + h);
+    const s = segmentOf(t, starts);
+    if (f.char === 'flash') return { ...CLIP, clip: 'run', clipTime: ((t / 60) * 2.4) % 1.25, spine: [0.34, -0.3, 0], alpha: 0.6, key: `max:${s}` };
+    const clips = [CLIP_ATTACKS.arthur.super, MA.jumpSpin, CLIP_ATTACKS.arthur.super];
+    return segment(t, starts, m.win, total, s, clips[s]);
+  }
+  if (f.char === 'hallsmonster') {
+    // CAIXA DE BOMBONS: the Fireball push once per bonbon, a new one in hand each time.
+    const shots = m.burst.frames;
+    const s = segmentOf(t, shots);
+    const P = segment(t, shots, 2, total, s, ['Fireball', 0.9, 2.05, 2.15, 3.0]);
+    return { ...P, hand: t < shots[s] ? 'chocolate' : null };
+  }
+  if (f.char === 'gustavo') {
+    // CHUTE A GOL: two drop kicks, then a bicycle kick for the last ball.
+    const shots = m.burst.frames;
+    const s = segmentOf(t, shots, 14);
+    if (s < 2) {
+      const P = segment(t, shots, 2, total, s, ['Goalkeeper_Drop_Kick', 0.55, 2.15, 2.2, 3.3], s === 1 ? 10 : 8);
+      return { ...P, hand: s === 0 && P.clipTime < 0.95 ? 'bola' : null };
+    }
+    const time = t < shots[2] ? k(0.0, 0.36, (t - shots[2] + 14) / 14) : k(0.36, 0.67, (t - shots[2]) / 12);
+    return { ...CLIP, clip: 'Flying_Bicycle_Kick', clipTime: time, lockXZ: true, key: 'max:2', blend: 0.08 };
+  }
+  if (f.char === 'hotmonster') {
+    // TEMPESTADE DE RAÇÃO: the rain clip, arms up for the whole storm.
+    const end = m.rain.frames[m.rain.frames.length - 1];
+    const time = t < 20 ? k(0.3, 0.85, t / 20) : t < end ? k(0.85, 1.0, (t - 20) / (end - 20)) : t < end + 8 ? k(1.0, 1.4, (t - end) / 8) : k(1.4, 2.1, (t - end - 8) / Math.max(1, total - end - 8));
+    return { ...CLIP, clip: 'Magic_Attack_2H', clipTime: time, lockXZ: true, blend: 0.1 };
+  }
+  if (f.char === 'lula') {
+    // FAZ O L GIGANTE: the FAZ O L! gesture on the max's timing, held longer to the camera.
+    const P = attackPose({ ...f, mv: 'super' }, m, 0);
+    const S = m.startup, hold = S + m.active + 34, end = total;
+    const e = t < S ? ease(clamp01(t / S)) : t < hold ? 1 : 1 - ease(clamp01((t - hold) / Math.max(1, end - hold)));
+    P.clipYaw = -f.facing * 0.86 * e;
+    return P;
+  }
+  return attackPose({ ...f, mv: 'super' }, m, 0);
+}
+
 function specialPose(f, m) {
   const t = f.sf;
   if (f.char === 'genildo' && (f.mv === 'special' || f.mv === 'super')) {
@@ -761,6 +827,7 @@ function rawPose(f, g, T) {
         return { ...THROWER, clipTime: t };
       }
       if (f.mv === 'special' || f.mv === 'super') return specialPose(f, m);
+      if (f.mv === 'max') return maxPose(f, m);
       if (f.mv === 'taunt') {
         const [clip, a, b] = TAUNTS[f.char] || TAUNTS.flash;
         return { ...CLIP, clip, clipTime: a + (b - a) * clamp01(t / m.startup), lockXZ: true, blend: 0.12 };

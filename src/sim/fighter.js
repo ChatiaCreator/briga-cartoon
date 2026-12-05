@@ -11,7 +11,10 @@ export const BUFFER = 8;           // frames a button press stays buffered (leni
 export const JAB_CHAIN = 4;        // most light attacks in a row (the jab string has four punches)
 const REACH_SLACK = 60;            // combo step-in aims this far inside the move's reach (mm)
 const MAX_STEP = 380;              // longest combo step-in (mm)
-export const METER_MAX = 1000;
+export const METER_MAX = 1000;   // one level of the super meter (what a super costs)
+export const METER_LEVELS = 3;
+export const METER_CAP = METER_MAX * METER_LEVELS; // the meter fills up to three levels
+const MAX_WAIT = 2; // frames a lone SUPER or SOCO+ waits for the other one (SUPER MÁXIMO)
 // AGARRÃO is off until it has better animations (all its code stays; tests switch it on).
 export const RULES = { throws: false };
 export const SUPER_FREEZE = 45; // frames everything stops while a super starts
@@ -59,7 +62,21 @@ export function getMove(f) { return f.mv ? CHARACTERS[f.char].moves[f.mv] : null
 export function moveActive(f) {
   const m = getMove(f);
   if (!m || f.st !== 'attack') return false;
-  return f.sf >= m.startup && f.sf < m.startup + m.active;
+  return inWindow(m, f.sf);
+}
+
+// Moves that strike several times (hits: start of each blow after the start-up, win: frames
+// each one lasts) are active only inside those windows; the others for their whole `active`.
+export function inWindow(m, sf) {
+  const t = sf - m.startup;
+  if (t < 0 || t >= m.active) return false;
+  return !m.hits || m.hits.some((h) => t >= h && t < h + m.win);
+}
+// Which blow of a multi-hit move is out at frame sf (-1 if none).
+export function windowOf(m, sf) {
+  const t = sf - m.startup;
+  for (let k = m.hits.length - 1; k >= 0; k--) if (t >= m.hits[k]) return k;
+  return -1;
 }
 
 // Record this frame's input: direction history and buffered button presses.
@@ -83,12 +100,23 @@ function buffered(f, bit) {
 function consume(f, bit) {
   f.press[BUTTONS.indexOf(bit)] = 99;
 }
+// Pressed this very moment (still waiting for a button pressed together with it).
+function fresh(f, bit) {
+  return f.press[BUTTONS.indexOf(bit)] < MAX_WAIT;
+}
 
 // Pick the move the player is asking for, or '' if none.
 function chooseMove(f, dir, air, minRank, o = null) {
   const moves = CHARACTERS[f.char].moves;
   const ok = (id) => moves[id] && moves[id].rank >= minRank;
   if (!air) {
+    // SUPER MÁXIMO: SUPER and SOCO+ together with the three levels full. Pressed alone, either
+    // button waits a couple of frames for the other (nobody presses two keys on the same frame).
+    if (f.meter >= METER_CAP && ok('max')) {
+      const su = buffered(f, SUP), hp = buffered(f, HP);
+      if (su && hp) { consume(f, SUP); consume(f, HP); return 'max'; }
+      if ((su && fresh(f, SUP)) || (hp && fresh(f, HP))) return '';
+    }
     if (buffered(f, SUP) && f.meter >= METER_MAX && ok('super')) { consume(f, SUP); return 'super'; }
     const lp = buffered(f, LP), hp = buffered(f, HP);
     // Special: quarter circle forward + punch, or the shortcut LP+HP together.
@@ -159,7 +187,7 @@ function startMove(f, id, g, o = null) {
   stepIn(f, m, o);
   f.st = 'attack'; f.mv = id; f.sf = 0; f.hit = false; f.guard = false;
   if (m.invuln) f.inv = m.invuln;
-  if (m.rank === 4) { f.meter = 0; g.hitstop = SUPER_FREEZE; }
+  if (m.rank === 4) { f.meter -= id === 'max' ? METER_CAP : METER_MAX; g.hitstop = SUPER_FREEZE; }
   if (m.air) f.airAtk = true;
   if (!m.air) f.vx = 0;
   g.events.push({ t: 'move', f: f.id, mv: id });
@@ -204,7 +232,7 @@ function stepThrow(f, m, o, g) {
       if (f.sf !== m.startup + at) return;
       const dmg = scaled(d);
       o.hp = Math.max(1, o.hp - dmg);
-      f.meter = Math.min(METER_MAX, f.meter + Math.trunc(d / 2));
+      f.meter = Math.min(METER_CAP, f.meter + Math.trunc(d / 2));
       g.hitstop = 6;
       g.events.push({ t: 'hit', x: o.x, y: 1000, f: o.id, by: f.id, dmg, combo: k + 1, heavy: false });
     });
@@ -212,8 +240,8 @@ function stepThrow(f, m, o, g) {
   if (f.grab && f.sf === m.startup + t.land && o.st === 'thrown') {
     const dmg = scaled(m.dmg);
     o.hp = Math.max(0, o.hp - dmg);
-    f.meter = Math.min(METER_MAX, f.meter + Math.trunc(m.dmg / 2));
-    o.meter = Math.min(METER_MAX, o.meter + Math.trunc(m.dmg / 4));
+    f.meter = Math.min(METER_CAP, f.meter + Math.trunc(m.dmg / 2));
+    o.meter = Math.min(METER_CAP, o.meter + Math.trunc(m.dmg / 4));
     if (o.hp === 0) o.ko = true;
     o.vy = 0; o.sf = 0; o.inv = t.inv; o.jug = 0; o.bounce = 0;
     g.hitstop = 10;
@@ -405,9 +433,11 @@ function stepAttack(f, dir, o, g) {
     f.x += d * f.facing;
     f.step -= d;
   }
+  // A multi-hit move's next blow can connect again.
+  if (m.hits && m.hits.includes(f.sf - m.startup)) f.hit = false;
   // Flash's dash moves him forward while active, until it connects.
   if (m.dash) {
-    const active = f.sf >= m.startup && f.sf < m.startup + m.active;
+    const active = inWindow(m, f.sf);
     f.vx = active && !f.hit ? Math.trunc((m.dash * sp) / 100) * f.facing : 0;
     f.x += f.vx;
   }
@@ -422,7 +452,7 @@ function stepAttack(f, dir, o, g) {
   // A blast from the hand (Trump's super): muzzle flash on the first active frame (render only).
   if (m.blast && f.sf === m.startup) g.events.push({ t: 'shot', f: f.id, x: f.x, y: 1400, dir: f.facing });
   // A wave bursting out all around (Lula's super): drawn by the view.
-  if (m.wave && f.sf === m.startup) g.events.push({ t: 'wave', f: f.id, x: f.x });
+  if (m.wave && f.sf === m.startup) g.events.push({ t: 'wave', f: f.id, x: f.x, big: m.wave === 'big' });
   // A glitch shooting out of the hands (KaZaA's super): drawn by the view.
   if (m.glitch && f.sf === m.startup) g.events.push({ t: 'glitch', f: f.id, x: f.x, dir: f.facing });
   if (m.projectile && f.sf === m.projectile.at) {
@@ -435,9 +465,11 @@ function stepAttack(f, dir, o, g) {
   if (m.burst) {
     const k = m.burst.frames.indexOf(f.sf);
     if (k >= 0) {
+      // fin: the last shot of a SUPER MÁXIMO hits with the move's `finish` (see applyHit).
       g.spawn(f.id, {
         kind: m.burst.kind, x: f.x + m.burst.dx * f.facing, y: m.burst.ys[k],
-        vx: Math.trunc((m.burst.vx * sp) / 100) * f.facing, vy: 0, g: 0, move: 'super',
+        vx: Math.trunc((m.burst.vx * sp) / 100) * f.facing, vy: 0, g: 0, move: f.mv,
+        fin: m.finish && k === m.burst.frames.length - 1 ? 1 : 0,
       });
     }
   }
@@ -446,7 +478,7 @@ function stepAttack(f, dir, o, g) {
     if (k >= 0) {
       g.spawn(f.id, {
         kind: m.rain.kind, x: o.x + m.rain.offsets[k], y: m.rain.y,
-        vx: 0, vy: 0, g: m.rain.g, move: 'super',
+        vx: 0, vy: 0, g: m.rain.g, move: f.mv,
       });
     }
   }
@@ -461,7 +493,7 @@ function stepAttack(f, dir, o, g) {
   }
   // PROVOCAR finished without being hit: super meter.
   if (m.taunt && f.sf === m.startup) {
-    f.meter = Math.min(METER_MAX, f.meter + m.taunt);
+    f.meter = Math.min(METER_CAP, f.meter + m.taunt);
     g.events.push({ t: 'taunt', f: f.id });
   }
   if (m.buff && f.sf === m.startup - 12) {

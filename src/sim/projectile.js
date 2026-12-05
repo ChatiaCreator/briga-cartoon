@@ -5,7 +5,7 @@ export function spawnProjectile(g, owner, p) {
   g.proj.push({
     id: g.nextProjId++, owner, kind: p.kind,
     x: p.x, y: p.y, vx: p.vx, vy: p.vy, g: p.g,
-    move: p.move, age: 0,
+    move: p.move, fin: p.fin || 0, age: 0,
   });
   // Lets the view draw a muzzle flash and play the gunshot.
   if (p.kind === 'bullet') g.events.push({ t: 'shot', f: owner, x: p.x, y: p.y, dir: Math.sign(p.vx) });

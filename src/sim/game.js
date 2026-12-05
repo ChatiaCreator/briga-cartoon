@@ -3,7 +3,7 @@
 import { CHARACTERS, BUFF_DMG } from './moves.js';
 import {
   createFighter, resetFighterForRound, recordInput, stepFighter, getMove, moveActive,
-  isCrouching, isNeutral, WALL, MAX_DIST, BODY_W, METER_MAX,
+  isCrouching, isNeutral, WALL, MAX_DIST, BODY_W, METER_CAP, windowOf,
 } from './fighter.js';
 import { spawnProjectile, stepProjectiles, projectileBox } from './projectile.js';
 import { dirOf } from './bits.js';
@@ -175,6 +175,8 @@ function holdsBlock(def, height) {
 
 function applyHit(g, { att, def, move, proj, x, y }) {
   if (!proj || (att.st === 'attack' && att.mv === proj.move)) att.hit = true;
+  // A SUPER MÁXIMO's last blow (or last shot) hits harder and throws: `finish` overrides.
+  if (move.finish && (proj ? proj.fin : !move.hits || windowOf(move, att.sf) === move.hits.length - 1)) move = { ...move, ...move.finish };
   if (def.inv > 0) return;
   const away = def.x === att.x ? att.facing : Math.sign(def.x - att.x);
   const canBlock = (isNeutral(def) || def.st === 'block') && def.y === 0;
@@ -190,8 +192,8 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     const chip = move.chip ? Math.trunc((move.dmg * move.chip) / 100) : 0;
     def.hp = Math.max(0, def.hp - chip);
     if (move.rank < 4) {
-      att.meter = Math.min(METER_MAX, att.meter + Math.trunc(move.dmg / 4));
-      def.meter = Math.min(METER_MAX, def.meter + Math.trunc(move.dmg / 8));
+      att.meter = Math.min(METER_CAP, att.meter + Math.trunc(move.dmg / 4));
+      def.meter = Math.min(METER_CAP, def.meter + Math.trunc(move.dmg / 8));
     }
     if (def.hp === 0) { def.ko = true; def.st = 'fall'; def.sf = 0; def.vy = 110; def.vx = 35 * away; def.y = 1; }
     g.hitstop = 5;
@@ -216,8 +218,8 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     if (heal > 0) { att.hp += heal; g.events.push({ t: 'heal', f: att.id, amount: heal, drain: def.id }); }
   }
   if (move.rank < 4) {
-    att.meter = Math.min(METER_MAX, att.meter + Math.trunc((move.dmg * 6) / 10));
-    def.meter = Math.min(METER_MAX, def.meter + Math.trunc((move.dmg * 3) / 10));
+    att.meter = Math.min(METER_CAP, att.meter + Math.trunc((move.dmg * 6) / 10));
+    def.meter = Math.min(METER_CAP, def.meter + Math.trunc((move.dmg * 3) / 10));
   }
   def.mv = ''; def.guard = false; def.sf = 0;
   // Which reaction animation to show: hits above the waist snap the head back.
@@ -233,7 +235,8 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     big = true;
   } else if (juggled && !def.ko && def.jug > 0) {
     // Juggle: every hit pops them up a little and uses one of the hits left.
-    def.jug--; def.vy = 95; def.vx = 20 * away;
+    // (pop: a SUPER MÁXIMO's blows lift them higher, so the next one still finds them up there.)
+    def.jug--; def.vy = move.pop || 95; def.vx = 20 * away;
   } else if (def.ko || move.kd || def.y > 0 || juggled) {
     def.st = 'fall'; def.vy = def.ko ? 130 : 110; def.vx = 35 * away; def.y = Math.max(1, def.y); def.jug = 0;
     // Moves that throw the opponent far (fly = [up, away]), e.g. Trump's super.
