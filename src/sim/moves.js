@@ -279,7 +279,7 @@ CHARACTERS.gustavo = {
 // Second BOSS. Heavy like Trump, with a short-range area super.
 CHARACTERS.lula = {
   name: 'Lula',
-  boss: true, stage: 'brasilia',
+  boss: true, stage: 'marcozero',
   mixamo: true, // rigged by Mixamo's auto-rigger (model scaled to the others' height)
   // Alternative looks (render only): same moves, another model. mixamo: rigged by Mixamo's
   // auto-rigger (its skin weights need no waist repair).

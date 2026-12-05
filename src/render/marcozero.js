@@ -1,13 +1,14 @@
-// The Marco Zero stage (Recife): the player's painting split in two. The buildings are a
-// backdrop plane; the square's floor, with the big compass rose, was "unprojected" from the
-// painting into a top-down texture (tools: camera estimated from the bollards and lamp posts),
-// so the fighters stand on it in 3D and it keeps its perspective as the camera moves.
-// The numbers below come from that estimate (metres, the fight line at z = 0).
+// The Marco Zero stage (Recife at sunset): the player's painting split in two by
+// tools/optimize/stage_marcozero.mjs. The old houses, palm trees, the harbour and the sun over the
+// sea are a backdrop plane; the square's floor, with the big compass rose, was unprojected from
+// the painting into a top-down texture (camera estimated from the sea's horizon and the rose's
+// ring), so the fighters stand on it in 3D and it keeps its perspective as the camera moves.
+// The numbers below come from that script (metres, the fight line at z = 0).
 import * as THREE from 'three';
 
-const BACK = { w: 46.374, h: 17.002, z: -15.727 };
-const FLOOR = { w: 28, d: 24.027, z: -4.014 };
-const SHIFT = -1.704; // puts the compass rose's centre circle in the middle of the fight
+const BACK = { w: 94.13, h: 12.5, z: -19.61, x: -0.13 };
+const FLOOR = { w: 40, d: 30, z: -21.5 + 30 / 2 };
+const SKY = 0xbb5fbf; // the painting's top edge
 
 function loadTex(url) {
   const t = new THREE.TextureLoader().load(url);
@@ -29,28 +30,28 @@ function petalTexture() {
 
 export function buildMarcoZero(arena) {
   const s = arena.scene;
-  s.background = new THREE.Color(0x1f8ff0);
+  s.background = new THREE.Color(SKY);
   s.fog = null;
-  s.add(new THREE.HemisphereLight(0xffffff, 0xd8b890, 1.7));
-  arena.sun.color.set(0xfff0d8);
+  s.add(new THREE.HemisphereLight(0xffd8c8, 0x8a4a5a, 1.5));
+  arena.sun.color.set(0xffb27a); // low sunset sun
   arena.sun.intensity = 2.4;
 
   // Sky above the painting, for tall screens.
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(BACK.w * 1.6, 40), new THREE.MeshBasicMaterial({ color: 0x1f8ff0 }));
-  sky.position.set(SHIFT, BACK.h + 19.5, BACK.z - 0.1);
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(BACK.w * 1.6, 40), new THREE.MeshBasicMaterial({ color: SKY }));
+  sky.position.set(BACK.x, BACK.h + 19.95, BACK.z - 0.1);
   s.add(sky);
 
-  // Buildings, lamp posts and bunting: unlit, so the painting keeps its own light.
+  // Houses, palm trees, harbour: unlit, so the painting keeps its own light.
   const back = new THREE.Mesh(new THREE.PlaneGeometry(BACK.w, BACK.h),
     new THREE.MeshBasicMaterial({ map: loadTex('assets/stages/marcozero_back.webp') }));
-  back.position.set(SHIFT, BACK.h / 2, BACK.z);
+  back.position.set(BACK.x, BACK.h / 2, BACK.z);
   s.add(back);
 
   // The square's floor with the compass rose, plus a shadow catcher for the fighters.
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR.w, FLOOR.d),
     new THREE.MeshBasicMaterial({ map: loadTex('assets/stages/marcozero_floor.webp') }));
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(SHIFT, 0, FLOOR.z);
+  floor.position.set(0, 0, FLOOR.z);
   s.add(floor);
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR.w, FLOOR.d), new THREE.ShadowMaterial({ opacity: 0.28 }));
   shade.rotation.x = -Math.PI / 2;

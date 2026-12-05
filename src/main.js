@@ -37,9 +37,9 @@ document.addEventListener('fullscreenchange', () => renderOptions());
 let match = null;        // the running fight
 let session = null;      // online session
 const sel = { mode: 'local', chars: ['hotmonster', 'flash'], skins: [null, null], stage: 'random' };
-export const STAGES = ['beach', 'petshop', 'marcozero', 'brasilia', 'feira', 'whitehouse'];
+export const STAGES = ['petshop', 'marcozero', 'feira', 'boaviagem', 'laje', 'garagem', 'whitehouse'];
 // Boss stages: "random" gives the boss's own stage when a boss fights (Trump: the White House,
-// only drawn then; Lula: Brasília). Two bosses: one of their stages.
+// only drawn then; Lula: Marco Zero). Two bosses: one of their stages.
 const BOSS_ONLY = ['whitehouse'];
 // "random" is picked when the match starts (by the host, online).
 function resolveStage(s, chars = []) {
@@ -298,7 +298,7 @@ async function startMatch(mode, chars, opts = {}) {
   const bar = showLoading(files);
   let view;
   try {
-    view = await GameView.create(chars, STAGES.includes(opts.stage) ? opts.stage : 'beach', opts.skins || []);
+    view = await GameView.create(chars, STAGES.includes(opts.stage) ? opts.stage : 'feira', opts.skins || []);
   } catch (e) {
     bar.done();
     console.error(e);

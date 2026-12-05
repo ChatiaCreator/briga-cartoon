@@ -1,16 +1,15 @@
-// Renderer, side camera and the arenas (the street; the beach lives in beach.js).
+// Renderer, side camera and the arenas (the street; the others live in their own files).
 import * as THREE from 'three';
 import {
   skyTexture, groundTexture, buildingTexture, billboardTexture, sidewalkTexture, shopTexture, awningTexture,
   neonTexture, skylineTexture, sunTexture, cloudTexture, stripeTexture, glowTexture, flameTexture,
 } from './textures.js';
 import { WALL } from '../sim/fighter.js';
-import { buildBeach, updateBeach } from './beach.js';
 import { buildPetshop, updatePetshop } from './petshop.js';
 import { buildMarcoZero, updateMarcoZero } from './marcozero.js';
-import { buildBrasilia, updateBrasilia } from './brasilia.js';
 import { buildWhitehouse, updateWhitehouse } from './whitehouse.js';
 import { buildFeira, updateFeira } from './feira.js';
+import { PAINTED, buildPainted, updatePainted } from './painted.js';
 
 export function createRenderer(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -47,12 +46,11 @@ export class Arena {
     sun.shadow.bias = -0.0005;
     this.sun = sun;
     this.scene.add(sun, sun.target);
-    if (stage === 'beach') buildBeach(this, canImg);
-    else if (stage === 'petshop') buildPetshop(this);
+    if (stage === 'petshop') buildPetshop(this);
     else if (stage === 'marcozero') buildMarcoZero(this);
-    else if (stage === 'brasilia') buildBrasilia(this);
     else if (stage === 'whitehouse') buildWhitehouse(this);
     else if (stage === 'feira') buildFeira(this);
+    else if (PAINTED[stage]) buildPainted(this, stage);
     else this.buildStreet(canImg);
   }
 
@@ -232,12 +230,11 @@ export class Arena {
   // Ambient animation: fire, neon flicker, clouds, twinkling bulbs.
   update(dt, T) {
     this.hype = Math.max(0, this.hype - dt * 0.5);
-    if (this.stage === 'beach') { updateBeach(this, dt, T); return; }
     if (this.stage === 'petshop') { updatePetshop(this, dt, T); return; }
     if (this.stage === 'marcozero') { updateMarcoZero(this, dt, T); return; }
-    if (this.stage === 'brasilia') { updateBrasilia(this, dt, T); return; }
     if (this.stage === 'whitehouse') { updateWhitehouse(this, dt, T); return; }
     if (this.stage === 'feira') { updateFeira(this, dt, T); return; }
+    if (PAINTED[this.stage]) { updatePainted(this, dt, T); return; }
     const hype = Math.min(1, this.hype);
     for (const f of this.fires) {
       f.light.intensity = 3 + Math.sin(T * 17) * 0.7 + Math.sin(T * 29) * 0.5;

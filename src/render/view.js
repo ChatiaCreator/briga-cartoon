@@ -75,7 +75,7 @@ export function matchFiles(chars, skins = []) {
 }
 
 export class GameView {
-  static async create(chars, stage = 'beach', skins = []) {
+  static async create(chars, stage = 'feira', skins = []) {
     const [canImg, props] = await Promise.all([canImage(), propModels()]);
     const looks = chars.map((c, i) => lookOf(c, skins[i]));
     const [g0, g1] = await Promise.all(looks.map((l) => loadGLTF(l.model)));

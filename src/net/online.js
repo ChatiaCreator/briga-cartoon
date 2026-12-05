@@ -46,7 +46,7 @@ export class OnlineSession {
   }
 
   // pickStage() chooses the arena for each match (the host decides for both players).
-  host(char, pickStage = () => 'beach') {
+  host(char, pickStage = () => 'feira') {
     this.isHost = true;
     this.myChar = char;
     this.pickStage = pickStage;
