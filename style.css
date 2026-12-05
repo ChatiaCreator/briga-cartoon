@@ -806,3 +806,9 @@ button.sbtn:active { transform: skewX(-14deg) translate(3px, 3px); }
   .artscr button.ov.qbtn { transform: none; font-size: 5vw; padding: 0.4em 1em; border-width: 4px; border-radius: 8px; }
   .artscr .qbtn > * { transform: none; }
 }
+
+/* VISUAL (skin) button under the chosen fighter's name. */
+.skinbtn { display: block; margin: 6px auto 0; padding: 4px 12px; font: 13px 'Luckiest Guy', var(--font); letter-spacing: 0.5px;
+  background: #120a24; color: #ffc21a; border: 2px solid #ffc21a; border-radius: 8px; cursor: pointer; }
+.skinbtn:hover { filter: brightness(1.2); }
+.skinbtn[hidden] { display: none; }

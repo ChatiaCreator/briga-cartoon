@@ -7,7 +7,7 @@ import { Character, loadGLTF, prefetch, downloadProgress } from './render/charac
 import { poseFor } from './render/poses.js';
 import { createGame, step, checksum } from './sim/game.js';
 import { createFighter } from './sim/fighter.js';
-import { CHARACTERS } from './sim/moves.js';
+import { CHARACTERS, lookOf } from './sim/moves.js';
 import { readInput, attachKeyboard } from './input.js';
 import { Cpu } from './cpu.js';
 import { Training } from './training.js';
@@ -36,7 +36,7 @@ document.addEventListener('fullscreenchange', () => renderOptions());
 
 let match = null;        // the running fight
 let session = null;      // online session
-const sel = { mode: 'local', chars: ['hotmonster', 'flash'], stage: 'street' };
+const sel = { mode: 'local', chars: ['hotmonster', 'flash'], skins: [null, null], stage: 'street' };
 export const STAGES = ['street', 'beach', 'petshop', 'marcozero', 'brasilia', 'whitehouse'];
 // Boss stages: "random" gives the boss's own stage when a boss fights (Trump: the White House,
 // only drawn then; Lula: Brasília). Two bosses: one of their stages.
@@ -98,12 +98,27 @@ function renderCards() {
       b.className = 'card' + (sel.chars[p] === id ? ' on' : '');
       b.setAttribute('aria-label', c.name);
       b.innerHTML = `<img alt="" src="${portraits[id] || ''}"><span class="cn">${c.name}</span>`;
-      b.onclick = () => { sel.chars[p] = id; prefetch(CHARACTERS[id].model); sfx('block'); renderCards(); };
+      b.onclick = () => { if (sel.chars[p] !== id) sel.skins[p] = null; sel.chars[p] = id; prefetch(CHARACTERS[id].model); sfx('block'); renderCards(); };
       box.appendChild(b);
     }
     // The chosen fighter's name and moves under the cards.
     picker.querySelector('.pname').textContent = CHARACTERS[sel.chars[p]].name;
     picker.querySelector('.pdesc').textContent = DESCR[sel.chars[p]];
+    // VISUAL: the fighter's own look and its skins, in turn.
+    const c = CHARACTERS[sel.chars[p]];
+    let vb = picker.querySelector('.skinbtn');
+    if (!vb) { vb = document.createElement('button'); vb.className = 'skinbtn'; picker.querySelector('.pinfo').appendChild(vb); }
+    vb.hidden = !c.skins?.length;
+    if (c.skins?.length) {
+      const looks = [null, ...c.skins.map((s) => s.id)];
+      const cur = looks.indexOf(sel.skins[p] ?? null);
+      const label = sel.skins[p] ? c.skins.find((s) => s.id === sel.skins[p]).name : 'Normal';
+      vb.textContent = 'VISUAL: ' + label + ' ▸';
+      vb.onclick = () => {
+        sel.skins[p] = looks[(Math.max(0, cur) + 1) % looks.length];
+        const l = lookOf(sel.chars[p], sel.skins[p]); prefetch(l.model); sfx('block'); renderCards();
+      };
+    }
   }
 }
 
@@ -174,7 +189,7 @@ renderOptions();
 
 $('fightBtn').onclick = () => {
   if (sel.mode === 'online') { openOnline(); return; }
-  startMatch(sel.mode, sel.chars.slice(), { cpuLevel: Number($('cpuLevel').value), stage: resolveStage(sel.stage, sel.chars) });
+  startMatch(sel.mode, sel.chars.slice(), { cpuLevel: Number($('cpuLevel').value), stage: resolveStage(sel.stage, sel.chars), skins: sel.skins.slice() });
 };
 
 // ---------- Online lobby ----------
@@ -206,7 +221,7 @@ function newSession() {
       else if (text) netStatus(text);
     },
     peerChar: (c) => { if (CHARACTERS[c]) prefetch(CHARACTERS[c].model); },
-    start: (info) => startMatch('online', info.chars, { me: info.me, delay: info.delay, stage: info.stage, matchNo: info.matchNo }),
+    start: (info) => startMatch('online', info.chars, { me: info.me, delay: info.delay, stage: info.stage, matchNo: info.matchNo, skins: info.skins || [] }),
     message: (msg) => {
       if (msg.t === 'rematch' && match?.ended) endMsg('Seu amigo quer revanche!');
       else if (match?.lock) match.lock.onMessage(msg);
@@ -226,7 +241,7 @@ $('hostBtn').onclick = () => {
   try {
     $('hostBtn').disabled = true;
     netStatus('Criando sala…');
-    newSession().host(sel.chars[0], () => resolveStage(sel.stage));
+    const s = newSession(); s.mySkin = sel.skins[0]; s.host(sel.chars[0], () => resolveStage(sel.stage));
   } catch (e) { netStatus(e.message, true); $('hostBtn').disabled = false; }
 };
 
@@ -235,7 +250,7 @@ $('joinBtn').onclick = () => {
   if (code.length !== 6) { netStatus('O código tem 6 letras/números.', true); return; }
   try {
     $('joinBtn').disabled = true;
-    newSession().join(code, sel.chars[0]);
+    const s = newSession(); s.mySkin = sel.skins[0]; s.join(code, sel.chars[0]);
   } catch (e) { netStatus(e.message, true); $('joinBtn').disabled = false; }
 };
 
@@ -279,11 +294,11 @@ async function startMatch(mode, chars, opts = {}) {
   hideScreens();
   if (match) disposeMatch();
   // Only these two fighters (and the animations) are downloaded; a bar shows the progress.
-  const files = matchFiles(chars);
+  const files = matchFiles(chars, opts.skins || []);
   const bar = showLoading(files);
   let view;
   try {
-    view = await GameView.create(chars, STAGES.includes(opts.stage) ? opts.stage : 'street');
+    view = await GameView.create(chars, STAGES.includes(opts.stage) ? opts.stage : 'street', opts.skins || []);
   } catch (e) {
     bar.done();
     console.error(e);

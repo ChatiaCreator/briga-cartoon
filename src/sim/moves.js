@@ -236,6 +236,7 @@ CHARACTERS.hallsmonster = {
   name: 'Hallsmonster',
   hp: 1050, walk: 38, back: 30, jumpVy: 200, jumpVx: 40, gravity: 11,
   model: 'assets/models/hallsmonster.glb',
+  mixamo: true, // rigged by Mixamo's auto-rigger
   combo: 'DOCE PANCADA',
   targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }],
   moves: {
@@ -280,6 +281,9 @@ CHARACTERS.lula = {
   name: 'Lula',
   boss: true, stage: 'brasilia',
   size: 1.07, // drawing scale (render only): this model came out a little shorter than the others
+  // Alternative looks (render only): same moves, another model. mixamo: rigged by Mixamo's
+  // auto-rigger (its skin weights need no waist repair).
+  skins: [{ id: 'presidente', name: 'Presidente', model: 'assets/models/lula_presidente.glb', size: 1, mixamo: true }],
   hp: 1250, walk: 33, back: 27, jumpVy: 190, jumpVx: 36, gravity: 12,
   model: 'assets/models/lula.glb',
   combo: 'COMPANHEIRADA',
@@ -300,6 +304,14 @@ CHARACTERS.lula = {
       box: [-1300, 0, 1500, 2000], kd: true, fly: [145, 65], invuln: 34, wave: true },
   },
 };
+
+// The look a fighter is drawn with: its own, or one of its skins (unknown ids fall back to its own).
+export function lookOf(char, skin) {
+  const c = CHARACTERS[char];
+  const s = skin && c.skins?.find((x) => x.id === skin);
+  return s ? { model: s.model, size: s.size ?? c.size ?? 1, mixamo: !!s.mixamo, skin: s.id }
+    : { model: c.model, size: c.size || 1, mixamo: !!c.mixamo, skin: null };
+}
 
 export const BUFF_DMG = 150;   // percent
 export const BUFF_SPEED = 120; // percent

@@ -87,7 +87,7 @@ export class OnlineSession {
     this.conn = conn;
     conn.on('open', () => {
       this.h.status({ text: 'Conectado! Preparando a luta…' });
-      this.send({ t: 'hello', v: NET_VERSION, char: this.myChar });
+      this.send({ t: 'hello', v: NET_VERSION, char: this.myChar, skin: this.mySkin || null });
     });
     conn.on('data', (msg) => this.onData(msg));
     conn.on('close', () => { if (!this.closedByMe) this.h.closed('O outro jogador saiu da partida.'); });
@@ -107,6 +107,7 @@ export class OnlineSession {
           return;
         }
         this.remoteChar = msg.char;
+        this.remoteSkin = msg.skin || null;
         this.h.peerChar?.(msg.char); // lets the game start downloading that fighter
         if (this.isHost) this.measure(0);
         return;
@@ -121,7 +122,7 @@ export class OnlineSession {
       case 'start':
         this.delay = msg.delay;
         if (msg.rtt) this.rtt = msg.rtt;
-        this.begin({ delay: msg.delay, chars: msg.chars, me: 1, stage: msg.stage });
+        this.begin({ delay: msg.delay, chars: msg.chars, skins: msg.skins || [], me: 1, stage: msg.stage });
         return;
       case 'rematch':
         this.rematch.them = true;
@@ -143,9 +144,9 @@ export class OnlineSession {
     // One-way time in frames, plus a frame of slack.
     this.delay = delayFor(rtt);
     this.rtt = rtt;
-    const chars = [this.myChar, this.remoteChar], stage = this.pickStage();
-    this.send({ t: 'start', delay: this.delay, chars, stage, rtt: this.rtt });
-    this.begin({ delay: this.delay, chars, me: 0, stage });
+    const chars = [this.myChar, this.remoteChar], skins = [this.mySkin || null, this.remoteSkin || null], stage = this.pickStage();
+    this.send({ t: 'start', delay: this.delay, chars, skins, stage, rtt: this.rtt });
+    this.begin({ delay: this.delay, chars, skins, me: 0, stage });
   }
 
   begin(info) {
@@ -165,9 +166,9 @@ export class OnlineSession {
 
   checkRematch() {
     if (this.isHost && this.rematch.me && this.rematch.them) {
-      const chars = [this.myChar, this.remoteChar], stage = this.pickStage();
-      this.send({ t: 'start', delay: this.delay, chars, stage, rtt: this.rtt });
-      this.begin({ delay: this.delay, chars, me: 0, stage });
+      const chars = [this.myChar, this.remoteChar], skins = [this.mySkin || null, this.remoteSkin || null], stage = this.pickStage();
+      this.send({ t: 'start', delay: this.delay, chars, skins, stage, rtt: this.rtt });
+      this.begin({ delay: this.delay, chars, skins, me: 0, stage });
     }
   }
 

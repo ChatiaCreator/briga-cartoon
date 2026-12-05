@@ -285,7 +285,7 @@ function repairLowerBodyWeights(mesh, id) {
 
 export class Character {
   // size: drawn bigger or smaller than HEIGHT (a model that came out shorter), visual only.
-  constructor(gltf, { id, tint = null, extraClips = [], size = 1 } = {}) {
+  constructor(gltf, { id, tint = null, extraClips = [], size = 1, mixamo = false } = {}) {
     this.root = new THREE.Group();
     this.tilt = new THREE.Group();
     this.root.add(this.tilt);
@@ -306,7 +306,8 @@ export class Character {
     });
     if (this.mesh) {
       fixStrayWeights(this.mesh);
-      if (id === 'hallsmonster' || id === 'lula') repairLowerBodyWeights(this.mesh, id);
+      // Tripo's Lula had broken waist weights; models rigged by Mixamo don't.
+      if (id === 'lula' && !mixamo) repairLowerBodyWeights(this.mesh, id);
       // The outline is a sibling of the mesh so it shares the skeleton.
       this.mesh.parent.add(makeOutline(this.mesh, 0.006));
     }

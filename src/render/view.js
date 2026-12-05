@@ -5,7 +5,7 @@ import { poseFor } from './poses.js';
 import { Arena } from './scene.js';
 import { Effects, Aura, Trail } from './effects.js';
 import { shadowTexture, loadImage } from './textures.js';
-import { CHARACTERS } from '../sim/moves.js';
+import { CHARACTERS, lookOf } from '../sim/moves.js';
 
 const FACE_ANGLE = 1.15; // radians: side-on, turned a little towards the camera
 const TRAIL_COLORS = { hotmonster: 0xff7a1a, flash: 0xffe14a, genildo: 0x3da5ff, anderon: 0xff3d6e, hgl: 0xff9a2e, davidson: 0x5fd35f, trump: 0xff3b3b, lula: 0x2fd35a, hallsmonster: 0xb8742a, gustavo: 0x2fbf3a };
@@ -70,19 +70,21 @@ export function propModels() {
 }
 
 // Files a match needs (for the loading bar).
-export function matchFiles(chars) {
-  return [ANIMS_URL, PROPS_URL, ...new Set(chars.map((c) => CHARACTERS[c].model))];
+export function matchFiles(chars, skins = []) {
+  return [ANIMS_URL, PROPS_URL, ...new Set(chars.map((c, i) => lookOf(c, skins[i]).model))];
 }
 
 export class GameView {
-  static async create(chars, stage = 'street') {
+  static async create(chars, stage = 'street', skins = []) {
     const [canImg, props] = await Promise.all([canImage(), propModels()]);
-    const [g0, g1] = await Promise.all(chars.map((c) => loadGLTF(CHARACTERS[c].model)));
+    const looks = chars.map((c, i) => lookOf(c, skins[i]));
+    const [g0, g1] = await Promise.all(looks.map((l) => loadGLTF(l.model)));
     const fighters = [];
     for (let i = 0; i < 2; i++) {
-      const tint = i === 1 && chars[0] === chars[1] ? 0x9fc6ff : null; // mirror match: tint P2
+      // Mirror match with the same look: tint P2.
+      const tint = i === 1 && chars[0] === chars[1] && looks[0].skin === looks[1].skin ? 0x9fc6ff : null;
       const id = chars[i];
-      fighters.push(new Character(i ? g1 : g0, { id, tint, extraClips: await fighterClips(id), size: CHARACTERS[id].size || 1 }));
+      fighters.push(new Character(i ? g1 : g0, { id, tint, extraClips: await fighterClips(id), size: looks[i].size, mixamo: looks[i].mixamo }));
     }
     return new GameView(fighters, canImg, stage, props);
   }
