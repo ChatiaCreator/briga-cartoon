@@ -126,6 +126,7 @@ function renderCards() {
     picker.querySelector('.pname').textContent = CHARACTERS[sel.chars[p]].name;
     const t3 = CHARACTERS[sel.chars[p]].moves.tc3;
     picker.querySelector('.pdesc').textContent = DESCR[sel.chars[p]] + (t3 ? ` 3ª sequência: ↓CHUTE → SOCO+ (${t3.name}, derruba).` : '')
+      + (CHARACTERS[sel.chars[p]].moves.sp2 ? ` Especial 2 (→↓↘ + soco): ${CHARACTERS[sel.chars[p]].moves.sp2.name}. Especial 3 (↓↙← + chute): ${CHARACTERS[sel.chars[p]].moves.sp3.name}.` : '')
       + (MAX_DESCR[sel.chars[p]] ? ` SUPER MÁXIMO ${MAX_NAMES[sel.chars[p]]} (3 níveis, SUPER + SOCO+): ${MAX_DESCR[sel.chars[p]]}.` : '');
     // VISUAL: the fighter's own look and its skins, in turn.
     const c = CHARACTERS[sel.chars[p]];

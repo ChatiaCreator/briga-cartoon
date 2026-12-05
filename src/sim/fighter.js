@@ -2,7 +2,7 @@
 // compute exactly the same result from the same inputs (needed for online play: rollback re-simulates frames).
 import { CHARACTERS, BUFF_SPEED, moveTotal } from './moves.js';
 import { dirOf, LP, HP, LK, HK, SUP, EX1, EX2, TAUNT, BUTTONS } from './bits.js';
-import { qcf, doubleBack, HIST } from './motion.js';
+import { qcf, dp, qcb, doubleBack, HIST } from './motion.js';
 
 export const WALL = 4200;          // stage half-width (mm)
 export const MAX_DIST = 5600;      // farthest the two fighters may be apart
@@ -119,6 +119,13 @@ function chooseMove(f, dir, air, minRank, o = null) {
     }
     if (buffered(f, SUP) && f.meter >= METER_MAX && ok('super')) { consume(f, SUP); return 'super'; }
     const lp = buffered(f, LP), hp = buffered(f, HP);
+    // Special 2: →↓↘ + punch, or forward + the shortcut (LP+HP). A rising blow.
+    if ((lp || hp) && ok('sp2') && (dp(f.hist) || (lp && hp && dir === 6))) { consume(f, LP); consume(f, HP); return 'sp2'; }
+    // Special 3: ↓↙← + kick, or back + the shortcut.
+    const lk = buffered(f, LK), hk = buffered(f, HK);
+    if (ok('sp3') && (((lk || hk) && qcb(f.hist)) || (lp && hp && dir === 4))) {
+      consume(f, LK); consume(f, HK); consume(f, LP); consume(f, HP); return 'sp3';
+    }
     // Special: quarter circle forward + punch, or the shortcut LP+HP together.
     if ((lp || hp) && ok('special') && (qcf(f.hist) || (lp && hp))) {
       consume(f, LP); consume(f, HP); return 'special';

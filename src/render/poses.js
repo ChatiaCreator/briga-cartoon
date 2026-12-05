@@ -153,6 +153,8 @@ const UPPERCUT = [UJ, 0.5, 0.86, 0.95, 1.3, 0, false, TRAVEL];
 const CLIP_ATTACKS = {
   hotmonster: {
     ...MIXAMO_ATTACKS,
+    sp2: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // MORDIDA DO MONSTRO
+    sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],    // PATADA RASTEIRA
     tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // PATADA DO MONSTRO: rising uppercut
     // Jab string mixes in the hooks from "Fist Fight A".
     lp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
@@ -168,6 +170,8 @@ const CLIP_ATTACKS = {
   },
   flash: {
     ...MIXAMO_ATTACKS,
+    sp2: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // RAIO SUBINDO
+    sp3: ['Hurricane_Kick', 0.35, 0.6, 1.25, 1.83, 0, false, TRAVEL],  // CHUTE RELÂMPAGO (three hits while it spins)
     tc3: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // RAIO: rising elbow
     fk: ['Flying_Kick', 0.0, 0.42, 0.56, 1.1, 0, false, TRAVEL], // VOADORA: flying kick
     // "Elbow Uppercut Combo": the elbow is his strong punch, the uppercut his crouching one.
@@ -179,6 +183,8 @@ const CLIP_ATTACKS = {
   },
   hgl: {
     ...MIXAMO_ATTACKS,
+    sp2: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL], // MACACO HIDRÁULICO
+    sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // PNEU: rolls it off both hands
     tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // PARAFUSADA: hook
     hp: ['Illegal_Headbutt', 0.4, 0.84, 0.92, 1.4, 0, false, TRAVEL],    // headbutt
     tc: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL],
@@ -192,6 +198,8 @@ const CLIP_ATTACKS = {
   },
   davidson: {
     ...MIXAMO_ATTACKS,
+    sp2: MA.spinHeel,                                                    // MEIA-LUA
+    sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],    // RASTEIRA
     tc3: [EUC, 1.0, 1.33, 1.43, 1.9, 0, false, TRAVEL],              // BOLADÃO: rising uppercut
     lk: ['Pontera', 0.2, 0.52, 0.68, 1.05, 0, false, TRAVEL],           // ponteira (front kick)
     // SOCO+ again and again: straight, hook, hook with the other hand ("Fist Fight A" mirrored in Blender).
@@ -203,6 +211,8 @@ const CLIP_ATTACKS = {
   },
   anderon: {
     ...MIXAMO_ATTACKS,
+    sp2: MA.jumpFront,                                                   // JOELHADA VOADORA
+    sp3: ['Martelo_2', 0.1, 0.45, 0.62, 1.3, 0, false, TRAVEL],        // MARTELO
     tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // SAIDEIRA: uppercut
     // Mixamo "Punching" opens the jab string, then the hooks of "Punch To Elbow Combo".
     lp: ['Punching', 0.2, 0.4, 0.46, 0.7],
@@ -219,6 +229,7 @@ const CLIP_ATTACKS = {
   // floor. Times from the point where the fist or foot is furthest forward.
   genildo: {
     ...MIXAMO_ATTACKS,
+    sp2: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // ENQUADRO NO ALTO
     tc3: UPPERCUT,                                                       // ABORDAGEM: uppercut
     // SOCO again and again: jab, the cross of "Jab Cross", a hook to the head.
     lp: ['G_Lead_Jab', 0.15, 0.33, 0.42, 0.85, 0, false, TRAVEL],
@@ -865,6 +876,12 @@ function rawPose(f, g, T) {
       if (f.mv === 'taunt') {
         const [clip, a, b] = TAUNTS[f.char] || TAUNTS.flash;
         return { ...CLIP, clip, clipTime: a + (b - a) * clamp01(t / m.startup), lockXZ: true, blend: 0.12 };
+      }
+      // TIRO BAIXO (Genildo): the pistol shot of his special, bent over to aim at the feet.
+      if (f.char === 'genildo' && f.mv === 'sp3') {
+        const P = specialPose({ ...f, mv: 'special' }, m);
+        const k = ease(clamp01(t / 8));
+        return { ...P, spine: [0.45 * k, 0, 0], hip: [0, -0.12 * k, 0], key: 'sp3', blend: 0.08 };
       }
       return attackPose(f, m, T);
     }

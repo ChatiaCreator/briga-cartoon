@@ -61,6 +61,8 @@ export class Cpu {
 
     // Anti-air: an opponent jumping in close gets the UPPER (back + SOCO+).
     if (o.y > 250 && (o.st === 'air' || o.st === 'attack')) {
+      // Second special (→↓↘ + soco, the rising blow) when it has one, else the UPPER.
+      if (CHARACTERS[me.char].moves.sp2 && dist < 1300 && o.vy <= 0 && r < 0.05 + lv * 0.3) { this.plan([fwd, DOWN, DOWN | fwd | HP, 0], 0, 30); return; }
       if (dist < 1500 && r < 0.08 + lv * 0.27) { this.plan([back | HP, 0], 0, 20); return; }
     }
     // Defend against attacks and incoming bags.
@@ -103,6 +105,8 @@ export class Cpu {
       if (r < 0.15) { this.plan([UP | fwd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...AIR], 0, 25); return; }
       if (r < 0.25 && this.canShoot(char, g)) { this.lastShot = g.frame; this.plan([DOWN, DOWN | fwd, fwd, fwd | HP, 0], 0, 20); return; }
       // VOADORA and ESTRELA travel forward, so they reach from mid range.
+      // Third special now and then (↓↙← + chute): sweeps, the low shot, the tyre…
+      if (CHARACTERS[me.char].moves.sp3 && dist < 1500 && r < 0.12) { this.plan([DOWN, DOWN | back, back | LK, 0], 0, 30); return; }
       if (me.char === 'davidson' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CHAPA
       if (me.char === 'hgl' && dist < 1700 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CARRINHO
       if (me.char === 'anderon' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 30); return; } // ARMADA

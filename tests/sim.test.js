@@ -1009,3 +1009,77 @@ test('KaZaA SUPER MÁXIMO TELA AZUL DA MORTE: five glitches, the screen crashes,
   assert.ok(taken >= 300, `took ${taken}`);
   assert.equal(g.f[0].hp, 300 + taken, 'healed what it took');
 });
+
+// Fase C: second and third specials (→↓↘ + soco, ↓↙← + chute).
+const SP_CHARS = ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson'];
+// Motion for P1 facing right: one direction per frame, the button on the last one.
+function motion(g, dirs, btn) { dirs.forEach((d, k) => step(g, [d | (k === dirs.length - 1 ? btn : 0), 0])); }
+
+test('→↓↘ + soco is the second special, ↓↙← + chute the third; the shortcut with a direction too', () => {
+  for (const char of SP_CHARS) {
+    const tries = [
+      [[RIGHT, DOWN, DOWN | RIGHT, DOWN | RIGHT], LP, 'sp2'],
+      [[RIGHT, DOWN | RIGHT, DOWN | RIGHT], HP, 'sp2'],
+      [[DOWN, DOWN | LEFT, LEFT, LEFT], LK, 'sp3'],
+      [[RIGHT, RIGHT], LP | HP, 'sp2'],
+      [[LEFT, LEFT], LP | HP, 'sp3'],
+      [[DOWN, DOWN | RIGHT, RIGHT, RIGHT], LP, 'special'],
+      [[0, 0], LP | HP, 'special'],
+    ];
+    for (const [dirs, btn, want] of tries) {
+      const g = createGame([char, 'genildo']);
+      toFight(g); g.f[0].x = -1500; g.f[1].x = 1500;
+      motion(g, dirs, btn);
+      assert.equal(g.f[0].mv, want, `${char}: ${dirs.join(',')} + ${btn}`);
+    }
+    // Walking forward and then crouching with a punch is still the crouching punch.
+    const g = createGame([char, 'genildo']);
+    toFight(g); g.f[0].x = -1500; g.f[1].x = 1500;
+    motion(g, [RIGHT, RIGHT, DOWN, DOWN], LP);
+    assert.equal(g.f[0].mv, 'clp', `${char}: forward, down + soco`);
+  }
+});
+
+test('second special knocks a jumping opponent out of the air (anti-air) and knocks down', () => {
+  for (const char of SP_CHARS) {
+    const g = createGame([char, 'genildo']);
+    toFight(g); g.f[0].x = -1000; g.f[1].x = 600;
+    // P2 jumps in with a kick; P1 does the rising special as they come down.
+    let done = false, down = false;
+    for (let i = 0; i < 120; i++) {
+      const o = g.f[1];
+      const p2 = i === 0 ? UP | LEFT : o.st === 'air' && o.sf === 12 ? HK : 0;
+      const close = !done && o.st !== 'idle' && o.y > 0 && o.vy <= 0 && Math.abs(o.x - g.f[0].x) < 1250;
+      if (close) { done = true; motion(g, [RIGHT, DOWN, DOWN | RIGHT], HP); continue; }
+      step(g, [0, p2]);
+      if (['fall', 'down'].includes(g.f[1].st)) down = true;
+    }
+    assert.ok(done, `${char}: did the special`);
+    assert.ok(down, `${char}: knocked the jumper down`);
+  }
+});
+
+test('third special: sweeps, the low shot and the tyre must be blocked crouching; MARTELO standing', () => {
+  for (const char of SP_CHARS) {
+    const m = moves.CHARACTERS[char].moves.sp3;
+    if (m.height === 'mid') continue; // (Flash's CHUTE RELÂMPAGO: blocked either way)
+    const g = createGame([char, 'genildo']);
+    toFight(g); approach(g, 800);
+    const hp = g.f[1].hp;
+    const block = m.height === 'high' ? DOWN | RIGHT : RIGHT; // P2 faces left: RIGHT is back
+    step(g, [LEFT | LP | HP, block]); // back + the shortcut
+    assert.equal(g.f[0].mv, 'sp3', char);
+    run(g, 150, () => [0, block]);
+    assert.ok(g.f[1].hp < hp - 50, `${char}: ${m.name} gets through the wrong block (${hp - g.f[1].hp})`);
+  }
+});
+
+test('Flash CHUTE RELÂMPAGO hits three times and knocks down', () => {
+  const g = createGame(['flash', 'genildo']);
+  toFight(g); approach(g, 800);
+  step(g, [LEFT | LP | HP, 0]);
+  let hits = 0, down = false;
+  for (let i = 0; i < 100; i++) { step(g, [0, 0]); hits += g.events.filter((e) => e.t === 'hit' && e.f === 1).length; if (['fall', 'down'].includes(g.f[1].st)) down = true; }
+  assert.equal(hits, 3);
+  assert.ok(down);
+});

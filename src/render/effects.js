@@ -343,6 +343,11 @@ export class Effects {
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.07), toon(0x4a4e58));
       head.position.y = 0.2;
       g.add(handle, head);
+    } else if (kind === 'pneu') {
+      const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.09, 10, 24), toon(0x1d1d22));
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 16).rotateX(Math.PI / 2), toon(0xb9c0cc));
+      tyre.castShadow = true;
+      g.add(tyre, hub);
     } else if (kind === 'algema') {
       const steel = new THREE.MeshToonMaterial({ color: 0xdfe6f0, emissive: 0x334455 });
       for (const s of [-1, 1]) {
@@ -428,6 +433,7 @@ export class Effects {
         else if (p.kind === 'bola') { m = new THREE.Mesh(this.ballGeo, this.ballMat); m.castShadow = true; }
         else if (p.kind === 'screwdriver') { m = new THREE.Group(); const s = this.makeScrewdriver(); s.scale.setScalar(2.2); s.position.y = -0.3; m.add(s); }
         else if (p.kind === 'chave' || p.kind === 'martelo') { m = new THREE.Group(); const s = this.makeTool(p.kind); s.scale.setScalar(1.8); s.position.y = -0.1; m.add(s); }
+        else if (p.kind === 'pneu') m = this.makeTool('pneu');
         else if (p.kind === 'algema' || p.kind === 'muro') { m = this.makeTool(p.kind); if (p.kind === 'algema') m.scale.setScalar(1.6); }
         else m = this.makeBag();
         this.scene.add(m);
@@ -443,6 +449,10 @@ export class Effects {
         // Spins fast with a streak of dust behind.
         m.rotation.z -= dt * 26 * Math.sign(p.vx || 1);
         if (Math.random() < 0.6) this.sprite(this.dustTex, m.position.clone(), 0.45, 0.22, { grow: 0.6 });
+      } else if (p.kind === 'pneu') {
+        // Rolls along the floor, kicking up dust.
+        m.rotation.z -= dt * 12 * Math.sign(p.vx || 1);
+        if (Math.random() < 0.5) this.sprite(this.dustTex, new THREE.Vector3(m.position.x, 0.08, 0.3), 0.4, 0.3, { grow: 1.2 });
       } else if (p.kind === 'muro') {
         // Falls flat, wobbling a little.
         m.rotation.z = Math.sin(p.y / 400) * 0.06;

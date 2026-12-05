@@ -75,6 +75,14 @@ const tc3 = (name, extra = {}) => ({ rank: 2, startup: 10, active: 4, recovery: 
   height: 'mid', box: [100, 900, 900, 1600], travel: [0, 10, 18], kd: true, name, ...extra });
 const T3 = { from: 'clk', minChain: 0, btn: 'HP', to: 'tc3' };
 
+// Second special (→↓↘ + soco): a rising blow that beats a jump-in (untouchable for its first
+// frames) and knocks down. Named and tuned per fighter below.
+const rising = (name, extra = {}) => ({ rank: 3, startup: 6, active: 6, recovery: 28, dmg: 110, hitstun: 0, blockstun: 16, push: 160,
+  height: 'mid', chip: 10, box: [60, 800, 700, 2200], kd: true, fly: [140, 30], invuln: 6, name, ...extra });
+// Third special (↓↙← + chute), when it is a sweep: low, knocks down (block it crouching).
+const sweep = (name, extra = {}) => ({ rank: 3, startup: 11, active: 6, recovery: 24, dmg: 95, hitstun: 0, blockstun: 16, push: 200,
+  height: 'low', chip: 10, box: [100, 0, 1000, 350], travel: [0, 11, 22], kd: true, lowBody: true, name, ...extra });
+
 const tc2 = (extra = {}) => ({ rank: 2, startup: 12, active: 4, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 240,
   height: 'mid', box: [100, 700, 950, 1600], kd: true, ...extra });
 
@@ -95,6 +103,8 @@ export const CHARACTERS = {
       // Special: throws a bag of dog food in an arc.
       special: { rank: 3, startup: 14, active: 0, recovery: 28, dmg: 100, hitstun: 22, blockstun: 16, push: 220, height: 'mid', chip: 10,
         projectile: { at: 14, dx: 350, y: 1350, vx: 75, vy: 70, g: 5, kind: 'racao' } },
+      sp2: rising('MORDIDA DO MONSTRO', { dmg: 115 }),
+      sp3: sweep('PATADA RASTEIRA'),
       // Super: a rain of dog food bags falls on the opponent.
       super: { rank: 4, startup: 20, active: 0, recovery: 50, dmg: 85, hitstun: 24, blockstun: 14, push: 120, height: 'mid', chip: 10,
         invuln: 30, rain: { frames: [20, 30, 40, 50, 60], offsets: [-450, 0, 450, -220, 220], y: 4200, g: 7, kind: 'racao' } },
@@ -119,6 +129,11 @@ export const CHARACTERS = {
       // Special: a fast shoulder dash.
       special: { rank: 3, startup: 8, active: 14, recovery: 16, dmg: 100, hitstun: 22, blockstun: 18, push: 250, height: 'mid', chip: 10,
         dash: 120, box: [60, 700, 620, 1550] },
+      sp2: rising('RAIO SUBINDO', { startup: 5 }),
+      // CHUTE RELÂMPAGO: a spinning kick that travels and hits three times; the last knocks down.
+      sp3: { rank: 3, startup: 10, active: 21, recovery: 18, dmg: 35, hitstun: 26, blockstun: 12, push: 60, height: 'mid', chip: 10,
+        box: [80, 700, 850, 1600], hits: [0, 8, 16], win: 5, travel: [0, 31, 30], pop: 110, finish: { dmg: 50, kd: true, push: 220 },
+        name: 'CHUTE RELÂMPAGO' },
       // Super: drinks a can of GARRA Energy. +50% damage and +20% speed for 8 seconds.
       super: { rank: 4, startup: 55, active: 0, recovery: 0, dmg: 0, invuln: 55, buff: 480 },
       // SUPER MÁXIMO "GARRA ENERGY MÁXIMO": three lightning dashes; the last knocks down far.
@@ -146,6 +161,10 @@ CHARACTERS.genildo = {
     // Special: draws the pistol and fires one fast, straight shot.
     special: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 80, hitstun: 20, blockstun: 14, push: 180, height: 'mid', chip: 8,
       projectile: { at: 16, dx: 520, y: 1330, vx: 160, vy: 0, g: 0, kind: 'bullet' } },
+    sp2: rising('ENQUADRO NO ALTO'),
+    // TIRO BAIXO: crouches and shoots at the feet (block it crouching).
+    sp3: { rank: 3, startup: 14, active: 0, recovery: 26, dmg: 75, hitstun: 20, blockstun: 14, push: 160, height: 'low', chip: 8, lowBody: true,
+      projectile: { at: 14, dx: 520, y: 450, vx: 160, vy: 0, g: 0, kind: 'bullet' }, name: 'TIRO BAIXO' },
     // Super "TOLERÂNCIA ZERO": a burst of five shots.
     super: { rank: 4, startup: 22, active: 0, recovery: 30, dmg: 55, hitstun: 22, blockstun: 12, push: 100, height: 'mid', chip: 8,
       invuln: 30, burst: { frames: [22, 29, 36, 43, 50], ys: [1330, 1250, 1380, 1290, 1340], dx: 520, vx: 170, kind: 'bullet' } },
@@ -176,6 +195,10 @@ CHARACTERS.anderon = {
     // Special "ARMADA": a capoeira spinning kick that travels forward and knocks down.
     special: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
       box: [100, 900, 900, 1700], travel: [0, 14, 40], kd: true },
+    sp2: rising('JOELHADA VOADORA', { startup: 7, box: [60, 700, 750, 2100] }),
+    // MARTELO: a capoeira kick coming down from above (block it standing).
+    sp3: { rank: 3, startup: 16, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'high', chip: 10,
+      box: [100, 900, 950, 1700], travel: [0, 16, 24], kd: true, name: 'MARTELO' },
     // Super "LIGANDO PRA CASADA": talks on the phone (Mixamo "Talking On A Cell Phone") and
     // heals a little every few frames. Untouchable at first; a hit later hangs up.
     super: { rank: 4, startup: 24, active: 0, recovery: 96, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',
@@ -207,6 +230,10 @@ CHARACTERS.hgl = {
     // so high attacks and bullets pass over him. Block it crouching.
     special: { rank: 3, startup: 10, active: 16, recovery: 18, dmg: 95, hitstun: 0, blockstun: 16, push: 200, height: 'low', chip: 10,
       box: [80, 0, 820, 450], travel: [4, 26, 60], kd: true, lowBody: true },
+    sp2: rising('MACACO HIDRÁULICO', { box: [60, 1000, 650, 2200] }),
+    // PNEU: rolls a tyre along the floor (block it crouching, or jump it).
+    sp3: { rank: 3, startup: 16, active: 0, recovery: 26, dmg: 90, hitstun: 0, blockstun: 14, push: 200, height: 'low', chip: 10, kd: true,
+      projectile: { at: 16, dx: 450, y: 300, vx: 110, vy: 0, g: 0, kind: 'pneu' }, name: 'PNEU' },
     // Super "CHAVE DE FENDA": winds up like a baseball pitch and throws his screwdriver.
     super: { rank: 4, startup: 30, active: 0, recovery: 34, dmg: 230, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
       invuln: 30, projectile: { at: 30, dx: 450, y: 1400, vx: 150, vy: 0, g: 0, kind: 'screwdriver' } },
@@ -235,6 +262,8 @@ CHARACTERS.davidson = {
     // Special "CHAPA GIRATÓRIA": a spinning capoeira kick that travels and knocks down.
     special: { rank: 3, startup: 15, active: 5, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 230, height: 'mid', chip: 10,
       box: [100, 800, 950, 1700], travel: [0, 15, 42], kd: true },
+    sp2: rising('MEIA-LUA', { startup: 8, box: [80, 800, 900, 2100] }),
+    sp3: sweep('RASTEIRA'),
     // Super "BASEADO GIGANTE": lights up a huge joint and heals while smoking it.
     // Untouchable at first; a hit later puts it out.
     super: { rank: 4, startup: 30, active: 0, recovery: 96, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',
