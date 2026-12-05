@@ -26,8 +26,11 @@ const kb = (f) => `${(fs.statSync(f).size / 1024).toFixed(0)} KB`;
 // --only=<fighter>: rebuild just that fighter's mesh (and the animations).
 const ANIMS_ONLY = process.argv.includes('--anims-only');
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
+// Fighters whose mesh comes from another file (hotmonster.glb stays: it is the reference rig
+// and carries its own clips; its Mixamo-rigged body is hotmonster_mixamo.glb).
+const MODEL_FILE = { hotmonster: 'hotmonster_mixamo', anderon: 'anderon_mixamo', davidson: 'davidson_mixamo', hgl: 'hgl_mixamo', flash: 'flash_mixamo', gustavo: 'gustavo_mixamo', trump: 'trump_mixamo', lula: 'lula_mixamo' };
 for (const name of ANIMS_ONLY ? [] : ONLY ? [ONLY] : FIGHTERS) {
-  const doc = await io.read(path.join(SRC, `${name}.glb`));
+  const doc = await io.read(path.join(SRC, `${MODEL_FILE[name] || name}.glb`));
   for (const a of doc.getRoot().listAnimations()) a.dispose();
   await doc.transform(
     prune(), dedup(),

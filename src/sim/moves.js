@@ -280,7 +280,7 @@ CHARACTERS.gustavo = {
 CHARACTERS.lula = {
   name: 'Lula',
   boss: true, stage: 'brasilia',
-  size: 1.07, // drawing scale (render only): this model came out a little shorter than the others
+  mixamo: true, // rigged by Mixamo's auto-rigger (model scaled to the others' height)
   // Alternative looks (render only): same moves, another model. mixamo: rigged by Mixamo's
   // auto-rigger (its skin weights need no waist repair).
   skins: [{ id: 'presidente', name: 'Presidente', model: 'assets/models/lula_presidente.glb', size: 1, mixamo: true }],
