@@ -30,6 +30,11 @@ const STAGES = {
   // y 301.
   boaviagem: { CX: 1086, HORIZON: 301, CAM_H: 1.9, CUT_Y: 493, FIGHT_Y: 612,
     clean: [[515, 0, 2172], [0, 420, 1740]] },
+  // Rua Frei Caneca: a repair shop seen straight on; the backdrop ends at the curb's foot (y 577),
+  // the fighters stand on the cobbled street. The yellow bollards (0.9 m, 80 px, foot at y 555)
+  // and the shop's door give the camera height; the cobbles' rows are too loosely painted to read.
+  freicaneca: { CX: 1086, HORIZON: 375, CAM_H: 2.0, CUT_Y: 578, FIGHT_Y: 640,
+    clean: [[0, 0, 2172]] },
 };
 const F = 1000, BACK_SIDE = 420, W = 36, PX_PER_M = 56;
 

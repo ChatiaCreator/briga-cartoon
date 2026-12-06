@@ -1,14 +1,14 @@
 // The Marco Zero stage (Recife at sunset): the player's painting split in two by
-// tools/optimize/stage_marcozero.mjs. The old houses, palm trees, the harbour and the sun over the
+// tools/optimize/stage_marcozero.mjs. The old houses, the sculpture park, the lighthouse and the sun over the
 // sea are a backdrop plane; the square's floor, with the big compass rose, was unprojected from
 // the painting into a top-down texture (camera estimated from the sea's horizon and the rose's
 // ring), so the fighters stand on it in 3D and it keeps its perspective as the camera moves.
 // The numbers below come from that script (metres, the fight line at z = 0).
 import * as THREE from 'three';
 
-const BACK = { w: 94.13, h: 12.5, z: -19.61, x: -0.13 };
-const FLOOR = { w: 40, d: 30, z: -21.5 + 30 / 2 };
-const SKY = 0xbb5fbf; // the painting's top edge
+const BACK = { w: 51.34, h: 7.53, z: -7.97, x: -0.02 };
+const FLOOR = { w: 40, d: 20, z: -9.5 + 20 / 2 };
+const SKY = 0x57479b; // the painting's top edge
 
 function loadTex(url) {
   const t = new THREE.TextureLoader().load(url);

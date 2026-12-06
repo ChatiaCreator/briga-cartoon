@@ -15,6 +15,8 @@ export const PAINTED = {
     light: [0xffd0c0, 0x7a4a5a, 0xffa86a], glows: [[255, 190, 0.6], [1113, 228, 2.2]] },
   boaviagem: { back: { w: 29.81, h: 4.88, z: -3.79, x: 0 }, floor: { w: 36, d: 17, z: 2.5 }, sky: 0x0072fd,
     light: [0xffffff, 0xd8c8a0, 0xfff4e0], glows: [] },
+  freicaneca: { back: { w: 29.67, h: 5.69, z: -2.31, x: 0 }, floor: { w: 36, d: 17, z: 2.5 }, sky: 0x2874b8,
+    light: [0xffe4cc, 0x6a5a7a, 0xffc48a], glows: [[920, 210, 0.9], [1282, 210, 0.9], [1603, 210, 0.9]] },
 };
 // The backdrop is drawn further back and bigger by the same factor (seen from the game's camera,
 // CAM_Z in front, it covers the same view) so the whole painting fits the camera.

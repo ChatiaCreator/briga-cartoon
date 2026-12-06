@@ -14,7 +14,7 @@ import { Training } from './training.js';
 import { Rollback } from './net/rollback.js';
 import { OnlineSession, normalizeCode } from './net/online.js';
 import { Hud } from './ui.js';
-import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voiceOptions, setVoicePick, getVoicePick, loadRecordedVoices, clearVoices, loadSamples } from './audio.js';
+import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voiceOptions, setVoicePick, getVoicePick, loadRecordedVoices, clearVoices, loadSamples, setMusic } from './audio.js';
 
 const STEP = 1 / 60;
 const $ = (id) => document.getElementById(id);
@@ -57,7 +57,7 @@ document.addEventListener('fullscreenchange', () => renderOptions());
 let match = null;        // the running fight
 let session = null;      // online session
 const sel = { mode: 'local', active: 0, chars: ['hotmonster', 'flash'], skins: [null, null], stage: 'random' };
-export const STAGES = ['petshop', 'marcozero', 'feira', 'boaviagem', 'laje', 'garagem', 'whitehouse'];
+export const STAGES = ['petshop', 'marcozero', 'feira', 'boaviagem', 'laje', 'garagem', 'freicaneca', 'whitehouse'];
 // Boss stages: "random" gives the boss's own stage when a boss fights (Trump: the White House,
 // only drawn then; Lula: Marco Zero). Two bosses: one of their stages.
 const BOSS_ONLY = ['whitehouse'];
@@ -87,11 +87,14 @@ const DESCR = {
 };
 
 // ---------- Screens ----------
+const MUSIC_SCREENS = new Set(['menu', 'select', 'options', 'controls', 'online']); // the menu theme plays here
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id);
+  setMusic(MUSIC_SCREENS.has(id));
 }
 function hideScreens() {
   for (const s of document.querySelectorAll('.screen')) s.classList.add('hidden');
+  setMusic(false);
 }
 
 function openSelect(mode) {
@@ -259,6 +262,8 @@ for (const b of document.querySelectorAll('#stageRow [data-step]')) {
   };
 }
 
+// Sound may only start after the player clicks or presses a key.
+document.addEventListener('keydown', () => unlockAudio());
 document.addEventListener('click', (e) => {
   unlockAudio();
   const go = e.target.closest('[data-go]')?.dataset.go;
@@ -313,6 +318,7 @@ $('optVoice').onclick = () => {
 };
 loadRecordedVoices();
 loadSamples();
+if (!$('menu').classList.contains('hidden')) setMusic(true); // the page opens on the menu: the theme starts with the first click
 $('optQuality').onclick = () => { quality = quality === 'alta' ? 'auto' : 'alta'; savePrefs(); renderOptions(); applyQuality(); sfx('click'); };
 if (window.speechSynthesis) window.speechSynthesis.addEventListener?.('voiceschanged', () => renderOptions());
 $('optVibe').onclick = () => { setVibration(!isVibration()); savePrefs(); renderOptions(); buzz(40); };

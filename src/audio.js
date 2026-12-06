@@ -12,12 +12,52 @@ function ac() {
   return ctx;
 }
 
-export function unlockAudio() { ac(); }
-export function setMuted(m) { muted = m; }
+export function unlockAudio() { if (ac()) { unlocked = true; syncMusic(); } }
+export function setMuted(m) { muted = m; syncMusic(); }
 export function isMuted() { return muted; }
 let voice = true; // announcer lines ("Round 1", "Luta!")
 export function setVoice(v) { voice = v; }
 export function isVoice() { return voice; }
+
+// ---------- Music ----------
+// The menu theme (assets/music/menu.mp3, made in Suno) plays on the menu screens and fades out
+// when a match starts. It streams from an <audio> element routed through Web Audio, so its
+// volume also works on iOS. Browsers only allow sound after a click or key press (unlockAudio).
+const MUSIC_VOL = 0.4;
+const FADE_IN = 1.2, FADE_OUT = 0.6; // seconds
+let unlocked = false, musicWant = false, musicEl = null, musicGain = null, musicStop = null;
+
+export function setMusic(on) { musicWant = on; syncMusic(); }
+
+function syncMusic() {
+  const play = musicWant && !muted && unlocked && !document.hidden;
+  const c = ctx;
+  if (!c) return;
+  if (play) {
+    if (!musicEl) {
+      musicEl = new Audio('assets/music/menu.mp3');
+      musicEl.loop = true;
+      musicGain = c.createGain();
+      musicGain.gain.value = 0;
+      c.createMediaElementSource(musicEl).connect(musicGain).connect(c.destination);
+    }
+    clearTimeout(musicStop);
+    const g = musicGain.gain, t = c.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(MUSIC_VOL, t + FADE_IN);
+    if (musicEl.paused) musicEl.play().catch(() => {});
+  } else if (musicEl && !musicEl.paused) {
+    const g = musicGain.gain, t = c.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + FADE_OUT);
+    clearTimeout(musicStop);
+    // Back on the menu after a match: the theme starts over.
+    musicStop = setTimeout(() => { musicEl.pause(); if (!musicWant) musicEl.currentTime = 0; }, FADE_OUT * 1000 + 50);
+  }
+}
+document.addEventListener('visibilitychange', syncMusic);
 
 function noise(c, dur) {
   const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);

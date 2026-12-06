@@ -1,34 +1,35 @@
-// Builds the Marco Zero stage (Recife at sunset) from the painting tools/stages_src/marcozero2.png:
-//   assets/stages/marcozero_back.webp   the painting down to the bollards, sides mirrored for wide screens
+// Builds the Marco Zero stage (Recife at sunset) from the painting tools/stages_src/marcozero3.png:
+//   assets/stages/marcozero_back.webp   the painting down to the stone bollards, sides mirrored for wide screens
 //   assets/stages/marcozero_floor.webp  the square with the compass rose seen from above (unprojected)
 // Usage: cd tools/optimize && node stage_marcozero.mjs
 //
 // As in stage_whitehouse.mjs: the square is read as a floor seen by a camera looking straight
 // ahead, vanishing point (CX, HORIZON), focal length F px. A floor point at depth D in front of
 // that camera shows up at y = HORIZON + FH / D, x = CX + F * X / D (FH = F * camera height).
-// Measured on the painting: the sea's horizon (y 352) and the compass rose's dark ring (x 550..1630,
-// y 435..628, a circle on the floor) give F ~ 1000 px and the rose's centre on row 480, put on
-// the fight line (z = 0). Past the painting (behind, in front, sideways) the paving is mirrored.
+// Measured on the painting: the sea's horizon (y 354) and the centre line of the compass rose's dark
+// ring (x 451..1719 at its widest, y 460..696, a circle on the floor) give F ~ 1023 px and the
+// ring's centre on row 516, put on the fight line (z = 0). Past the painting (behind, in front,
+// sideways) the paving is mirrored.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const SRC = path.join(ROOT, 'tools/stages_src/marcozero2.png');
+const SRC = path.join(ROOT, 'tools/stages_src/marcozero3.png');
 const OUT = path.join(ROOT, 'assets/stages');
 
-const CX = 1090, HORIZON = 352, F = 1004, CAM_H = 1.5, FH = F * CAM_H;
-const ROSE_Y = 480;
-const CUT_Y = 400;              // backdrop bottom: the foot of the bollards and the chain
-const FRONT = [636, 664];       // plain paving above the front curb, mirrored past the painting
+const CX = 1085, HORIZON = 354, F = 1023, CAM_H = 1.5, FH = F * CAM_H;
+const ROSE_Y = 516;
+const CUT_Y = 442;              // backdrop bottom: the foot of the bollards and the chain
+const FRONT = [708, 722];       // plain paving below the rose's ring, mirrored past the painting
 const ZCAM = FH / (ROSE_Y - HORIZON);
 const zAt = (y) => ZCAM - FH / (y - HORIZON);
-// Side benches and planters stand on the floor above row 500, outside x 310..1860.
-const cleanHalf = (y) => (y < 500 ? Math.min(CX - 310, 1860 - CX) : CX);
+// The side pavements, house fronts and planters reach down to row 510, outside x 450..1880.
+const cleanHalf = (y) => (y < 512 ? Math.min(CX - 450, 1880 - CX) : CX);
 // Floor texture: X in [-W/2, W/2], Z from Z0 (far, under the backdrop) to Z0 + DEPTH. Keep the
 // numbers in src/render/marcozero.js (FLOOR) in step.
-const W = 40, Z0 = -21.5, DEPTH = 30, PX_PER_M = 56;
+const W = 40, Z0 = -9.5, DEPTH = 20, PX_PER_M = 56;
 const BACK_SIDE = 420;
 
 const img = sharp(SRC);
