@@ -395,9 +395,12 @@ CHARACTERS.gustavo = {
   hp: 1000, walk: 42, back: 34, jumpVy: 205, jumpVx: 44, gravity: 11,
   model: 'assets/models/gustavo.glb',
   combo: 'GOLAÇO',
-  targets: [{ from: 'lk', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lk', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // TIRO DE META (CHUTE+, CHUTE+, CHUTE+): a chapa, then a goalkeeper's volley that knocks down.
+    q1: q1('CHAPA', { startup: 9, box: [120, 800, 950, 1500] }),
+    q2: q2('TIRO DE META', { startup: 16, box: [120, 700, 1050, 1600], travel: [2, 16, 20] }),
     // GOLAÇO (CHUTE, CHUTE, CHUTE+): a high roundhouse that launches.
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 160, height: 'mid', box: [100, 900, 900, 1750], launch: 155, jc: true },
     tc2: tc2({ startup: 11, dmg: 105 }), // CHUTÃO: a strong front kick
@@ -431,9 +434,13 @@ CHARACTERS.lula = {
   hp: 1250, walk: 33, back: 27, jumpVy: 190, jumpVx: 36, gravity: 12,
   model: 'assets/models/lula.glb',
   combo: 'COMPANHEIRADA',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // PALANQUE (CHUTE+, CHUTE+, CHUTE+): a punch to the body, then an uppercut with the fist up high
+    // that knocks down.
+    q1: q1('COMÍCIO', { startup: 10, box: [120, 800, 950, 1300], travel: [0, 10, 18] }),
+    q2: q2('PALANQUE', { startup: 12, dmg: 115, box: [80, 900, 750, 2000], travel: [0, 12, 14], fly: [150, 30] }),
     hp: { ...normals.hp, startup: 8, recovery: 16, dmg: 95, push: 230 },
     // Finisher of SOCO, SOCO, SOCO+ ("COMPANHEIRADA"): a lunging hook that knocks down.
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 115, hitstun: 0, blockstun: 16, push: 260, height: 'mid',
@@ -467,9 +474,12 @@ CHARACTERS.arthur = {
   hp: 950, walk: 46, back: 37, jumpVy: 212, jumpVx: 48, gravity: 11,
   model: 'assets/models/arthur.glb',
   combo: 'TABELINHA',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // TABELA (CHUTE+, CHUTE+, CHUTE+): a side-foot kick, then a spinning first-time shot that knocks down.
+    q1: q1('TABELA', { startup: 9, box: [150, 700, 950, 1300] }),
+    q2: q2('CHUTE DE PRIMEIRA', { startup: 15, box: [100, 900, 1050, 1700], travel: [2, 15, 18] }),
     // TABELINHA (SOCO, SOCO, CHUTE+): a high roundhouse that launches.
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 90, hitstun: 0, blockstun: 16, push: 160, height: 'mid', box: [100, 900, 900, 1750], launch: 155, jc: true },
     tc2: tc2({ startup: 11, dmg: 100, name: 'LANÇAMENTO' }), // a high front kick
@@ -498,9 +508,13 @@ CHARACTERS.kazaa = {
   hp: 1000, walk: 40, back: 32, jumpVy: 205, jumpVx: 44, gravity: 11,
   model: 'assets/models/kazaa.glb',
   combo: 'CTRL+ALT+DEL',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // DOWNLOAD (CHUTE+, CHUTE+, CHUTE+): both palms push a glitch into the opponent, then an arm brought
+    // down from above crashes them (TRAVAMENTO, knocks down).
+    q1: q1('DOWNLOAD', { startup: 11, box: [120, 900, 1000, 1600], glitch: true }),
+    q2: q2('TRAVAMENTO', { startup: 17, box: [100, 800, 1050, 1800], travel: [0, 17, 14], glitch: true }),
     // Finisher of SOCO, SOCO, SOCO+ ("CTRL+ALT+DEL"): a big hook that knocks down.
     tc: { rank: 2, startup: 9, active: 4, recovery: 20, dmg: 105, hitstun: 0, blockstun: 16, push: 250, height: 'mid',
       box: [120, 1000, 900, 1550], travel: [0, 9, 26], kd: true },

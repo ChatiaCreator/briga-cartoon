@@ -71,6 +71,10 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
   - **Davidson, MALANDRAGEM:** queixada e armada.
   - **Trump, NEGOCIAÇÃO:** ombrada e um tapa de costas da mão.
   - **Hallsmonster, PIRULITADA:** duas pancadas com um pirulito gigante.
+  - **Gustavo, TIRO DE META:** uma chapa e um chute de goleiro de voleio.
+  - **Arthur, TABELA:** um chute de lado e um CHUTE DE PRIMEIRA girando.
+  - **Lula, PALANQUE:** um soco na barriga (COMÍCIO) e um gancho de baixo pra cima.
+  - **KaZaA, DOWNLOAD:** as duas mãos empurram um glitch e o braço desce de cima (TRAVAMENTO).
 - **Contador de combo:** mostra os golpes e o dano total; combos grandes ganham "BOM!", "BRUTAL!" e "INSANO!".
 - **Partida:** melhor de 3 rounds, com 99 segundos por round.
 

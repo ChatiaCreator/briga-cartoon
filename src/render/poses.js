@@ -294,6 +294,8 @@ const CLIP_ATTACKS = {
     tc: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],     // GOLAÇO
     tc2: FRONT_KICK,                                                        // CHUTÃO
     special: ['G_Mma_Roundhouse', 0.3, 0.73, 0.82, 1.5, 0, false, TRAVEL], // PEDALADA
+    q1: ['Chapa_2', 0.2, 0.55, 0.65, 1.2, 0, false, TRAVEL],                // TIRO DE META: chapa
+    q2: ['Goalkeeper_Drop_Kick', 1.3, 2.11, 2.2, 2.9, 0, false, TRAVEL],    // then the volley
   },
   // Arthur (kid footballer): kicks like Gustavo, but quicker; his super is the flying kick.
   arthur: {
@@ -307,6 +309,8 @@ const CLIP_ATTACKS = {
     tc2: MA.teep,                                                           // LANÇAMENTO
     special: MA.jumpSpin,                                                   // ELÁSTICO
     super: ['Flying_Kick', 0.0, 0.42, 0.62, 1.1, 0, false, TRAVEL],        // VOADORA!
+    q1: MA.bodyKick,                                                        // TABELA: side-foot kick
+    q2: ['G_Mma_Roundhouse', 0.3, 0.73, 0.82, 1.5, 0, false, TRAVEL],       // CHUTE DE PRIMEIRA
   },
   // KaZaA (the game's creator): a boxer; his super raises both hands and glitches the opponent.
   kazaa: {
@@ -320,6 +324,10 @@ const CLIP_ATTACKS = {
     tc2: MA.roundHigh,                                                      // REINICIAR
     special: [UJ, 1.5, 1.98, 2.06, 2.45, 0, false, TRAVEL],               // TELA AZUL: long lunging straight
     super: ['Magic_Attack_2H', 0.3, 1.4, 1.5, 2.1, 0, false, TRAVEL],     // BUG NO SISTEMA!
+    // DOWNLOAD: both palms pushed out (Motifect "cast wind blast"), then the arm brought down from
+    // above ("cast lightning bolt").
+    q1: ['MO_cast_wind_blast', 2.2, 2.75, 2.9, 3.4, 0, false, TRAVEL],
+    q2: ['MO_cast_lightning_bolt', 1.2, 2.15, 2.3, 2.9, 0, false, TRAVEL],
   },
   // Jorge (rock and capoeira): the Mixamo capoeira pack. Times where the foot is highest.
   jorge: {
@@ -348,6 +356,8 @@ const CLIP_ATTACKS = {
     tc2: MA.mtRound,
     special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // PICANHA: heavy straight with a step in
     super: ['Faz_o_L', 0.0, 0.6, 0.7, 1.8, 0, false, { ...TRAVEL, lHand: true }], // FAZ O L! (made in Blender)
+    q1: ['G_Body_Jab_Cross', 0.3, 0.7, 0.8, 1.1, 0, false, TRAVEL],        // PALANQUE: punch to the body
+    q2: ['G_Uppercut', 0.3, 0.59, 0.7, 1.2, 0, false, TRAVEL],             // then the fist up high
   },
   trump: {
     ...MIXAMO_ATTACKS,
@@ -1075,6 +1085,7 @@ function rawPose(f, g, T) {
       return STANCE;
   }
 }
+
 
 
 
