@@ -297,6 +297,17 @@ const CLIP_ATTACKS = {
     special: [UJ, 1.5, 1.98, 2.06, 2.45, 0, false, TRAVEL],               // TELA AZUL: long lunging straight
     super: ['Magic_Attack_2H', 0.3, 1.4, 1.5, 2.1, 0, false, TRAVEL],     // BUG NO SISTEMA!
   },
+  // Jorge (rock and capoeira): the Mixamo capoeira pack. Times where the foot is highest.
+  jorge: {
+    ...MIXAMO_ATTACKS,
+    lk: ['Bencao', 0.25, 0.55, 0.65, 1.3, 0, false, TRAVEL],                // BÊNÇÃO: push kick
+    hk: ['Queshada_1', 1.75, 2.05, 2.15, 2.6, 0, false, TRAVEL],            // QUEIXADA
+    tc: ['Meia_Lua_De_Compasso', 0.5, 1.18, 1.28, 1.73, 0, false, TRAVEL],  // MEIA-LUA DE COMPASSO (launches)
+    tc2: ['Chapeu_De_Couro', 0.4, 1.5, 1.6, 2.2, 0, false, TRAVEL],         // CHAPÉU DE COURO
+    tc3: ['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6, 0, false, TRAVEL],    // RABO DE ARRAIA
+    sp2: ['Flip_Kick_Back', 0.5, 0.95, 1.1, 1.9, 0, false, TRAVEL],         // AÚ BATIDO: kick into a back flip
+    sp3: ['Flip_Kick_Front', 0.4, 1.25, 1.45, 1.55, 0, false, TRAVEL],      // STAGE DIVE: front flip onto the opponent
+  },
   lula: {
     ...MIXAMO_ATTACKS,
     sp2: UPPERCUT,                                                       // PICANHA NO ALTO
@@ -501,6 +512,14 @@ function maxPose(f, m) {
     // TELA AZUL DA MORTE: both hands up for the whole crash.
     return attackPose({ ...f, mv: 'super' }, m, 0);
   }
+  if (f.char === 'jorge') {
+    // SHOW DE ROCK: plays the guitar through the four chords, then raises it over his head and
+    // smashes it on the floor (Mixamo "Standing 2H Magic Attack": both arms up, then down).
+    const smashAt = m.startup + m.active + 16;
+    if (t < smashAt - 14) return { ...CLIP, clip: 'Guitar_Playing', clipTime: 0.3 + (t / 60) * 1.2, lockXZ: true, hand: 'guitarra', blend: 0.12 };
+    const time = t < smashAt ? k(0.5, 1.0, (t - smashAt + 14) / 14) : k(1.0, 2.1, (t - smashAt) / Math.max(1, total - smashAt));
+    return { ...CLIP, clip: 'Magic_Attack_2H', clipTime: time, lockXZ: true, hand: t < smashAt ? 'guitarra' : null, key: 'max:smash', blend: 0.1 };
+  }
   if (f.char === 'lula') {
     // FAZ O L GIGANTE: the FAZ O L! gesture on the max's timing, held longer to the camera.
     const P = attackPose({ ...f, mv: 'super' }, m, 0);
@@ -546,6 +565,22 @@ function specialPose(f, m) {
   }
   if (f.char === 'hallsmonster' && f.mv === 'special') return attackPose(f, m, 0); // TRUFADA
   if (f.char === 'gustavo' && f.mv === 'special') return attackPose(f, m, 0); // PEDALADA
+  if (f.char === 'jorge' && f.mv === 'special') {
+    // POWER CHORD: Mixamo "Guitar Playing" (the guitar drawn in his hands); the chord rings on
+    // the frame the wave leaves.
+    const k = (a, b, x) => a + (b - a) * clamp01(x);
+    const at = m.projectile.at;
+    const time = t < at ? k(0.2, 0.9, t / at) : k(0.9, 1.7, (t - at) / m.recovery);
+    return { ...CLIP, clip: 'Guitar_Playing', clipTime: time, lockXZ: true, hand: t < at + m.recovery - 4 ? 'guitarra' : null, blend: 0.1 };
+  }
+  if (f.char === 'jorge' && f.mv === 'super') {
+    // PARAFUSO INFERNAL: meia-lua de frente, chapa, then the parafuso (a jumping spin kick).
+    const total = m.startup + m.active + m.recovery;
+    const starts = m.hits.map((h) => m.startup + h);
+    const s = segmentOf(t, starts);
+    const clips = [['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6], ['Chapa_2', 0.2, 0.55, 0.65, 1.2], MA.jumpSpin];
+    return segment(t, starts, m.win, total, s, clips[s]);
+  }
   // Arthur (ELÁSTICO, VOADORA!) and KaZaA (TELA AZUL, BUG NO SISTEMA!): plain clips.
   if (f.char === 'arthur' || f.char === 'kazaa') return attackPose(f, m, 0);
   if (f.char === 'gustavo' && f.mv === 'super') {
@@ -657,6 +692,8 @@ const IDLES = {
   gustavo: ['Bouncing_Fight_Idle', 2.95, 0.9], // light on his feet, like a footballer
   arthur: ['Bouncing_Fight_Idle', 2.95, 1.05], // a kid: bouncier still
   kazaa: ['KZ_Fight_Idle', 2.36], // his own Mixamo "Fight Idle" (sent by the player)
+  // A capoeira ginga (not Davidson's): only its upright part (the rest dives low, like a duck).
+  jorge: { clip: 'Ginga_Variation_2', from: 1.6, to: 2.4, period: 1.8 },
 };
 // The stances used before (kept in the game files so switching back is one line).
 export const PREVIOUS_IDLES = {
@@ -760,6 +797,7 @@ const TAUNTS = {
   flash: ['MO_taunt_mock_bow', 0.3, 3.0], genildo: ['Taunt_Boxing', 0.05, 1.6], gustavo: ['Taunt_Arms_Back', 0.1, 3.1],
   anderon: ['MO_point_at_opponent', 0.2, 2.6], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
   arthur: ['Taunt_Arms_Back', 0.1, 3.1], kazaa: ['MO_point_at_opponent', 0.2, 2.6],
+  jorge: ['MO_cheer_arms_raised', 0.2, 3.0], // arms up to the crowd, like at a show
 };
 
 // Emotes from the Motifect "Emotes & Social" pack (MO_*): [clip, duration s, loop]. A loop
@@ -777,7 +815,7 @@ const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump, gustavo
 // Losing on time.
 const LOSES = {
   hotmonster: MO.stomp, trump: MO.stomp, genildo: MO.slump, hgl: MO.slump, davidson: MO.slump, lula: MO.slump,
-  anderon: MO.facepalm, hallsmonster: MO.facepalm, gustavo: MO.stomp, arthur: MO.stomp, kazaa: MO.facepalm,
+  anderon: MO.facepalm, hallsmonster: MO.facepalm, gustavo: MO.stomp, arthur: MO.stomp, kazaa: MO.facepalm, jorge: MO.slump,
 };
 function emotePose([clip, dur, loop], secs) {
   return { ...CLIP, clip, clipTime: loop ? secs % (dur - 0.05) : Math.min(dur - 0.05, secs), lockXZ: true };
@@ -834,6 +872,8 @@ function rawPose(f, g, T) {
         if (f.char === 'trump') return { ...CLIP, clip: 'fold_arms', clipTime: TRUMP_FOLD[0] + (secs % (TRUMP_FOLD[1] - TRUMP_FOLD[0])), lockXZ: true };
         // Anderson makes the "on the phone" gesture (no phone in his hand).
         if (f.char === 'anderon') return { ...CLIP, clip: 'make_a_call_02', clipTime: 6.4 + 1.6 * (1 - Math.abs(((secs / 1.2) % 2) - 1)) };
+        // Jorge arrives playing a riff on his guitar.
+        if (f.char === 'jorge') return { ...CLIP, clip: 'Guitar_Playing', clipTime: 0.2 + (secs % 4.5), lockXZ: true, hand: 'guitarra' };
         const intro = INTROS[f.char];
         if (intro) return emotePose(intro, secs);
         // Flash shows off with push-ups, then springs up into his stance.
@@ -888,6 +928,14 @@ function rawPose(f, g, T) {
       if (f.mv === 'taunt') {
         const [clip, a, b] = TAUNTS[f.char] || TAUNTS.flash;
         return { ...CLIP, clip, clipTime: a + (b - a) * clamp01(t / m.startup), lockXZ: true, blend: 0.12 };
+      }
+      // STAGE DIVE (Jorge): the front flip turns him round as he lands; turned back to face the
+      // opponent (the clip's own facing, measured, taken out).
+      if (f.char === 'jorge' && f.mv === 'sp3') {
+        const P = attackPose(f, m, T);
+        const ct = P.clipTime;
+        const turn = ct <= 1.2 ? 0 : ct >= 1.6 ? 2.11 : lerp(0, 2.11, (ct - 1.2) / 0.4);
+        return { ...P, clipYaw: -turn };
       }
       // TIRO BAIXO (Genildo): the pistol shot of his special, bent over to aim at the feet.
       if (f.char === 'genildo' && f.mv === 'sp3') {
@@ -953,6 +1001,8 @@ function rawPose(f, g, T) {
       if (f.char === 'trump') return { ...CLIP, clip: 'laugh_01', clipTime: TRUMP_LAUGH[0] + ((t / 60) % (TRUMP_LAUGH[1] - TRUMP_LAUGH[0])), lockXZ: true, blend: 0.3 };
       // Anderson calls home to tell about the win.
       if (f.char === 'anderon') return { ...CLIP, clip: 'make_a_call_02', clipTime: 3.6 + Math.min(11, t / 60), blend: 0.3 };
+      // Jorge: a capoeira cartwheel (Mixamo "Au To Role"), then arms up to the crowd.
+      if (f.char === 'jorge') return t / 60 < 3.9 ? { ...CLIP, clip: 'Au_To_Role', clipTime: t / 60, lockXZ: true, blend: 0.3 } : { ...emotePose(MO.cheer, t / 60 - 3.9), blend: 0.3 };
       if (WINS[f.char]) return { ...emotePose(WINS[f.char], t / 60), blend: 0.3 };
       return { ...CLIP, clip: 'dance_03', clipTime: (t / 60) % 12.7 };
     case 'lose':

@@ -81,7 +81,7 @@ export class Cpu {
     // that connected for the harder CPUs.
     const maxMv = CHARACTERS[me.char].moves.max;
     if (maxMv && me.meter >= 3000 && (me.char === 'flash' ? dist < 2800 : me.char === 'arthur' ? dist < 3500 : me.char === 'lula' ? o.y === 0
-      : me.char === 'anderon' ? dist < 2300 : me.char === 'kazaa' ? dist < 2500 : true)) {
+      : me.char === 'anderon' ? dist < 2300 : me.char === 'kazaa' ? dist < 2500 : me.char === 'jorge' ? dist < 3800 : true)) {
       if (lv > 0.5 && dist < 1500 && r < 0.3) { this.plan([LP | HP, ...new Array(16).fill(0), SUP | HP], 0, 18 - Math.round(lv * 8)); return; }
       if (r < 0.5) { this.plan([SUP | HP, 0], 0, 20); return; }
     }
@@ -90,7 +90,7 @@ export class Cpu {
       this.plan([LP | HP, ...new Array(16).fill(0), SUP], 0, 18 - Math.round(lv * 8));
       return;
     }
-    if (me.meter >= 1000 && (me.char === 'anderon' || me.char === 'davidson' ? me.hp < me.maxHp * 0.75 : me.char === 'trump' ? dist < 2300 : me.char === 'lula' ? dist < 1500 : me.char === 'arthur' ? dist < 2200 : me.char === 'kazaa' ? dist < 2500 : me.char !== 'hotmonster' || dist < 3000) && r < 0.5) {
+    if (me.meter >= 1000 && (me.char === 'anderon' || me.char === 'davidson' ? me.hp < me.maxHp * 0.75 : me.char === 'trump' ? dist < 2300 : me.char === 'lula' ? dist < 1500 : me.char === 'arthur' ? dist < 2200 : me.char === 'kazaa' ? dist < 2500 : me.char === 'jorge' ? dist < 1900 : me.char !== 'hotmonster' || dist < 3000) && r < 0.5) {
       this.plan([SUP, 0], 0, 20);
       return;
     }

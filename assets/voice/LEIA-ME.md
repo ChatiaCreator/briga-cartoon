@@ -29,6 +29,7 @@ aparelho (escolhida em Opções → LOCUTOR) para o resto.
 | `venceu-arthur.mp3` | "Arthur ganhou!" |
 | `super-kazaa.mp3` | "Bug no sistema!" |
 | `venceu-kazaa.mp3` | a vitória do KaZaA |
+| `venceu-jorge.mp3` | a vitória do Jorge |
 | `perdeu-<lutador>.mp3` | fala de quem perdeu, depois da vitória do outro (opcional; hoje só `perdeu-kazaa.mp3`) |
 | `maximo-<lutador>.mp3` | fala do SUPER MÁXIMO (opcional; sem ela o narrador fala "Super máximo!" e o nome do golpe). Todos os lutadores têm um |
 | `vs-<lutador1>-<lutador2>.mp3` | "<lutador 1> contra <lutador 2>!" (opcional) |

@@ -24,9 +24,9 @@ attachKeyboard();
 const touch = initTouch({ onPause: () => openPause() });
 // SUPER MÁXIMO (SUPER + SOCO+ with the three levels full): name and announcer line of each fighter.
 const MAX_NAMES = { hotmonster: 'TEMPESTADE DE RAÇÃO!', flash: 'GARRA ENERGY MÁXIMO!', lula: 'FAZ O L GIGANTE!', hallsmonster: 'CAIXA DE BOMBONS!', gustavo: 'CHUTE A GOL!', arthur: 'HAT-TRICK!',
-  genildo: 'OPERAÇÃO POLICIAL!', anderon: 'LIGAÇÃO DE VÍDEO!', hgl: 'OFICINA COMPLETA!', davidson: 'NUVEM DE FUMAÇA!', trump: 'MURO NA FRONTEIRA!', kazaa: 'TELA AZUL DA MORTE!' };
+  genildo: 'OPERAÇÃO POLICIAL!', anderon: 'LIGAÇÃO DE VÍDEO!', hgl: 'OFICINA COMPLETA!', davidson: 'NUVEM DE FUMAÇA!', trump: 'MURO NA FRONTEIRA!', kazaa: 'TELA AZUL DA MORTE!', jorge: 'SHOW DE ROCK!' };
 const MAX_LINES = { hotmonster: 'Tempestade de ração!', flash: 'Garra Energy máximo!', lula: 'Faz o L gigante!', hallsmonster: 'Caixa de bombons!', gustavo: 'Chute a gol!', arthur: 'Hat-trick!',
-  genildo: 'Operação policial!', anderon: 'Ligação de vídeo!', hgl: 'Oficina completa!', davidson: 'Nuvem de fumaça!', trump: 'Muro na fronteira!', kazaa: 'Tela azul da morte!' };
+  genildo: 'Operação policial!', anderon: 'Ligação de vídeo!', hgl: 'Oficina completa!', davidson: 'Nuvem de fumaça!', trump: 'Muro na fronteira!', kazaa: 'Tela azul da morte!', jorge: 'Show de rock!' };
 const MAX_DESCR = {
   hotmonster: 'uma tempestade de sacos de ração cai pela arena toda',
   flash: 'três investidas relâmpago seguidas, a última derruba longe',
@@ -40,8 +40,9 @@ const MAX_DESCR = {
   davidson: 'some numa nuvem de fumaça e reaparece atrás do adversário com uma CHAPA (defenda para o outro lado)',
   trump: 'um muro cai do céu em cima do adversário, onde ele estiver (só escapa saindo de baixo)',
   kazaa: 'a tela trava em azul e o adversário dá erro cinco vezes; cada erro rouba vida',
+  jorge: 'um paredão de caixas de som sobe atrás dele e quatro acordes soltam uma onda gigante pela arena; no fim ele quebra a guitarra no chão',
 };
-const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!', gustavo: 'BICUDA!', arthur: 'VOADORA!', kazaa: 'BUG NO SISTEMA!' };
+const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!', gustavo: 'BICUDA!', arthur: 'VOADORA!', kazaa: 'BUG NO SISTEMA!', jorge: 'PARAFUSO INFERNAL!' };
 const canFull = !!document.documentElement.requestFullscreen;
 if (canFull) {
   $('fullBtn').classList.remove('hidden');
@@ -80,6 +81,7 @@ const DESCR = {
   gustavo: 'Jogador de futebol, briga com os pés. Especial: PEDALADA, chute giratório que avança e derruba. Super: BICUDA!, chuta uma bola com toda a força no adversário e derruba. Combo GOLAÇO: CHUTE, CHUTE, CHUTE+ (lança). 2ª sequência: SOCO+ → CHUTE+ (CHUTÃO, derruba).',
   hallsmonster: 'Especial: TRUFADA, um soco pesado com um passo à frente que derruba. Super: CHOCOLATE DA CACAU SHOW!, arremessa um bombom gigante que atravessa a arena e derruba. Combo: SOCO, SOCO, SOCO+.',
   arthur: 'Garoto craque da camisa 9, pequeno e rápido. Especial: ELÁSTICO, chute giratório com pulo que avança e derruba. Super: VOADORA!, atravessa a arena voando com os pés na frente e arremessa o adversário longe. Combo TABELINHA: SOCO, SOCO, CHUTE+ (lança). 2ª sequência: SOCO+ → CHUTE+ (LANÇAMENTO, derruba).',
+  jorge: 'Roqueiro hardcore e capoeirista, rápido e acrobático. Especial: POWER CHORD, bate na guitarra e solta uma onda de som que atravessa a arena. Super: PARAFUSO INFERNAL!, três chutes de capoeira seguidos com rastro de fogo, o último arremessa longe. Combo RODA PUNK: CHUTE, CHUTE+ (MEIA-LUA DE COMPASSO, lança). 2ª sequência: SOCO+ → CHUTE+ (CHAPÉU DE COURO, derruba).',
   kazaa: 'O criador do jogo. Especial: TELA AZUL, um direto longo que avança e derruba. Super: BUG NO SISTEMA!, faz o adversário dar erro de longe e rouba a vida dele: KaZaA recupera o que tirou. Combo CTRL+ALT+DEL: SOCO, SOCO, SOCO+. 2ª sequência: SOCO+ → CHUTE+ (REINICIAR, derruba).',
   lula: 'BOSS. Mais vida, pesado e forte. Especial: PICANHA, um direto pesado com um passo à frente que derruba. Super: FAZ O L!, faz o L com a mão e solta uma onda verde e amarela em volta dele, arremessando quem estiver perto (até atrás dele). Combo: SOCO, SOCO, SOCO+.',
 };
@@ -519,6 +521,7 @@ function handleEvents(events) {
         else if (f.char === 'gustavo' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 420); announce('Bateu de bico!', 'super-gustavo'); }
         else if (f.char === 'arthur' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Voadora!', 'super-arthur'); }
         else if (f.char === 'kazaa' && ev.mv === 'super') { sfx('power'); announce('Bug no sistema!', 'super-kazaa'); }
+        else if (f.char === 'jorge' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Parafuso infernal!', 'super-jorge'); }
         else if (f.char === 'lula' && ev.mv === 'super') { sfx('power'); announce('Faz o L!', 'super-lula'); }
         else if (f.char === 'trump' && ev.mv === 'super') { sfx('power'); announce('Você está demitido!', 'super-trump'); }
         else if (f.char === 'hgl' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('spin'), 500); announce('Chave de fenda!', 'super-hgl'); }
@@ -717,6 +720,7 @@ const PORTRAIT_FILES = {
   gustavo: 'assets/portraits/gustavo.webp',
   arthur: 'assets/portraits/arthur.webp',
   kazaa: 'assets/portraits/kazaa.webp',
+  jorge: 'assets/portraits/jorge.webp',
 };
 
 async function makePortraits() {

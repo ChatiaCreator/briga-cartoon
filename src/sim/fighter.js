@@ -467,6 +467,11 @@ function stepAttack(f, dir, o, g) {
   if (m.glitch && (f.sf === m.startup || (m.hits && f.sf > m.startup && m.hits.includes(f.sf - m.startup)))) g.events.push({ t: 'glitch', f: f.id, x: f.x, dir: f.facing });
   // TELA AZUL DA MORTE (KaZaA's SUPER MÁXIMO): the screen "crashes" (drawn by main.js).
   if (m.bsod && f.sf === m.startup) g.events.push({ t: 'bsod', f: f.id });
+  // Jorge's guitar: rings of sound on every chord (big: the SHOW DE ROCK wave across the stage),
+  // the wall of amplifiers rising behind him, and the guitar smashed at the end (render only).
+  if (m.riff && (f.sf === m.startup || (m.hits && f.sf > m.startup && m.hits.includes(f.sf - m.startup)))) g.events.push({ t: 'riff', f: f.id, x: f.x, dir: f.facing, big: m.riff === 'big' });
+  if (m.amp && f.sf === 1) g.events.push({ t: 'amp', f: f.id, x: f.x, dir: f.facing });
+  if (m.amp && f.sf === m.startup + m.active + 16) g.events.push({ t: 'smash', f: f.id, x: f.x + 500 * f.facing });
   // NUVEM DE FUMAÇA (Davidson's SUPER MÁXIMO): vanishes in smoke and comes back out behind the
   // opponent (in front if they are against the wall), turned to face them.
   if (m.vanish && o) {

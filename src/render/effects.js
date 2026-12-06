@@ -170,6 +170,10 @@ export class Effects {
     this.tracerMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     this.tracerGeo = new THREE.PlaneGeometry(1.0, 0.07);
 
+    // Jorge's electric guitar (body at the origin, neck along +X, strings facing +Z).
+    this.guitars = [this.makeGuitar(), this.makeGuitar()];
+    for (const gt of this.guitars) { gt.visible = false; scene.add(gt); }
+
     // Kibble pieces scattered on the ground.
     this.kibbleGeo = new THREE.DodecahedronGeometry(0.05, 0);
     this.kibbleMat = new THREE.MeshToonMaterial({ color: 0x7a4419 });
@@ -374,6 +378,14 @@ export class Effects {
       }
       const win = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.43), new THREE.MeshBasicMaterial({ map: this.popupTex, transparent: true, side: THREE.DoubleSide }));
       g.add(win);
+    } else if (kind === 'acorde') {
+      if (!this.riffTex) this.riffTex = [ringTexture('rgba(190,80,255,0.95)'), ringTexture('rgba(60,220,255,0.95)')];
+      for (let i = 0; i < 3; i++) {
+        const ring = new THREE.Mesh(new THREE.PlaneGeometry(0.55 + i * 0.18, 0.9 + i * 0.28),
+          new THREE.MeshBasicMaterial({ map: this.riffTex[i % 2], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+        ring.position.x = -i * 0.14;
+        g.add(ring);
+      }
     } else if (kind === 'pneu') {
       const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.09, 10, 24), toon(0x1d1d22));
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 16).rotateX(Math.PI / 2), toon(0xb9c0cc));
@@ -406,6 +418,83 @@ export class Effects {
       g.add(wall, top);
     }
     return g;
+  }
+
+  makeGuitar() {
+    const toon = (c) => new THREE.MeshToonMaterial({ color: c });
+    const g = new THREE.Group();
+    const red = toon(0xd11a2a), black = toon(0x161616), wood = toon(0x8a5a2b), white = toon(0xf2f2f2), steel = toon(0xcfd4dc);
+    // Body: two rounded lobes, a pickguard and two pickups.
+    const disc = (r, x, mat, z = 0, t = 0.05) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, t, 20).rotateX(Math.PI / 2), mat); m.position.set(x, 0, z); return m; };
+    g.add(disc(0.15, -0.06, red), disc(0.12, 0.08, red));
+    g.add(disc(0.07, 0.0, white, 0.027, 0.006));
+    for (const x of [-0.05, 0.05]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.09, 0.012), black); p.position.set(x, 0, 0.03); g.add(p); }
+    // Neck, frets and the headstock.
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.045, 0.025), wood);
+    neck.position.set(0.42, 0, 0.012);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.025), black);
+    head.position.set(0.71, 0.01, 0.012); head.rotation.z = 0.12;
+    g.add(neck, head);
+    // Strings from the bridge to the headstock.
+    for (const y of [-0.012, 0, 0.012]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.003, 0.003), steel); st.position.set(0.28, y, 0.03); g.add(st); }
+    g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+    return g;
+  }
+
+  // POWER CHORD and SHOW DE ROCK (Jorge): purple and cyan rings of sound out of the guitar.
+  riff(x, dir, big = false) {
+    if (!this.riffTex) this.riffTex = [ringTexture('rgba(190,80,255,0.95)'), ringTexture('rgba(60,220,255,0.95)')];
+    const n = big ? 4 : 3;
+    for (let i = 0; i < n; i++) {
+      const at = new THREE.Vector3(x / 1000 + dir * (0.5 + i * 0.25), big ? 1.2 : 1.1, 0.5);
+      this.sprite(this.riffTex[i % 2], at, (big ? 0.8 : 0.5) + i * 0.12, (big ? 0.5 : 0.35) + i * 0.05,
+        { grow: big ? 2.8 : 2.2, additive: true, aspect: 0.6, vel: new THREE.Vector3(dir * (big ? 7 : 3), 0, 0) });
+    }
+    if (big) for (const dx of [0.8, 2, 3.2]) this.dust(x + dir * dx * 1000);
+  }
+
+  // SHOW DE ROCK: a wall of amplifiers rises out of the floor behind him, throbs, and sinks back.
+  amp(x, dir) {
+    const toon = (c) => new THREE.MeshToonMaterial({ color: c });
+    const cab = toon(0x1a1a1e), grill = toon(0x3a3a44), cone = toon(0x101012), logo = toon(0xd11a2a);
+    const wall = new THREE.Group();
+    for (let col = -1; col <= 1; col++) for (let row = 0; row < 2; row++) {
+      const box = new THREE.Group();
+      box.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.4), cab));
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.54), grill);
+      front.position.z = 0.201;
+      box.add(front);
+      for (const [cx, cy] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]]) {
+        const c = new THREE.Mesh(new THREE.CircleGeometry(0.1, 16), cone);
+        c.position.set(cx, cy, 0.203);
+        box.add(c);
+      }
+      const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.04), logo);
+      badge.position.set(0, 0.29, 0.204);
+      box.add(badge);
+      box.position.set(col * 0.64, 0.31 + row * 0.64, 0);
+      box.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+      wall.add(box);
+    }
+    wall.position.set(x / 1000 - dir * 1.1, -1.3, -0.8);
+    this.scene.add(wall);
+    (this.amps ||= []).push({ obj: wall, age: 0 });
+    this.dust(x - dir * 1100);
+  }
+
+  // The guitar smashed on the floor: splinters, sparks and a big "CRÁS!".
+  smash(x) {
+    if (!this.smashTex) this.smashTex = burstTexture('CRÁS!', '#ff5252', '#1b1b1b');
+    this.sprite(this.smashTex, new THREE.Vector3(x / 1000, 0.9, 0.6), 1.4, 0.6, { grow: 1.3, rot: (Math.random() - 0.5) * 0.4 });
+    this.sparks(x, 300);
+    const mats = [new THREE.MeshToonMaterial({ color: 0xd11a2a }), new THREE.MeshToonMaterial({ color: 0x8a5a2b }), new THREE.MeshToonMaterial({ color: 0x161616 })];
+    for (let i = 0; i < 18; i++) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.04 + Math.random() * 0.08, 0.02, 0.03 + Math.random() * 0.05), mats[i % 3]);
+      m.position.set(x / 1000, 0.25, (Math.random() - 0.3) * 0.6);
+      this.scene.add(m);
+      this.kibble.push({ obj: m, age: 0, life: 2.5 + Math.random(),
+        vel: new THREE.Vector3((Math.random() - 0.5) * 4, 1.5 + Math.random() * 3, (Math.random() - 0.5) * 2) });
+    }
   }
 
   // DISCURSO (Lula): rings of sound out of the mouth, in front of him.
@@ -474,6 +563,7 @@ export class Effects {
         else if (p.kind === 'screwdriver') { m = new THREE.Group(); const s = this.makeScrewdriver(); s.scale.setScalar(2.2); s.position.y = -0.3; m.add(s); }
         else if (p.kind === 'chave' || p.kind === 'martelo') { m = new THREE.Group(); const s = this.makeTool(p.kind); s.scale.setScalar(1.8); s.position.y = -0.1; m.add(s); }
         else if (p.kind === 'pneu' || p.kind === 'golfe' || p.kind === 'goma' || p.kind === 'popup') m = this.makeTool(p.kind);
+        else if (p.kind === 'acorde') { m = this.makeTool('acorde'); if (p.vx < 0) m.rotation.y = Math.PI; }
         else if (p.kind === 'algema' || p.kind === 'muro') { m = this.makeTool(p.kind); if (p.kind === 'algema') m.scale.setScalar(1.6); }
         else m = this.makeBag();
         this.scene.add(m);
@@ -494,6 +584,9 @@ export class Effects {
         m.position.y += Math.sin(p.age / 6) * 0.04;
         m.rotation.y = Math.sin(p.age / 20) * 0.25;
         if (this.pixTex && Math.random() < 0.15) this.sprite(this.pixTex[Math.floor(Math.random() * 3)], m.position.clone(), 0.12, 0.3, { vel: new THREE.Vector3((Math.random() - 0.5) * 2, Math.random(), 0) });
+      } else if (p.kind === 'acorde') {
+        // The rings throb as the wave travels.
+        m.children.forEach((r, i) => r.scale.setScalar(1 + 0.12 * Math.sin(p.age / 3 + i * 1.3)));
       } else if (p.kind === 'golfe' || p.kind === 'goma') {
         m.rotation.z -= dt * 18 * Math.sign(p.vx || 1);
       } else if (p.kind === 'pneu') {
@@ -527,6 +620,7 @@ export class Effects {
     this.handChoc.visible = false;
     this.handBall.visible = false;
     this.joint.visible = false;
+    for (const gt of this.guitars) gt.visible = false;
     this.emberGlow.visible = false;
     this.lighter.visible = false;
     for (let i = 0; i < chars.length; i++) {
@@ -579,6 +673,20 @@ export class Effects {
         }
         continue;
       }
+      if (what === 'guitarra') {
+        // Shown to the camera (a side-on guitar would be a thin line): body under the strumming
+        // hand, neck raised towards the opponent.
+        const gt = this.guitars[i];
+        const dir = Math.sign(c.mdir(0, 0, 1).x) || 1;
+        const along = new THREE.Vector3(0.88 * dir, 0.47, 0).normalize();
+        const front = new THREE.Vector3(0, 0, 1);
+        const up = new THREE.Vector3().crossVectors(front, along);
+        gt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, up, front));
+        gt.position.copy(pos).addScaledVector(along, -0.04);
+        gt.position.z += 0.12;
+        gt.visible = true;
+        continue;
+      }
       if (what === 'bola') {
         // Held in both hands, in front of the chest.
         const l = c.b.LeftHand.getWorldPosition(new THREE.Vector3()), r = c.b.RightHand.getWorldPosition(new THREE.Vector3());
@@ -620,6 +728,17 @@ export class Effects {
   }
 
   update(dt) {
+    if (this.amps?.length) {
+      this.amps = this.amps.filter((a) => {
+        a.age += dt;
+        if (a.age >= 2.4) { this.scene.remove(a.obj); return false; }
+        const up = Math.min(1, a.age / 0.35), down = Math.max(0, (a.age - 2.0) / 0.4);
+        a.obj.position.y = -1.3 + 1.3 * up - 1.3 * down;
+        const beat = a.age > 0.55 && a.age < 1.9 ? 1 + 0.035 * Math.abs(Math.sin(a.age * 9)) : 1;
+        a.obj.scale.set(beat, beat, 1);
+        return true;
+      });
+    }
     if (this.fallen?.length) {
       this.fallen = this.fallen.filter((w) => {
         w.age += dt;
@@ -655,7 +774,7 @@ export class Effects {
     const kk = [];
     for (const p of this.kibble) {
       p.age += dt;
-      if (p.age > p.life) { this.scene.remove(p.obj); continue; }
+      if (p.age > p.life) { this.scene.remove(p.obj); if (p.obj.geometry !== this.kibbleGeo) p.obj.geometry.dispose(); continue; }
       if (p.obj.position.y > 0.05 || p.vel.y > 0) {
         p.vel.y -= 12 * dt;
         p.obj.position.addScaledVector(p.vel, dt);

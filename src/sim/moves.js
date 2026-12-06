@@ -482,6 +482,51 @@ CHARACTERS.kazaa = {
   },
 };
 
+// Jorge: a hardcore rock musician who fights with acrobatic capoeira (aú, queixada, bênção, meia-lua
+// de compasso). His guitar is a weapon: POWER CHORD throws a wave of sound, and the SHOW DE ROCK
+// brings a wall of amplifiers.
+CHARACTERS.jorge = {
+  name: 'Jorge',
+  mixamo: true, // rigged by Mixamo's auto-rigger
+  hp: 1000, walk: 44, back: 35, jumpVy: 212, jumpVx: 46, gravity: 11,
+  model: 'assets/models/jorge.glb',
+  combo: 'RODA PUNK',
+  targets: [{ from: 'lk', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  moves: {
+    ...normals,
+    // BÊNÇÃO: a push kick to the chest.
+    lk: { ...normals.lk, startup: 6, push: 170, box: [150, 600, 850, 1150] },
+    // QUEIXADA: a wide outside kick to the head.
+    hk: { ...normals.hk, startup: 10, box: [150, 950, 950, 1550] },
+    // Finisher of CHUTE, CHUTE+ ("RODA PUNK"): MEIA-LUA DE COMPASSO, a hand on the floor and the
+    // heel swung round, which launches.
+    tc: { rank: 2, startup: 12, active: 5, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 150, height: 'mid',
+      box: [100, 700, 950, 1700], launch: 155, jc: true },
+    tc2: tc2({ startup: 14, dmg: 105, box: [80, 600, 950, 1500], name: 'CHAPÉU DE COURO' }), // spinning kick
+    tc3: tc3('RABO DE ARRAIA'), // rising crescent kick out of the crouch
+    // Special "POWER CHORD": strikes the guitar and a wave of sound flies across the stage.
+    special: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 85, hitstun: 22, blockstun: 14, push: 180, height: 'mid', chip: 10,
+      riff: true, projectile: { at: 16, dx: 450, y: 1150, vx: 115, vy: 0, g: 0, kind: 'acorde' } },
+    sp2: rising('AÚ BATIDO', { startup: 7, box: [40, 900, 700, 2200], fly: [130, 40] }), // kick into a back flip
+    // STAGE DIVE: a front flip that lands on the opponent. Hits high: block it standing.
+    sp3: { rank: 3, startup: 22, active: 6, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 200, height: 'high', chip: 10,
+      box: [100, 500, 1000, 1800], travel: [2, 26, 40], kd: true, name: 'STAGE DIVE' },
+    // Super "PARAFUSO INFERNAL": three capoeira kicks in a row (meia-lua de frente, chapa,
+    // parafuso) with a trail of fire, moving in; the last throws far.
+    super: { rank: 4, startup: 12, active: 50, recovery: 30, dmg: 75, hitstun: 36, blockstun: 18, push: 120, height: 'mid', chip: 15,
+      box: [100, 600, 1000, 1700], hits: [0, 20, 40], win: 10, travel: [0, 60, 18], invuln: 18,
+      pop: 125, finish: { dmg: 120, kd: true, fly: [150, 80] } },
+    // SUPER MÁXIMO "SHOW DE ROCK": a wall of amplifiers rises behind him and four chords blast a
+    // giant wave of sound across the stage, high enough to catch a jump; then he smashes the
+    // guitar on the floor.
+    max: { rank: 4, startup: 34, active: 44, recovery: 40, dmg: 80, hitstun: 30, blockstun: 16, push: 60, height: 'mid', chip: 15,
+      box: [100, 0, 4200, 2600], hits: [0, 14, 28, 40], win: 4, invuln: 36, riff: 'big', amp: true,
+      pop: 125, finish: { dmg: 170, kd: true, fly: [150, 80] } },
+    // AGARRÃO "TESOURA": catches the opponent between his legs and takes them down in front.
+    throw: grab(125, { kind: 'front', name: 'TESOURA', hold: 640, land: 50, after: 32 }),
+  },
+};
+
 // The look a fighter is drawn with: its own, or one of its skins (unknown ids fall back to its own).
 export function lookOf(char, skin) {
   const c = CHARACTERS[char];

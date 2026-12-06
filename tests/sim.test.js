@@ -884,7 +884,7 @@ test('SUPER MÁXIMO: SUPER + SOCO+ with three levels spends them all; alone or s
 
 test('SUPER MÁXIMO of each fighter: about 350 damage from mid range, knocks down (rain excepted)', () => {
   const expect = { hotmonster: [330, 400], flash: [330, 380], lula: [350, 350], hallsmonster: [340, 390], gustavo: [320, 370], arthur: [330, 370],
-    genildo: [280, 330], anderon: [230, 230], hgl: [330, 380], davidson: [350, 350], trump: [350, 350], kazaa: [300, 350] };
+    genildo: [280, 330], anderon: [230, 230], hgl: [330, 380], davidson: [350, 350], trump: [350, 350], kazaa: [300, 350], jorge: [320, 380] };
   const single = ['lula', 'anderon', 'davidson', 'trump']; // one big blow
   for (const [char, [lo, hi]] of Object.entries(expect)) {
     const g = createGame([char, 'genildo']);
@@ -1110,4 +1110,36 @@ test('Lula DISCURSO pushes the opponent far; long-range specials (golf ball, POP
     step(g2, [LEFT | LP | HP, 0]); run(g2, 160);
     assert.ok(g2.f[1].hp < hp, `${char}: hits from ${dist / 1000} m`);
   }
+});
+
+test('Jorge: POWER CHORD reaches across the stage, PARAFUSO INFERNAL hits three times, SHOW DE ROCK reaches far', () => {
+  // POWER CHORD: the wave of sound hits from 3.5 m.
+  const g = createGame(['jorge', 'genildo']);
+  toFight(g); g.f[0].x = -1750; g.f[1].x = 1750;
+  const hp = g.f[1].hp;
+  step(g, [LP | HP, 0]);
+  assert.equal(g.f[0].mv, 'special');
+  let riff = false;
+  for (let i = 0; i < 120; i++) { step(g, [0, 0]); if (g.events.some((e) => e.t === 'riff')) riff = true; }
+  assert.ok(riff, 'the chord rings out');
+  assert.ok(g.f[1].hp < hp, `POWER CHORD hits from 3.5 m (${hp - g.f[1].hp})`);
+  // PARAFUSO INFERNAL: three kicks moving in, the last knocks down.
+  const g2 = createGame(['jorge', 'genildo']);
+  toFight(g2); g2.f[0].x = -800; g2.f[1].x = 800; g2.f[0].meter = 1000;
+  const hp2 = g2.f[1].hp;
+  step(g2, [SUP, 0]);
+  let hits = 0, down = false;
+  for (let i = 0; i < 160; i++) { step(g2, [0, 0]); hits += g2.events.filter((e) => e.t === 'hit' && e.f === 1).length; if (['fall', 'down'].includes(g2.f[1].st)) down = true; }
+  assert.equal(hits, 3, 'three kicks');
+  assert.ok(down, 'knocked down');
+  assert.ok(hp2 - g2.f[1].hp >= 220, `super damage ${hp2 - g2.f[1].hp}`);
+  // SHOW DE ROCK: from 3.5 m away; the amplifiers and the smashed guitar are shown.
+  const g3 = createGame(['jorge', 'genildo']);
+  toFight(g3); g3.f[0].x = -1750; g3.f[1].x = 1750; g3.f[0].meter = 3000;
+  const hp3 = g3.f[1].hp;
+  step(g3, [SUP | HP, 0]);
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) { step(g3, [0, 0]); for (const e of g3.events) seen.add(e.t); }
+  assert.ok(hp3 - g3.f[1].hp >= 300, `SHOW DE ROCK from 3.5 m (${hp3 - g3.f[1].hp})`);
+  assert.ok(seen.has('amp') && seen.has('smash') && seen.has('riff'), [...seen].join(','));
 });
