@@ -203,6 +203,9 @@ const CLIP_ATTACKS = {
     jhk: ['Flying_Bicycle_Kick', 0.0, 0.3, 0.45, 0.66, 0, false, AIRCLIP], // bicycle kick in the air
     special: ['Running_Slide', 0.05, 0.3, 0.75, 1.3, 0, false, TRAVEL],   // CARRINHO
     dodge: ['Long_Right_Side_Step', 0.05, 0.4, 0.4, 0.8, 0, false, TRAVEL],
+    // REVISÃO COMPLETA: the cross of "Jab Cross" and the lunging straight of "Boxing", screwdriver in hand.
+    q1: ['G_Jab_Cross', 0.5, 0.71, 0.8, 1.1, 0, false, { ...TRAVEL, hand: 'screwdriver' }],
+    q2: ['Boxing', 0.2, 0.68, 0.78, 1.5, 0, false, { ...TRAVEL, hand: 'screwdriver' }],
   },
   davidson: {
     ...MIXAMO_ATTACKS,
@@ -216,6 +219,8 @@ const CLIP_ATTACKS = {
     tc: ['Chapa_Giratoria', 1.0, 1.76, 1.92, 2.3, 0, false, TRAVEL],
     tc2: MA.jumpSpin,
     special: ['Chapa_Giratoria', 0.9, 1.76, 1.92, 2.3, 0, false, TRAVEL],
+    q1: ['Queshada_1', 1.75, 2.1, 2.2, 2.6, 0, false, TRAVEL],          // MALANDRAGEM: queixada
+    q2: ['Armada', 0.3, 1.22, 1.32, 1.63, 0, false, TRAVEL],            // then the armada
   },
   anderon: {
     ...MIXAMO_ATTACKS,
@@ -272,6 +277,10 @@ const CLIP_ATTACKS = {
     tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // DOCE PANCADA: a big hook
     tc2: MA.spinHeel,
     special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // TRUFADA
+    // PIRULITADA: sword swings from Quaternius' UAL2 (CC0) with a giant lollipop: a forward slash,
+    // then the big blow from above of "Sword Heavy Combo".
+    q1: ['UAL2_Sword_Regular_A', 0.0, 0.25, 0.3, 0.43, -0.7, false, { ...TRAVEL, hand: 'pirulito' }],
+    q2: ['UAL2_Sword_Heavy_Combo', 2.0, 2.65, 2.8, 3.5, 0, false, { ...TRAVEL, hand: 'pirulito' }],
   },
   // Gustavo (footballer): kicks. Double front kick (Mixamo, both kicks), high roundhouse that
   // launches, the strong front kick, and the spinning MMA kick as his special.
@@ -354,6 +363,10 @@ const CLIP_ATTACKS = {
     tc2: MA.mtRound,
     special: [UJ, 1.5, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // TARIFAÇO: long lunging straight
     super: ['laugh_01', 1.6, 2.33, 2.45, 4.0, 0, false, TRAVEL], // laughs, points (arm out at 2.33 s), laughs
+    // NEGOCIAÇÃO: the stiff-armed shove of Motifect "charge forward shoulder", then the backhand of
+    // "shield bash".
+    q1: ['MO_charge_forward_shoulder', 0.5, 1.1, 1.3, 1.8, 0, false, TRAVEL],
+    q2: ['MO_shield_bash', 0.85, 1.2, 1.35, 1.9, 0, false, TRAVEL],
   },
 };
 
@@ -1062,5 +1075,6 @@ function rawPose(f, g, T) {
       return STANCE;
   }
 }
+
 
 

@@ -100,7 +100,26 @@ export class Effects {
     const cardEdge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.004), new THREE.MeshBasicMaterial({ color: 0x1a0a0a }));
     card.add(cardEdge);
     this.cards = [card, card.clone()];
-    for (const prop of [...this.cans, ...this.phones, ...this.cards]) { prop.visible = false; scene.add(prop); }
+    // Hallsmonster's giant lollipop (PIRULITADA): a white stick along +X from the fist and a swirled
+    // candy disc at its end, facing +Z (the camera).
+    const swirl = document.createElement('canvas'); swirl.width = swirl.height = 128;
+    const sx = swirl.getContext('2d');
+    sx.fillStyle = '#fff6fb'; sx.fillRect(0, 0, 128, 128);
+    sx.lineWidth = 11; sx.strokeStyle = '#ff2d8a'; sx.beginPath();
+    for (let a = 0; a < Math.PI * 9; a += 0.05) { const r = a * 2.1; sx.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); }
+    sx.stroke();
+    const candyTex = new THREE.CanvasTexture(swirl); candyTex.colorSpace = THREE.SRGBColorSpace;
+    const lolly = new THREE.Group();
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.42, 8), new THREE.MeshBasicMaterial({ color: 0xf4f1ea }));
+    stick.rotation.z = -Math.PI / 2; stick.position.x = 0.17;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.045, 32), [
+      new THREE.MeshBasicMaterial({ color: 0xff5aa8 }), new THREE.MeshBasicMaterial({ map: candyTex }), new THREE.MeshBasicMaterial({ map: candyTex })]);
+    disc.rotation.x = Math.PI / 2; disc.position.x = 0.5;
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.163, 0.163, 0.03, 32), new THREE.MeshBasicMaterial({ color: 0x3a0a1e }));
+    rim.rotation.x = Math.PI / 2; rim.position.x = 0.5;
+    lolly.add(stick, disc, rim);
+    this.lollies = [lolly, lolly.clone()];
+    for (const prop of [...this.cans, ...this.phones, ...this.cards, ...this.lollies]) { prop.visible = false; scene.add(prop); }
 
     // Davidson's huge joint (along +Y: filter at 0, lit end at the top), the lighter flame and
     // the glow of the tip while he drags.
@@ -638,7 +657,7 @@ export class Effects {
 
   // Match props follow the animated hand, independently for each fighter in a mirror match.
   holdItems(chars, poses) {
-    for (const prop of [...this.handBags, ...this.cans, ...this.phones, ...this.cards]) prop.visible = false;
+    for (const prop of [...this.handBags, ...this.cans, ...this.phones, ...this.cards, ...this.lollies]) prop.visible = false;
     this.gun.visible = false;
     this.screwdriver.visible = false;
     this.handChoc.visible = false;
@@ -740,6 +759,23 @@ export class Effects {
         gt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, up, front));
         gt.position.copy(pos).addScaledVector(blade, 0.62);
         gt.visible = true;
+        continue;
+      }
+      if (what === 'pirulito') {
+        // Swung like a club: the stick out of the thumb side of the right fist (like the guitar's
+        // neck in GUITARRADA), the candy facing the camera.
+        const lo = this.lollies[i];
+        const [ki, kp] = c.knuckles;
+        const blade = ki && kp ? ki.getWorldPosition(new THREE.Vector3()).sub(kp.getWorldPosition(new THREE.Vector3())).normalize()
+          : new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+        const front = new THREE.Vector3(0, 0, 1);
+        front.addScaledVector(blade, -front.dot(blade));
+        if (front.lengthSq() < 1e-4) front.set(1, 0, 0);
+        front.normalize();
+        const up = new THREE.Vector3().crossVectors(front, blade);
+        lo.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(blade, up, front));
+        lo.position.copy(pos).addScaledVector(blade, -0.04);
+        lo.visible = true;
         continue;
       }
       if (what === 'bola') {

@@ -248,9 +248,13 @@ CHARACTERS.hgl = {
   hp: 1000, walk: 40, back: 32, jumpVy: 200, jumpVx: 42, gravity: 11,
   model: 'assets/models/hgl.glb',
   combo: 'CABEÇADA ILEGAL',
-  targets: [{ from: 'lk', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lk', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // REVISÃO COMPLETA (CHUTE+, CHUTE+, CHUTE+): a jab with the screwdriver, then a lunging stab that
+    // knocks down.
+    q1: q1('APERTO', { startup: 9, box: [120, 1100, 900, 1500] }),
+    q2: q2('REVISÃO COMPLETA', { startup: 15, box: [120, 1100, 1050, 1550], travel: [0, 15, 24] }),
     // Finisher of CHUTE, SOCO+: a big headbutt that launches.
     tc: { rank: 2, startup: 10, active: 4, recovery: 22, dmg: 95, hitstun: 0, blockstun: 16, push: 140, height: 'mid', box: [80, 1150, 650, 1750], launch: 150, jc: true, travel: [0, 10, 20] },
     tc2: tc2({ startup: 13, bounce: true, box: [100, 300, 900, 1700] }), // axe kick: smashes down, bounces
@@ -281,9 +285,12 @@ CHARACTERS.davidson = {
   hp: 1000, walk: 40, back: 32, jumpVy: 205, jumpVx: 44, gravity: 11,
   model: 'assets/models/davidson.glb',
   combo: 'GINGA DO DAVIDSON',
-  targets: [{ from: 'lk', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lk', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // MALANDRAGEM (CHUTE+, CHUTE+, CHUTE+): queixada, then the armada that knocks down.
+    q1: q1('QUEIXADA', { startup: 11, box: [120, 900, 950, 1600] }),
+    q2: q2('MALANDRAGEM', { dmg: 115, startup: 20, box: [100, 900, 1050, 1700], travel: [2, 20, 16] }),
     // Finisher of CHUTE, CHUTE+ (ponteira, then a spinning "chapa" that launches).
     tc: { rank: 2, startup: 11, active: 5, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 150, height: 'mid', box: [100, 900, 900, 1700], launch: 155, jc: true },
     tc2: tc2({ startup: 16, dmg: 110, travel: [0, 14, 30] }), // jumping spinning kick
@@ -313,9 +320,12 @@ CHARACTERS.trump = {
   hp: 1250, walk: 32, back: 26, jumpVy: 190, jumpVx: 36, gravity: 12,
   model: 'assets/models/trump.glb',
   combo: 'ACORDO FECHADO',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // NEGOCIAÇÃO (CHUTE+, CHUTE+, CHUTE+): a stiff-armed shove, then a backhand that sends them flying.
+    q1: q1('OMBRADA', { startup: 11, push: 160, box: [100, 900, 900, 1500], travel: [0, 11, 20] }),
+    q2: q2('NEGOCIAÇÃO', { startup: 15, push: 300, box: [100, 1000, 950, 1600], travel: [0, 15, 14] }),
     // Heavier strong punch: slower, hits harder.
     hp: { ...normals.hp, startup: 8, recovery: 16, dmg: 95, push: 230 },
     // Finisher of SOCO, SOCO, SOCO+ ("ACORDO FECHADO"): a lunging haymaker that knocks down.
@@ -348,9 +358,13 @@ CHARACTERS.hallsmonster = {
   model: 'assets/models/hallsmonster.glb',
   mixamo: true, // rigged by Mixamo's auto-rigger
   combo: 'DOCE PANCADA',
-  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // PIRULITADA (CHUTE+, CHUTE+, CHUTE+): two blows with a giant lollipop; the second, from above,
+    // knocks down.
+    q1: q1('PIRULITADA', { startup: 9, box: [120, 900, 1000, 1600] }),
+    q2: q2('PIRULITÃO', { startup: 20, box: [100, 700, 1050, 1900], travel: [2, 20, 16] }),
     // Finisher of SOCO, SOCO, SOCO+ ("DOCE PANCADA"): a big hook that knocks down.
     tc: { rank: 2, startup: 9, active: 4, recovery: 20, dmg: 105, hitstun: 0, blockstun: 16, push: 250, height: 'mid',
       box: [120, 1000, 900, 1550], travel: [0, 9, 26], kd: true },

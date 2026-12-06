@@ -67,6 +67,10 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
   - **Flash, PIRUETA ELÉTRICA:** coice e chute giratório no ar.
   - **Genildo, BACULEJO:** joelhada no clinch e coronhada com a pistola.
   - **Anderson Silva, RODA DE CAPOEIRA:** meia-lua de frente e meia-lua de compasso.
+  - **HGL, REVISÃO COMPLETA:** duas estocadas com a chave de fenda.
+  - **Davidson, MALANDRAGEM:** queixada e armada.
+  - **Trump, NEGOCIAÇÃO:** ombrada e um tapa de costas da mão.
+  - **Hallsmonster, PIRULITADA:** duas pancadas com um pirulito gigante.
 - **Contador de combo:** mostra os golpes e o dano total; combos grandes ganham "BOM!", "BRUTAL!" e "INSANO!".
 - **Partida:** melhor de 3 rounds, com 99 segundos por round.
 
