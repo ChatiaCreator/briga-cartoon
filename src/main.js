@@ -56,7 +56,7 @@ document.addEventListener('fullscreenchange', () => renderOptions());
 
 let match = null;        // the running fight
 let session = null;      // online session
-const sel = { mode: 'local', chars: ['hotmonster', 'flash'], skins: [null, null], stage: 'random' };
+const sel = { mode: 'local', active: 0, chars: ['hotmonster', 'flash'], skins: [null, null], stage: 'random' };
 export const STAGES = ['petshop', 'marcozero', 'feira', 'boaviagem', 'laje', 'garagem', 'whitehouse'];
 // Boss stages: "random" gives the boss's own stage when a boss fights (Trump: the White House,
 // only drawn then; Lula: Marco Zero). Two bosses: one of their stages.
@@ -97,9 +97,11 @@ function hideScreens() {
 function openSelect(mode) {
   sel.mode = mode;
   const solo = mode === 'online';
+  sel.active = 0;
+  $('select').classList.toggle('solo', solo);
+  $('select').dataset.mode = mode;
   document.querySelector('.picker[data-p="1"]').classList.toggle('hidden', solo);
-  document.querySelector('#select .vs-badge').classList.toggle('hidden', solo);
-  $('cpuLevelRow').classList.toggle('hidden', mode !== 'cpu');
+  $('movesPop').classList.add('hidden');
   $('selLabel0').textContent = mode === 'local' ? 'Jogador 1' : 'Você';
   $('selLabel1').textContent = mode === 'cpu' ? 'Computador' : mode === 'train' ? 'Boneco de treino' : 'Jogador 2';
   $('selTitle').textContent = solo ? 'Escolha seu lutador' : 'Escolha os lutadores';
@@ -111,48 +113,150 @@ function openSelect(mode) {
   show('select');
 }
 
-function renderCards() {
-  for (const picker of document.querySelectorAll('.picker')) {
-    const p = Number(picker.dataset.p);
-    const box = picker.querySelector('.cards');
-    box.innerHTML = '';
-    for (const [id, c] of Object.entries(CHARACTERS)) {
-      const b = document.createElement('button');
-      b.className = 'card' + (sel.chars[p] === id ? ' on' : '');
-      b.setAttribute('aria-label', c.name);
-      b.innerHTML = `<img alt="" src="${portraits[id] || ''}"><span class="cn">${c.name}</span>`;
-      b.onclick = () => { if (sel.chars[p] !== id) sel.skins[p] = null; sel.chars[p] = id; prefetch(CHARACTERS[id].model); sfx('block'); renderCards(); };
-      box.appendChild(b);
-    }
-    // The chosen fighter's name and moves under the cards.
-    picker.querySelector('.pname').textContent = CHARACTERS[sel.chars[p]].name;
-    const t3 = CHARACTERS[sel.chars[p]].moves.tc3;
-    picker.querySelector('.pdesc').textContent = DESCR[sel.chars[p]] + (t3 ? ` 3ª sequência: ↓CHUTE → SOCO+ (${t3.name}, derruba).` : '')
-      + (CHARACTERS[sel.chars[p]].moves.sp2 ? ` Especial 2 (→↓↘ + soco): ${CHARACTERS[sel.chars[p]].moves.sp2.name}. Especial 3 (↓↙← + chute): ${CHARACTERS[sel.chars[p]].moves.sp3.name}.` : '')
-      + (MAX_DESCR[sel.chars[p]] ? ` SUPER MÁXIMO ${MAX_NAMES[sel.chars[p]]} (3 níveis, SUPER + SOCO+): ${MAX_DESCR[sel.chars[p]]}.` : '');
-    // VISUAL: the fighter's own look and its skins, in turn.
+function portraitOf(id) {
+  return PORTRAIT_FILES[id] || portraits[id];
+}
+
+// Select-screen bars (1..6), from each fighter's numbers compared with the rest of the cast:
+// FORÇA = damage of the normals and specials, VELOCIDADE = walk speed and startup,
+// DEFESA = health, TÉCNICA = combos and special properties.
+const STAT_NAMES = ['Força', 'Velocidade', 'Defesa', 'Técnica'];
+let statCache = null;
+function fighterStats() {
+  if (statCache) return statCache;
+  const raw = {};
+  for (const [id, c] of Object.entries(CHARACTERS)) {
+    const m = c.moves, list = ['lp', 'hp', 'lk', 'hk', 'special', 'sp2', 'sp3', 'super'].map((k) => m[k]).filter(Boolean);
+    const avg = (f) => list.reduce((s, x) => s + f(x), 0) / list.length;
+    const tech = (c.targets?.length || 0) + Object.values(m).filter((x) => x && (x.launch || x.jc || x.projectile || x.hits || x.invuln || x.travel)).length;
+    raw[id] = [avg((x) => x.dmg || 0), c.walk / avg((x) => x.startup || 8), c.hp, tech];
+  }
+  statCache = {};
+  const ids = Object.keys(raw);
+  for (const id of ids) statCache[id] = raw[id].map((v, i) => {
+    const all = ids.map((k) => raw[k][i]), lo = Math.min(...all), hi = Math.max(...all);
+    return hi === lo ? 4 : Math.round(2 + 4 * (v - lo) / (hi - lo));
+  });
+  return statCache;
+}
+
+for (const button of document.querySelectorAll('[data-pick]')) {
+  button.onclick = () => {
+    if (sel.mode === 'online') return;
+    sel.active = Number(button.dataset.pick);
+    sfx('block');
+    renderCards();
+  };
+}
+for (const picker of document.querySelectorAll('.picker')) {
+  const p = Number(picker.dataset.p);
+  for (const a of picker.querySelectorAll('.skarr')) a.onclick = () => {
     const c = CHARACTERS[sel.chars[p]];
-    let vb = picker.querySelector('.skinbtn');
-    if (!vb) { vb = document.createElement('button'); vb.className = 'skinbtn'; picker.querySelector('.pinfo').appendChild(vb); }
-    vb.hidden = !c.skins?.length;
-    if (c.skins?.length) {
-      const looks = [null, ...c.skins.map((s) => s.id)];
-      const cur = looks.indexOf(sel.skins[p] ?? null);
-      const label = sel.skins[p] ? c.skins.find((s) => s.id === sel.skins[p]).name : 'Normal';
-      vb.textContent = 'VISUAL: ' + label + ' ▸';
-      vb.onclick = () => {
-        sel.skins[p] = looks[(Math.max(0, cur) + 1) % looks.length];
-        const l = lookOf(sel.chars[p], sel.skins[p]); prefetch(l.model); sfx('block'); renderCards();
-      };
+    const looks = [null, ...(c.skins || []).map((s) => s.id)];
+    if (looks.length < 2) return;
+    const cur = Math.max(0, looks.indexOf(sel.skins[p] ?? null));
+    sel.skins[p] = looks[(cur + Number(a.dataset.d) + looks.length) % looks.length];
+    prefetch(lookOf(sel.chars[p], sel.skins[p]).model);
+    sfx('block');
+    renderCards();
+  };
+  picker.querySelector('.movesbtn').onclick = () => {
+    const id = sel.chars[p], c = CHARACTERS[id];
+    $('moveFighter').textContent = c.name;
+    $('moveDescription').textContent = DESCR[id]
+      + (c.moves.tc3 ? ` 3ª sequência: ↓CHUTE → SOCO+ (${c.moves.tc3.name}, derruba).` : '')
+      + (c.moves.sp2 ? ` Especial 2 (→↓↘ + soco): ${c.moves.sp2.name}. Especial 3 (↓↙← + chute): ${c.moves.sp3.name}.` : '')
+      + (MAX_DESCR[id] ? ` SUPER MÁXIMO ${MAX_NAMES[id]} (3 níveis, SUPER + SOCO+): ${MAX_DESCR[id]}.` : '');
+    $('movesPop').classList.remove('hidden');
+    sfx('block');
+  };
+}
+$('movesClose').onclick = () => $('movesPop').classList.add('hidden');
+$('movesPop').onclick = (e) => { if (e.target === $('movesPop')) $('movesPop').classList.add('hidden'); };
+
+// Picking a fighter gives the turn to the other side (P1 → P2 → P1…), like an arcade select.
+function pickFighter(id) {
+  const p = sel.active;
+  if (sel.chars[p] !== id) sel.skins[p] = null;
+  sel.chars[p] = id;
+  prefetch(CHARACTERS[id].model);
+  if (sel.mode !== 'online') sel.active = 1 - p;
+  sfx('block');
+  renderCards();
+}
+$('randomBtn').onclick = () => {
+  const ids = Object.keys(CHARACTERS).filter((id) => id !== sel.chars[sel.active]);
+  pickFighter(ids[Math.floor(Math.random() * ids.length)]);
+};
+
+function renderCards() {
+  const roster = $('fighterCards');
+  const ids = Object.keys(CHARACTERS);
+  if (!roster.children.length) {
+    roster.style.setProperty('--cols', Math.max(7, Math.ceil(ids.length / 2)));
+    for (const id of ids) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'card';
+      button.dataset.fighter = id;
+      button.title = CHARACTERS[id].name;
+      button.setAttribute('aria-label', CHARACTERS[id].name);
+      button.innerHTML = '<span class="cpic"><img alt=""></span><img class="cframe" src="assets/ui/card_frame.webp" alt=""><i class="t1">P1</i><i class="t2">P2</i>';
+      button.onclick = () => pickFighter(id);
+      roster.appendChild(button);
     }
+  }
+  const solo = sel.mode === 'online';
+  $('select').classList.toggle('turn2', !solo && sel.active === 1);
+  for (const button of roster.children) {
+    const fighter = button.dataset.fighter;
+    const img = button.querySelector('.cpic img');
+    const portrait = portraitOf(fighter);
+    if (portrait && img.getAttribute('src') !== portrait) img.src = portrait;
+    button.classList.toggle('p1on', fighter === sel.chars[0]);
+    button.classList.toggle('p2on', !solo && fighter === sel.chars[1]);
+  }
+
+  const stats = fighterStats();
+  for (const picker of document.querySelectorAll('.picker:not(.hidden)')) {
+    const p = Number(picker.dataset.p);
+    const id = sel.chars[p], fighter = CHARACTERS[id];
+    const active = !solo && p === sel.active;
+    picker.classList.toggle('active', active);
+    picker.querySelector('.ptag').setAttribute('aria-pressed', String(active));
+    const name = picker.querySelector('.pname span');
+    if (name.textContent !== fighter.name) { name.textContent = fighter.name; name.style.setProperty('--nl', Math.max(8, fighter.name.length)); picker.classList.remove('swap'); void picker.offsetWidth; picker.classList.add('swap'); }
+    const img = picker.querySelector('.pick-image');
+    const portrait = portraitOf(id);
+    if (portrait) { if (img.getAttribute('src') !== portrait) img.src = portrait; } else img.removeAttribute('src');
+    picker.querySelector('.stats').innerHTML = STAT_NAMES.map((n, i) =>
+      `<span>${n}</span><i style="--v:${stats[id][i]}"></i>`).join('');
+    const looks = [null, ...(fighter.skins || []).map((s) => s.id)];
+    const cur = Math.max(0, looks.indexOf(sel.skins[p] ?? null));
+    const skin = fighter.skins?.find((s) => s.id === sel.skins[p]);
+    picker.querySelector('.sklabel').textContent = looks.length > 1 ? `SKIN ${cur + 1} / ${looks.length}${skin ? ' · ' + skin.name : ''}` : 'SKIN 1 / 1';
+    picker.querySelector('.skinsel').classList.toggle('one', looks.length < 2);
   }
 }
 
+const STAGE_ORDER = ['random', ...STAGES];
 function renderStages() {
-  for (const b of document.querySelectorAll('#stageRow [data-stage]')) b.classList.toggle('on', b.dataset.stage === sel.stage);
+  for (const button of document.querySelectorAll('#stageRow [data-stage]')) {
+    const selected = button.dataset.stage === sel.stage;
+    button.classList.toggle('on', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  }
 }
 for (const b of document.querySelectorAll('#stageRow [data-stage]')) {
   b.onclick = () => { sel.stage = b.dataset.stage; sfx('block'); renderStages(); };
+}
+for (const b of document.querySelectorAll('#stageRow [data-step]')) {
+  b.onclick = () => {
+    const i = STAGE_ORDER.indexOf(sel.stage);
+    sel.stage = STAGE_ORDER[(i + Number(b.dataset.step) + STAGE_ORDER.length) % STAGE_ORDER.length];
+    sfx('block'); renderStages();
+    document.querySelector(`#stageRow [data-stage="${sel.stage}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
 }
 
 document.addEventListener('click', (e) => {
@@ -778,6 +882,7 @@ async function boot() {
   try {
     await canImage();
     await makePortraits();
+    if (!$('select').classList.contains('hidden')) renderCards();
     // The animations are needed by every match: start downloading them right away.
     sharedClips().catch(() => {});
     $('loading').textContent = '';
