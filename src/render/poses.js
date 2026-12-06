@@ -841,7 +841,9 @@ function fallSync(f, clip, from, floor) {
 // played over the move.
 const TAUNTS = {
   trump: ['MO_taunt_come_here', 0.2, 3.6], hallsmonster: ['MO_taunt_come_here', 0.2, 3.6],
-  flash: ['MO_taunt_mock_bow', 0.3, 3.0], genildo: ['Taunt_Boxing', 0.05, 1.6],
+  flash: ['MO_taunt_mock_bow', 0.3, 3.0],
+  // Genildo, the military policeman, salutes (Mixamo "Salute").
+  genildo: ['Salute', 0.3, 2.0, { camYaw: 0.5 }],
   anderon: ['MO_point_at_opponent', 0.2, 2.6], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
   arthur: ['Taunt_Arms_Back', 0.1, 3.1], kazaa: ['MO_point_at_opponent', 0.2, 2.6],
   jorge: ['MO_cheer_arms_raised', 0.2, 3.0], // arms up to the crowd, like at a show
@@ -860,14 +862,23 @@ const MO = {
 };
 // Before the fight (fighters not listed keep their own: Hotmonster's anger, Genildo's pistol...).
 // KaZaA: his own entrance (Mixamo, sent by the player).
-const INTROS = { lula: MO.comeHere, hallsmonster: MO.armsCrossed, gustavo: MO.armsCrossed, arthur: MO.comeHere, kazaa: ['KZ_Entry', 10.37] };
+const INTROS = { lula: MO.comeHere, hallsmonster: MO.armsCrossed, arthur: MO.comeHere, kazaa: ['KZ_Entry', 10.37] };
 // Winning (others keep their own dance, smoke, phone call, song or laugh).
-const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump, gustavo: MO.cheer, arthur: MO.joy, kazaa: MO.fistPump };
+const WINS = { flash: MO.joy, lula: MO.cheer, hallsmonster: MO.fistPump, kazaa: MO.fistPump };
 // Losing on time.
 const LOSES = {
   hotmonster: MO.stomp, trump: MO.stomp, genildo: MO.slump, hgl: MO.slump, davidson: MO.slump, lula: MO.slump,
   anderon: MO.facepalm, hallsmonster: MO.facepalm, gustavo: MO.stomp, arthur: MO.stomp, kazaa: MO.facepalm, jorge: MO.slump,
 };
+// Rokoko mocap (long takes, RK_*): played from `from`, then back and forth between `loopFrom`
+// and `to` (a curl or a cheer played backwards still reads fine, and nothing jumps). camYaw turns
+// the fighter that much (radians) towards the camera.
+function mocapPose(f, clip, secs, from, to, loopFrom, camYaw = 0, extra = {}) {
+  const t = from + secs, len = to - loopFrom;
+  let ct = t;
+  if (t > to) { const k = ((t - to) / len) % 2; ct = k < 1 ? to - k * len : loopFrom + (k - 1) * len; }
+  return { ...CLIP, clip, clipTime: ct, lockXZ: true, clipYaw: -f.facing * camYaw, ...extra };
+}
 function emotePose([clip, dur, loop], secs) {
   return { ...CLIP, clip, clipTime: loop ? secs % (dur - 0.05) : Math.min(dur - 0.05, secs), lockXZ: true };
 }
@@ -913,8 +924,10 @@ function rawPose(f, g, T) {
       if (g && g.phase === 'intro') {
         const secs = g.phaseF / 60;
         if (f.char === 'hotmonster') return { ...CLIP, clip: 'angry_01', clipTime: Math.min(3.4, secs * 1.7) };
-        // Genildo draws on his opponent: "Parado!"
-        if (f.char === 'genildo') return { ...CLIP, clip: 'Pistol_Idle', clipTime: (secs * 0.5) % 3.9, hand: 'gun', grip: true };
+        // Genildo warms up with jumping jacks, like at the police academy (Rokoko mocap).
+        if (f.char === 'genildo') return mocapPose(f, 'RK_Jumping_Jacks', secs * 1.1, 4.0, 6.2, 4.0, 0.9);
+        // Gustavo stretches before the game, an arm across the chest (Rokoko mocap).
+        if (f.char === 'gustavo') return mocapPose(f, 'RK_Stretching_01', secs, 3.0, 5.0, 3.6, 0.7);
         // Davidson does the capoeira ginga.
         if (f.char === 'davidson') return { ...CLIP, clip: 'Capoeira', clipTime: (secs * 1.1) % 3.4, lockXZ: true };
         // HGL shows off his screwdriver.
@@ -1058,7 +1071,12 @@ function rawPose(f, g, T) {
       // Mixamo "Getting Up", sped up: rolls onto the hands and springs back to the stance.
       return { ...CLIP, clip: 'Getting_Up', clipTime: 4.2 + clamp01(t / 18) * 1.7 };
     case 'win':
-      if (f.char === 'hotmonster') return { ...CLIP, clip: 'dance_05', clipTime: (t / 60) % 2.88, alpha: 0.35 };
+      // Hotmonster pumps dumbbell curls (Rokoko mocap), one arm then the other.
+      if (f.char === 'hotmonster') return { ...mocapPose(f, 'RK_Dumbbell_Curl_Rotation', t / 60, 16.0, 20.0, 16.0, 0.9, { hand: 'halteres' }), blend: 0.3 };
+      // The footballers celebrate like after a goal (Rokoko mocap): Gustavo with both arms up,
+      // Arthur on his knees pointing at the sky (turned to face the camera).
+      if (f.char === 'gustavo') return { ...mocapPose(f, 'RK_Goal_Celebration_02', t / 60, 0.3, 3.3, 1.2, 0.6), blend: 0.3 };
+      if (f.char === 'arthur') return { ...mocapPose(f, 'RK_Goal_Celebration_01', t / 60, 0.3, 3.2, 1.6, -2.0), blend: 0.3 };
       // Genildo celebrates with a b-boy uprock (Mixamo "Bboy Uprock", looped).
       if (f.char === 'genildo') return { ...CLIP, clip: 'Bboy_Uprock', clipTime: (t / 60) % 2.25, blend: 0.3 };
       // Davidson celebrates with a relaxed smoke.

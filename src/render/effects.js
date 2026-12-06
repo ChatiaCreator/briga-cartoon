@@ -119,7 +119,19 @@ export class Effects {
     rim.rotation.x = Math.PI / 2; rim.position.x = 0.5;
     lolly.add(stick, disc, rim);
     this.lollies = [lolly, lolly.clone()];
-    for (const prop of [...this.cans, ...this.phones, ...this.cards, ...this.lollies]) { prop.visible = false; scene.add(prop); }
+    // Hotmonster's dumbbells (victory curls): a handle along X through the fist and a black
+    // plate at each end. One per hand, for each fighter.
+    const bell = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.2, 8), new THREE.MeshBasicMaterial({ color: 0x9a9ca3 }));
+    handle.rotation.z = Math.PI / 2;
+    bell.add(handle);
+    for (const x of [-0.11, 0.11]) {
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 16), new THREE.MeshBasicMaterial({ color: 0x1c1c20 }));
+      plate.rotation.z = Math.PI / 2; plate.position.x = x;
+      bell.add(plate);
+    }
+    this.bells = [bell, bell.clone(), bell.clone(), bell.clone()];
+    for (const prop of [...this.cans, ...this.phones, ...this.cards, ...this.lollies, ...this.bells]) { prop.visible = false; scene.add(prop); }
 
     // Davidson's huge joint (along +Y: filter at 0, lit end at the top), the lighter flame and
     // the glow of the tip while he drags.
@@ -657,7 +669,7 @@ export class Effects {
 
   // Match props follow the animated hand, independently for each fighter in a mirror match.
   holdItems(chars, poses) {
-    for (const prop of [...this.handBags, ...this.cans, ...this.phones, ...this.cards, ...this.lollies]) prop.visible = false;
+    for (const prop of [...this.handBags, ...this.cans, ...this.phones, ...this.cards, ...this.lollies, ...this.bells]) prop.visible = false;
     this.gun.visible = false;
     this.screwdriver.visible = false;
     this.handChoc.visible = false;
@@ -731,6 +743,18 @@ export class Effects {
         gt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, up, front));
         gt.position.copy(pos).addScaledVector(along, -0.04).addScaledVector(front, 0.08);
         gt.visible = true;
+        continue;
+      }
+      if (what === 'halteres') {
+        // One in each fist, the handle across the palm.
+        [c.b.LeftHand, c.b.RightHand].forEach((h, k) => {
+          const db = this.bells[i * 2 + k];
+          db.visible = true;
+          db.position.copy(h.getWorldPosition(new THREE.Vector3()));
+          db.quaternion.copy(h.getWorldQuaternion(new THREE.Quaternion()));
+          db.translateY(0.07);
+          db.translateZ(0.02);
+        });
         continue;
       }
       if (what === 'cartao') {
