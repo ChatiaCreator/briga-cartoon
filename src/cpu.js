@@ -139,6 +139,8 @@ export class Cpu {
       davidson: [LK, ...z(10), HK, ...z(16), ...z(16, UP | fwd), 0, ...AIR],
     }[me.char];
     if (own) combos.push(own, own);
+    // Fourth string: CHUTE+, CHUTE+, CHUTE+ (see CHARACTERS[*].targets, Q4).
+    if (char.moves.q1) combos.push([HK, ...z(12), HK, ...z(14), HK]);
     // Second string: the heavy kick finisher (see CHARACTERS[*].targets).
     const t2 = (CHARACTERS[me.char].targets || [])[1];
     if (t2) {

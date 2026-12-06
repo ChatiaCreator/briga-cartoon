@@ -171,6 +171,9 @@ const CLIP_ATTACKS = {
     chp: UPPERCUT,
     tc: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL],  // FÚRIA DO MONSTRO: lunging haymaker
     tc2: MA.spinHeel,
+    // TERREMOTO: the Motifect hammer fist from above ("gravity crush"), then the pounce ("beast pounce").
+    q1: ['MO_gravity_crush', 2.25, 2.98, 3.1, 3.6, 0, false, TRAVEL],
+    q2: ['MO_beast_pounce', 1.5, 2.5, 2.62, 3.1, 0, false, TRAVEL],
   },
   flash: {
     ...MIXAMO_ATTACKS,
@@ -184,6 +187,7 @@ const CLIP_ATTACKS = {
     tc: [EUC, 0.95, 1.33, 1.43, 1.9, 0, false, TRAVEL],   // UPPER RELÂMPAGO: the uppercut after the elbow
     lk: MA.sideKick, hk: MA.roundHigh,
     tc2: ['Hurricane_Kick', 0.35, 1.0, 1.25, 1.83, 0, false, TRAVEL], // hurricane kick (Mixamo)
+    q1: MA.backKick, q2: MA.jumpSpin,                                     // PIRUETA ELÉTRICA
   },
   hgl: {
     ...MIXAMO_ATTACKS,
@@ -228,6 +232,9 @@ const CLIP_ATTACKS = {
     tc: ['Armada', 0.3, 1.22, 1.32, 1.63, 0, false, TRAVEL],
     special: ['Armada', 0.25, 1.22, 1.32, 1.63, 0, false, TRAVEL],
     tc2: MA.mtRound,
+    // RODA DE CAPOEIRA: meia-lua de frente, then meia-lua de compasso.
+    q1: ['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6, 0, false, TRAVEL],
+    q2: ['Meia_Lua_De_Compasso', 0.5, 1.18, 1.28, 1.73, 0, false, TRAVEL],
   },
   // Genildo (boxing and muay thai): Mixamo clips G_* (tools/mixamo/in), all with the feet on the
   // floor. Times from the point where the fist or foot is furthest forward.
@@ -250,6 +257,10 @@ const CLIP_ATTACKS = {
     tc: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL],     // ENQUADRO: rising elbow
     tc2: ['G_Muay_Thai_Knee', 0.35, 0.7, 0.8, 1.4, 0, false, TRAVEL],     // muay thai knee (knocks down)
     fk: MA.jumpFront,
+    // BACULEJO: a knee in the clinch ("Knee Jabs To Uppercut"), then the pistol brought down from
+    // above with the right hand (Motifect "magic sword slash").
+    q1: [KJU, 1.3, 1.68, 1.78, 2.05, 0, false, TRAVEL],
+    q2: ['MO_magic_sword_slash', 0.7, 1.6, 1.75, 2.3, 0, false, { ...TRAVEL, hand: 'gun', grip: true }],
   },
   hallsmonster: {
     ...MIXAMO_ATTACKS,
@@ -1051,3 +1062,5 @@ function rawPose(f, g, T) {
       return STANCE;
   }
 }
+
+

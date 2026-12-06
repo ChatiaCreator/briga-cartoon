@@ -71,12 +71,12 @@ function resolveStage(s, chars = []) {
 }
 
 const DESCR = {
-  hotmonster: 'Especial: arremessa um saco de RAÇÃO. Super: chuva de ração do céu! Combo: SOCO, SOCO, SOCO+ → ESPECIAL.',
-  flash: 'Especial: investida relâmpago. Super: bebe GARRA Energy (+50% dano, +20% velocidade). Combo: SOCO+, SOCO+ → pula e chuta.',
-  genildo: 'Policial militar. Especial: atira com a pistola. Super: rajada TOLERÂNCIA ZERO! Combo: CHUTE, CHUTE, SOCO+ → ESPECIAL.',
+  hotmonster: 'Especial: arremessa um saco de RAÇÃO. Super: chuva de ração do céu! Combo: SOCO, SOCO, SOCO+ → ESPECIAL. TERREMOTO: CHUTE+ → CHUTE+ → CHUTE+ (MARTELADA de cima, só se defende em pé, depois pula em cima e o adversário quica no chão).',
+  flash: 'Especial: investida relâmpago. Super: bebe GARRA Energy (+50% dano, +20% velocidade). Combo: SOCO+, SOCO+ → pula e chuta. PIRUETA ELÉTRICA: CHUTE+ → CHUTE+ → CHUTE+ (coice e chute giratório no ar, derruba).',
+  genildo: 'Policial militar. Especial: atira com a pistola. Super: rajada TOLERÂNCIA ZERO! Combo: CHUTE, CHUTE, SOCO+ → ESPECIAL. BACULEJO: CHUTE+ → CHUTE+ → CHUTE+ (joelhada no clinch e CORONHADA com a pistola, derruba).',
   hgl: 'Mecânico. Especial: CARRINHO, desliza por baixo dos golpes altos e derruba. Super: CHAVE DE FENDA, arremessa a chave no inimigo! Combo: CHUTE, SOCO+.',
   davidson: 'Capoeirista. Especial: CHAPA GIRATÓRIA, chute giratório que avança e derruba. Super: BASEADO GIGANTE, fuma e recupera vida (se não apanhar). Combo: CHUTE, CHUTE+.',
-  anderon: 'Capoeira e boxe. Especial: ARMADA, chute giratório que avança e derruba. Super: LIGANDO PRA CASADA, recupera vida (se não apanhar). Combo: SOCO+, CHUTE+.',
+  anderon: 'Capoeira e boxe. Especial: ARMADA, chute giratório que avança e derruba. Super: LIGANDO PRA CASADA, recupera vida (se não apanhar). Combo: SOCO+, CHUTE+. RODA DE CAPOEIRA: CHUTE+ → CHUTE+ → CHUTE+ (meia-lua de frente e meia-lua de compasso, derruba).',
   trump: 'BOSS. Mais vida, mais lento e pesado. Especial: TARIFAÇO, um direto longo que avança e derruba. Super: VOCÊ ESTÁ DEMITIDO!, aponta o dedo e arremessa o adversário longe, mesmo de média distância. Combo: SOCO, SOCO, SOCO+.',
   gustavo: 'Jogador de futebol, briga com os pés. Especial: PEDALADA, chute giratório que avança e derruba. Super: BICUDA!, chuta uma bola com toda a força no adversário e derruba. Combo GOLAÇO: CHUTE, CHUTE, CHUTE+ (lança). 2ª sequência: SOCO+ → CHUTE+ (CHUTÃO, derruba).',
   hallsmonster: 'Especial: TRUFADA, um soco pesado com um passo à frente que derruba. Super: CHOCOLATE DA CACAU SHOW!, arremessa um bombom gigante que atravessa a arena e derruba. Combo: SOCO, SOCO, SOCO+.',

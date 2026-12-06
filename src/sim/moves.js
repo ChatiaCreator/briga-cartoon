@@ -82,6 +82,15 @@ const tc3 = (name, extra = {}) => ({ rank: 2, startup: 10, active: 4, recovery: 
   height: 'mid', box: [100, 900, 900, 1600], travel: [0, 10, 18], kd: true, name, ...extra });
 const T3 = { from: 'clk', minChain: 0, btn: 'HP', to: 'tc3' };
 
+// Fourth string of each fighter: CHUTE+, CHUTE+, CHUTE+. After the heavy kick (hk) connects, CHUTE+
+// goes into q1 (keeps them standing) and CHUTE+ again into q2, which knocks down. Named and
+// tuned per fighter below.
+const Q4 = [{ from: 'hk', minChain: 0, btn: 'HK', to: 'q1' }, { from: 'q1', minChain: 0, btn: 'HK', to: 'q2' }];
+const q1 = (name, extra = {}) => ({ rank: 2, startup: 10, active: 4, recovery: 18, dmg: 65, hitstun: 26, blockstun: 14, push: 110,
+  height: 'mid', box: [120, 800, 900, 1500], name, ...extra });
+const q2 = (name, extra = {}) => ({ rank: 2, startup: 18, active: 5, recovery: 24, dmg: 110, hitstun: 0, blockstun: 18, push: 220,
+  height: 'mid', box: [100, 700, 1000, 1700], travel: [2, 18, 18], kd: true, name, ...extra });
+
 // Second special (→↓↘ + soco): a rising blow that beats a jump-in (untouchable for its first
 // frames) and knocks down. Named and tuned per fighter below.
 const rising = (name, extra = {}) => ({ rank: 3, startup: 6, active: 6, recovery: 28, dmg: 110, hitstun: 0, blockstun: 16, push: 160,
@@ -99,9 +108,13 @@ export const CHARACTERS = {
     hp: 1000, walk: 38, back: 30, jumpVy: 200, jumpVx: 40, gravity: 11,
     model: 'assets/models/hotmonster.glb',
     combo: 'FÚRIA DO MONSTRO',
-    targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+    targets: [{ from: 'lp', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
     moves: {
       ...normals,
+      // TERREMOTO (CHUTE+, CHUTE+, CHUTE+): a hammer fist from above (block it standing), then he pounces
+      // on the opponent and smashes them into the ground (they bounce back up).
+      q1: q1('MARTELADA', { startup: 12, height: 'high', box: [120, 900, 850, 1900] }),
+      q2: q2('TERREMOTO', { dmg: 115, box: [100, 0, 950, 1400], travel: [4, 18, 30], bounce: true }),
       // Finisher of SOCO, SOCO, SOCO+: a lunging haymaker that smashes the opponent into the
       // ground; they bounce back up (bounce) and can be hit again.
       tc: { rank: 2, startup: 9, active: 4, recovery: 18, dmg: 110, hitstun: 0, blockstun: 16, push: 260, height: 'mid', box: [120, 1000, 900, 1550], travel: [0, 10, 30], kd: true, bounce: true },
@@ -126,9 +139,12 @@ export const CHARACTERS = {
     hp: 950, walk: 48, back: 38, jumpVy: 210, jumpVx: 46, gravity: 11,
     model: 'assets/models/flash.glb',
     combo: 'UPPER RELÂMPAGO',
-    targets: [{ from: 'hp', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'lk', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+    targets: [{ from: 'hp', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'lk', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
     moves: {
       ...normals,
+      // PIRUETA ELÉTRICA (CHUTE+, CHUTE+, CHUTE+): a back kick, then a jumping spin kick that knocks down.
+      q1: q1('COICE ELÉTRICO', { box: [150, 800, 950, 1400] }),
+      q2: q2('PIRUETA ELÉTRICA', { box: [100, 900, 1000, 1800], travel: [2, 18, 20] }),
       // Finisher of SOCO+, SOCO+ (elbow, then this): uppercut that launches.
       tc: { rank: 2, startup: 7, active: 4, recovery: 20, dmg: 90, hitstun: 0, blockstun: 15, push: 120, height: 'mid', box: [80, 900, 650, 1850], launch: 175, jc: true },
       tc2: tc2({ startup: 10, active: 10, recovery: 16, travel: [0, 18, 26], box: [100, 600, 950, 1600] }), // hurricane kick (spins in the air)
@@ -158,9 +174,12 @@ CHARACTERS.genildo = {
   hp: 1050, walk: 34, back: 28, jumpVy: 195, jumpVx: 38, gravity: 11,
   model: 'assets/models/genildo.glb',
   combo: 'ENQUADRO',
-  targets: [{ from: 'lk', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lk', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // BACULEJO (CHUTE+, CHUTE+, CHUTE+): a knee in the clinch, then the pistol brought down from above.
+    q1: q1('JOELHADA NO CLINCH', { startup: 8, dmg: 60, box: [80, 600, 700, 1300] }),
+    q2: q2('CORONHADA', { startup: 14, box: [100, 1100, 900, 1700], travel: [0, 14, 16] }),
     // Finisher of CHUTE, CHUTE, SOCO+ (two knees, then this): uppercut that launches.
     tc: { rank: 2, startup: 8, active: 4, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 140, height: 'mid', box: [80, 900, 650, 1800], launch: 130, jc: true },
     tc2: tc2({ startup: 12, active: 4, recovery: 20, push: 300, box: [100, 700, 850, 1500] }), // muay thai knee
@@ -192,9 +211,12 @@ CHARACTERS.anderon = {
   hp: 1000, walk: 40, back: 32, jumpVy: 200, jumpVx: 42, gravity: 11,
   model: 'assets/models/anderon.glb',
   combo: 'ARMADA DO ANDERSON',
-  targets: [{ from: 'hp', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'lp', minChain: 1, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'hp', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'lp', minChain: 1, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
     ...normals,
+    // RODA DE CAPOEIRA (CHUTE+, CHUTE+, CHUTE+): meia-lua de frente, then the meia-lua de compasso.
+    q1: q1('MEIA-LUA DE FRENTE', { startup: 11, active: 5, box: [120, 900, 950, 1600] }),
+    q2: q2('MEIA-LUA DE COMPASSO', { dmg: 115 }),
     // Finisher of SOCO+, CHUTE+ (elbow, then a spinning "armada" kick that launches).
     tc: { rank: 2, startup: 10, active: 5, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 160, height: 'mid', box: [100, 950, 900, 1750], launch: 160, jc: true },
     tc2: tc2({ startup: 12, dmg: 110 }), // muay thai roundhouse (fast enough to follow two jabs)

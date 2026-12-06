@@ -552,8 +552,9 @@ test('special wins over a signature string that shares its button (Flash: SOCO+ 
 test('combo step-in: every signature string still connects when it starts with a jab', () => {
   const B = { LP, HP, LK, HK };
   for (const id of ['hotmonster', 'flash', 'genildo', 'anderon', 'hgl', 'davidson', 'trump', 'lula', 'hallsmonster', 'gustavo', 'arthur', 'kazaa']) {
-    // (The third string starts crouching: tested on its own, holding down.)
-    for (const t of moves.CHARACTERS[id].targets.filter((x) => x.from !== 'clk')) {
+    // (The third string starts crouching: tested on its own, holding down. The fourth's last step starts
+    // from q1: the whole string is tested on its own.)
+    for (const t of moves.CHARACTERS[id].targets.filter((x) => x.from !== 'clk' && B[x.from.toUpperCase()])) {
       const g = createGame([id, 'genildo']);
       toFight(g); approach(g, 650);
       const presses = [LP, ...Array(t.minChain + 1).fill(B[t.from.toUpperCase()]), B[t.btn]];
@@ -1267,4 +1268,26 @@ test('LEVANTAR ROLANDO: knocked down, holding back rolls away untouchable and ge
   step(h, [0, 0]); step(h, [0, 0]);
   assert.ok(h.f[1].x < h.f[0].x, 'ended on the other side');
   assert.equal(h.f[1].facing, 1, 'and faces the opponent');
+});
+
+test('4ª sequência: CHUTE+, CHUTE+, CHUTE+ hits three times and knocks down (every fighter that has it)', () => {
+  const chars = Object.keys(moves.CHARACTERS).filter((c) => moves.CHARACTERS[c].moves.q1);
+  assert.ok(chars.length >= 4);
+  for (const c of chars) {
+    const g = createGame([c, 'genildo']);
+    toFight(g); approach(g, 700);
+    const seen = [];
+    let best = 0, down = false;
+    const watch = (bits) => {
+      step(g, [bits, 0]);
+      best = Math.max(best, g.f[1].combo);
+      if (!seen.includes(g.f[0].mv) && g.f[0].st === 'attack') seen.push(g.f[0].mv);
+      if (['fall', 'down'].includes(g.f[1].st)) down = true;
+    };
+    for (const bits of [HK, HK, HK]) { watch(bits); for (let i = 0; i < 16; i++) watch(0); }
+    for (let i = 0; i < 90; i++) watch(0);
+    assert.ok(seen.includes('q1') && seen.includes('q2'), `${c}: both came out: ${seen.join(',')}`);
+    assert.equal(best, 3, `${c}: every hit connects`);
+    assert.ok(down, `${c}: the last one knocks down`);
+  }
 });

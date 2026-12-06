@@ -62,6 +62,11 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
   - **Genildo, ENQUADRO:** chute, chute, soco forte (joelhada, joelhada, uppercut que lança). Depois, o tiro do especial acerta no ar.
   - **Anderson Silva, ARMADA DO ANDERSON:** soco forte, chute forte (cotovelada e armada de capoeira que lança). Depois, pule e chute no ar.
   - **HGL, CABEÇADA ILEGAL:** chute, soco forte (cabeçada que lança). Depois, pule e acerte a bicicleta no ar.
+- **Quarta sequência (chute forte, chute forte, chute forte):** três golpes; o último derruba.
+  - **Hotmonster, TERREMOTO:** martelada de cima (só se defende em pé), depois pula em cima e o adversário quica no chão.
+  - **Flash, PIRUETA ELÉTRICA:** coice e chute giratório no ar.
+  - **Genildo, BACULEJO:** joelhada no clinch e coronhada com a pistola.
+  - **Anderson Silva, RODA DE CAPOEIRA:** meia-lua de frente e meia-lua de compasso.
 - **Contador de combo:** mostra os golpes e o dano total; combos grandes ganham "BOM!", "BRUTAL!" e "INSANO!".
 - **Partida:** melhor de 3 rounds, com 99 segundos por round.
 
