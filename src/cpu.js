@@ -94,6 +94,10 @@ export class Cpu {
       this.plan([SUP, 0], 0, 20);
       return;
     }
+    // LATERAL (Arthur): the throw-in comes down at mid to long range.
+    if (char.moves.sp4 && dist > 1900 && dist < 3600 && r < 0.14 && g.frame - this.lastShot >= SHOT_GAP) {
+      this.lastShot = g.frame; this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return;
+    }
     if (dist > 2400) {
       if (this.canShoot(char, g) && r < 0.2) { this.lastShot = g.frame; this.plan([DOWN, DOWN | fwd, fwd, fwd | LP, 0], 0, 25); return; }
       if (me.char === 'flash' && dist < 3000 && r < 0.25) { this.plan([DOWN, DOWN | fwd, fwd, fwd | LP, 0], 0, 20); return; }

@@ -493,6 +493,10 @@ CHARACTERS.arthur = {
       box: [100, 900, 950, 1700], travel: [0, 16, 32], kd: true },
     sp2: rising('CABECEIO', { startup: 7, box: [40, 1100, 650, 2200] }),
     sp3: sweep('CHUTE RASTEIRO', { startup: 10 }),
+    // LATERAL (↓↙← + soco): a throw-in, the ball thrown from behind the head in an arc. It
+    // flies over a fighter right in front and comes down at mid to long range (or on a jump).
+    sp4: { rank: 3, startup: 22, active: 0, recovery: 30, dmg: 70, hitstun: 20, blockstun: 14, push: 180, height: 'mid', chip: 8,
+      projectile: { at: 22, dx: 250, y: 1950, vx: 85, vy: 40, g: 4, kind: 'bola' }, name: 'LATERAL' },
     // Super "VOADORA!": runs and flies feet first across the stage (about 2.3 m), throwing the
     // opponent far. Untouchable on the way up.
     super: { rank: 4, startup: 16, active: 12, recovery: 28, dmg: 230, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,

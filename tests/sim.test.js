@@ -1016,6 +1016,26 @@ const SP_CHARS = Object.keys(moves.CHARACTERS);
 // Motion for P1 facing right: one direction per frame, the button on the last one.
 function motion(g, dirs, btn) { dirs.forEach((d, k) => step(g, [d | (k === dirs.length - 1 ? btn : 0), 0])); }
 
+test('LATERAL: Arthur throws the ball in an arc with ↓↙← + soco (the kick stays the third special)', () => {
+  const g = createGame(['arthur', 'genildo']);
+  toFight(g); g.f[0].x = -1800; g.f[1].x = 1200;
+  motion(g, [DOWN, DOWN | LEFT, LEFT, LEFT], LP);
+  assert.equal(g.f[0].mv, 'sp4');
+  let hit = false, ball = 0, peak = 0;
+  for (let i = 0; i < 90; i++) {
+    step(g, [0, 0]);
+    for (const p of g.proj) if (p.kind === 'bola') { ball++; peak = Math.max(peak, p.y); }
+    if (g.f[1].st === 'hit' || g.f[1].hp < g.f[1].maxHp) hit = true;
+  }
+  assert.ok(ball > 0, 'a ball was thrown');
+  assert.ok(peak > 2000, `it flies in an arc (peak ${peak})`);
+  assert.ok(hit, 'it comes down on the opponent at long range');
+  const h = createGame(['arthur', 'genildo']);
+  toFight(h); h.f[0].x = -1500; h.f[1].x = 1500;
+  motion(h, [DOWN, DOWN | LEFT, LEFT, LEFT], LK);
+  assert.equal(h.f[0].mv, 'sp3');
+});
+
 test('→↓↘ + soco is the second special, ↓↙← + chute the third; the shortcut with a direction too', () => {
   for (const char of SP_CHARS) {
     const tries = [

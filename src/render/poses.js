@@ -311,6 +311,7 @@ const CLIP_ATTACKS = {
     super: ['Flying_Kick', 0.0, 0.42, 0.62, 1.1, 0, false, TRAVEL],        // VOADORA!
     q1: MA.bodyKick,                                                        // TABELA: side-foot kick
     q2: ['G_Mma_Roundhouse', 0.3, 0.73, 0.82, 1.5, 0, false, TRAVEL],       // CHUTE DE PRIMEIRA
+    sp4: ['RK_Throw_In', 5.9, 6.68, 6.75, 7.5, 0, false, TRAVEL],             // LATERAL (Rokoko mocap)
   },
   // KaZaA (the game's creator): a boxer; his super raises both hands and glitches the opponent.
   kazaa: {
@@ -1000,6 +1001,11 @@ function rawPose(f, g, T) {
       }
       // STAGE DIVE (Jorge): the front flip turns him round as he lands; turned back to face the
       // opponent (the clip's own facing, measured, taken out).
+      // LATERAL (Arthur): the ball in both hands behind his head until it leaves them.
+      if (f.char === 'arthur' && f.mv === 'sp4') {
+        const P = attackPose(f, m, T);
+        return { ...P, hand: P.clipTime < 6.68 ? 'bola' : null };
+      }
       if (f.char === 'jorge' && f.mv === 'sp3') {
         const P = attackPose(f, m, T);
         const ct = P.clipTime;

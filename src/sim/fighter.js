@@ -132,6 +132,8 @@ function chooseMove(f, dir, air, minRank, o = null) {
     if (ok('sp3') && (((lk || hk) && qcb(f.hist)) || (lp && hp && dir === 4))) {
       consume(f, LK); consume(f, HK); consume(f, LP); consume(f, HP); return 'sp3';
     }
+    // Special 4 (some fighters only): ↓↙← + punch.
+    if ((lp || hp) && ok('sp4') && qcb(f.hist)) { consume(f, LP); consume(f, HP); return 'sp4'; }
     // Special: quarter circle forward + punch, or the shortcut LP+HP together.
     if ((lp || hp) && ok('special') && (qcf(f.hist) || (lp && hp))) {
       consume(f, LP); consume(f, HP); return 'special';

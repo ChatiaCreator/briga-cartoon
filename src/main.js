@@ -169,6 +169,7 @@ for (const picker of document.querySelectorAll('.picker')) {
     $('moveDescription').textContent = DESCR[id]
       + (c.moves.tc3 ? ` 3ª sequência: ↓CHUTE → SOCO+ (${c.moves.tc3.name}, derruba).` : '')
       + (c.moves.sp2 ? ` Especial 2 (→↓↘ + soco): ${c.moves.sp2.name}. Especial 3 (↓↙← + chute): ${c.moves.sp3.name}.` : '')
+      + (c.moves.sp4 ? ` Especial 4 (↓↙← + soco): ${c.moves.sp4.name}.` : '')
       + (MAX_DESCR[id] ? ` SUPER MÁXIMO ${MAX_NAMES[id]} (3 níveis, SUPER + SOCO+): ${MAX_DESCR[id]}.` : '');
     $('movesPop').classList.remove('hidden');
     sfx('click');
