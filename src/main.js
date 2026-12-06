@@ -475,7 +475,6 @@ function showVersus(m) {
   for (const el of vs.querySelectorAll('.vs-side, .vs-mid')) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
   sfx('heavy');
   clearVoices(); // leftovers of the last match (the loser's line) don't run into the new one
-  announce(`${CHARACTERS[g.f[0].char].name} contra ${CHARACTERS[g.f[1].char].name}!`, `vs-${g.f[0].char}-${g.f[1].char}`);
   setTimeout(() => {
     if (window.__keepVs) return; // automated screenshots
     vs.classList.add('hidden');
