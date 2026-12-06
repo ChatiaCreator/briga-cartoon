@@ -31,6 +31,10 @@ function readGlbJson(file) {
   const UAL2 = path.join(__dirname, 'in_ual2', 'UAL2_Standard.fbx');
   const UAL2_CLIPS = ['Sword_Regular_A', 'Sword_Regular_A_Rec', 'Sword_Regular_B', 'Sword_Regular_B_Rec', 'Sword_Regular_C', 'Sword_Regular_Combo', 'Sword_Heavy_Combo'];
   if (fs.existsSync(UAL2)) for (const c of UAL2_CLIPS) files.push(['in_ual2/UAL2_Standard.fbx', 'ual', c, 'UAL2_' + c]);
+  // in_rokoko/ holds Rokoko mocap clips ("Rokoko_Default" rig, from the free Mocap Packs on
+  // Gumroad; kept out of git): converted to rokoko_anims.glb as "RK_<file>" (leading number dropped).
+  const INR = path.join(__dirname, 'in_rokoko');
+  if (fs.existsSync(INR)) for (const f of fs.readdirSync(INR).filter((x) => x.toLowerCase().endsWith('.fbx')).sort()) files.push(['in_rokoko/' + f, 'rokoko', null, 'RK_' + f.replace(/\.fbx$/i, '').replace(/^\d+_/, ''), 'rokoko']);
   // in_glb/ holds single clips saved as .glb with an Unreal-style rig (e.g. Genildo's "Pistol Fire"):
   // converted to glb_anims.glb, named after the file.
   const GLBS = path.join(__dirname, 'in_glb');
@@ -57,6 +61,8 @@ function readGlbJson(file) {
   if (lic2.length) writeGlb(path.join(ROOT, 'tools/models_src/motifect2_anims.glb'), lic2);
   const ual = clips.filter((c) => c.map === 'ual' && !c.pack);
   if (ual.length) writeGlb(path.join(ROOT, 'tools/models_src/ual_anims.glb'), ual);
+  const rk = clips.filter((c) => c.pack === 'rokoko');
+  if (rk.length) writeGlb(path.join(ROOT, 'tools/models_src/rokoko_anims.glb'), rk);
   const glbs = clips.filter((c) => c.pack === 'glb');
   if (glbs.length) writeGlb(path.join(ROOT, 'tools/models_src/glb_anims.glb'), glbs);
 })();

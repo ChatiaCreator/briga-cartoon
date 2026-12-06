@@ -31,6 +31,22 @@ const MAPS = {
     }
     return m;
   })(),
+  // Rokoko mocap ("Rokoko_Default" rig): Spine1-4 (the 4 spine bones into 3: the third left out,
+  // the chest follows the top one), LeftThigh, LeftShin, LeftToe, LeftFinger1-5 (1 is the thumb).
+  rokoko: (() => {
+    const m = { Spine1: 'Spine', Spine2: 'Spine1', Spine3: '-', Spine4: 'Spine2' };
+    for (const S of ['Left', 'Right']) {
+      Object.assign(m, { [`${S}Thigh`]: `${S}UpLeg`, [`${S}Shin`]: `${S}Leg`, [`${S}Toe`]: `${S}ToeBase`, [`${S}ToeTip`]: `${S}Toe_End`,
+        [`${S}Finger1Metacarpal`]: `${S}HandThumb1`, [`${S}Finger1Proximal`]: `${S}HandThumb2`,
+        [`${S}Finger1Distal`]: `${S}HandThumb3`, [`${S}Finger1Tip`]: `${S}HandThumb4` });
+      ['Index', 'Middle', 'Ring', 'Pinky'].forEach((F, i) => {
+        const k = `${S}Finger${i + 2}`;
+        Object.assign(m, { [`${k}Metacarpal`]: '-', [`${k}Proximal`]: `${S}Hand${F}1`, [`${k}Medial`]: `${S}Hand${F}2`,
+          [`${k}Distal`]: `${S}Hand${F}3`, [`${k}Tip`]: `${S}Hand${F}4` });
+      });
+    }
+    return m;
+  })(),
 };
 // Files with many clips (the UAL has 43) are loaded once. A .glb works too (its scene, with its clips).
 const fbxCache = new Map();

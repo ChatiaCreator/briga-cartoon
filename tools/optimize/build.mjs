@@ -28,7 +28,7 @@ const ANIMS_ONLY = process.argv.includes('--anims-only');
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
 // Fighters whose mesh comes from another file (hotmonster.glb stays: it is the reference rig
 // and carries its own clips; its Mixamo-rigged body is hotmonster_mixamo.glb).
-const MODEL_FILE = { hotmonster: 'hotmonster_mixamo', anderon: 'anderon_mixamo', davidson: 'davidson_mixamo', hgl: 'hgl_mixamo', flash: 'flash_mixamo', gustavo: 'gustavo_mixamo', trump: 'trump_mixamo', lula: 'lula_mixamo', arthur: 'arthur_mixamo', kazaa: 'kazaa_mixamo', jorge: 'jorge_mixamo' };
+const MODEL_FILE = { hotmonster: 'hotmonster_mixamo', anderon: 'anderon_mixamo', davidson: 'davidson_mixamo', hgl: 'hgl_mixamo', flash: 'flash_mixamo', gustavo: 'gustavo_mixamo', trump: 'trump_mixamo', lula: 'lula_mixamo', arthur: 'arthur_mixamo', kazaa: 'kazaa_mixamo', jorge: 'jorge_mixamo', genildo: 'genildo3_mixamo' };
 for (const name of ANIMS_ONLY ? [] : ONLY ? [ONLY] : FIGHTERS) {
   const doc = await io.read(path.join(SRC, `${MODEL_FILE[name] || name}.glb`));
   for (const a of doc.getRoot().listAnimations()) a.dispose();
@@ -96,6 +96,8 @@ const hasMotifect2 = fs.existsSync(path.join(SRC, 'motifect2_anims.glb'));
 if (fs.existsSync(path.join(SRC, 'motifect2_anims.glb'))) sources.push(['motifect2_anims', 'mixamo']);
 // Clips converted from .glb files (tools/mixamo/in_glb), e.g. Genildo's "Pistol Fire".
 if (fs.existsSync(path.join(SRC, 'glb_anims.glb'))) sources.push(['glb_anims', 'mixamo']);
+// Rokoko mocap clips (RK_*, tools/mixamo/in_rokoko).
+if (fs.existsSync(path.join(SRC, 'rokoko_anims.glb'))) sources.push(['rokoko_anims', 'mixamo']);
 // Without that file (a fresh clone), the clips no source here provides are carried over from the
 // current assets/models/anims.glb, so the licensed clips the game uses are not lost.
 const keptNames = new Set();

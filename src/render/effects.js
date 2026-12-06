@@ -95,7 +95,12 @@ export class Effects {
     screen.position.z = 0.0095;
     caseMesh.add(screen);
     this.phones = [caseMesh, caseMesh.clone()];
-    for (const prop of [...this.cans, ...this.phones]) { prop.visible = false; scene.add(prop); }
+    // Referee's red card (PROVOCAR "CARTÃO VERMELHO"): a little bigger than a real one so it reads.
+    const card = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.17, 0.006), new THREE.MeshBasicMaterial({ color: 0xe3121b }));
+    const cardEdge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.004), new THREE.MeshBasicMaterial({ color: 0x1a0a0a }));
+    card.add(cardEdge);
+    this.cards = [card, card.clone()];
+    for (const prop of [...this.cans, ...this.phones, ...this.cards]) { prop.visible = false; scene.add(prop); }
 
     // Davidson's huge joint (along +Y: filter at 0, lit end at the top), the lighter flame and
     // the glow of the tip while he drags.
@@ -633,7 +638,7 @@ export class Effects {
 
   // Match props follow the animated hand, independently for each fighter in a mirror match.
   holdItems(chars, poses) {
-    for (const prop of [...this.handBags, ...this.cans, ...this.phones]) prop.visible = false;
+    for (const prop of [...this.handBags, ...this.cans, ...this.phones, ...this.cards]) prop.visible = false;
     this.gun.visible = false;
     this.screwdriver.visible = false;
     this.handChoc.visible = false;
@@ -707,6 +712,16 @@ export class Effects {
         gt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, up, front));
         gt.position.copy(pos).addScaledVector(along, -0.04).addScaledVector(front, 0.08);
         gt.visible = true;
+        continue;
+      }
+      if (what === 'cartao') {
+        // Held up in the left hand, pinched at its lower end, facing the opponent and the camera.
+        const lh = c.b.LeftHand, card = this.cards[i];
+        card.visible = true;
+        card.position.copy(lh.getWorldPosition(new THREE.Vector3()));
+        card.quaternion.copy(lh.getWorldQuaternion(new THREE.Quaternion()));
+        card.translateY(0.14);
+        card.translateZ(0.02);
         continue;
       }
       if (what === 'guitarra_bat') {

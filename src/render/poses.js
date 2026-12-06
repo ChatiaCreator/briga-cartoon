@@ -84,7 +84,8 @@ function flipBody(f) {
   return [f.flip || 0, 0, 0, 0, 0.9];
 }
 // [clip, startupFrom, activeAt, activeTo, recoveryTo, yaw, rampYaw, opts]: the clip time at
-// the start of the move, at the hit, at the end of the hit and at the end of the recovery.
+// the start of the move, at the hit, at the end of the hit and at the end of the recovery. yaw
+// turns the clip (radians, negative = towards the camera, mirrored for the fighter facing left).
 // Both fighters use the Mixamo moves (converted with tools/mixamo/convert.cjs).
 const TRAVEL = { lockXZ: true };   // the game moves the fighter; the clip's own travel is removed
 const CROUCH_UPPER = { crouchUpper: true };
@@ -412,7 +413,7 @@ function attackPose(f, m, t) {
       }
       return P;
     }
-    const P = { ...CLIP, clip, clipTime: time, clipYaw: ramp ? yaw * k : yaw, ...opts };
+    const P = { ...CLIP, clip, clipTime: time, clipYaw: (ramp ? yaw * k : yaw) * f.facing, ...opts };
     // An air kick thrown mid-somersault finishes the turn instead of snapping upright.
     if (m.air && f.flip) P.body = flipBody(f);
     return P;
@@ -799,13 +800,18 @@ function fallSync(f, clip, from, floor) {
   return { ...CLIP, clip, clipTime: lerp(from, floor, k), lockXZ: true, blend: 0.06 };
 }
 
-// PROVOCAR (Mixamo taunts, and the Motifect "come here"): [clip, from, to] played over the move.
+// PROVOCAR (Mixamo taunts, the Motifect "come here" and Rokoko mocap): [clip, from, to, pose extras]
+// played over the move.
 const TAUNTS = {
-  hotmonster: ['MO_taunt_come_here', 0.2, 3.6], trump: ['MO_taunt_come_here', 0.2, 3.6], hallsmonster: ['MO_taunt_come_here', 0.2, 3.6],
-  flash: ['MO_taunt_mock_bow', 0.3, 3.0], genildo: ['Taunt_Boxing', 0.05, 1.6], gustavo: ['Taunt_Arms_Back', 0.1, 3.1],
+  trump: ['MO_taunt_come_here', 0.2, 3.6], hallsmonster: ['MO_taunt_come_here', 0.2, 3.6],
+  flash: ['MO_taunt_mock_bow', 0.3, 3.0], genildo: ['Taunt_Boxing', 0.05, 1.6],
   anderon: ['MO_point_at_opponent', 0.2, 2.6], hgl: ['Taunt_Arms_Back', 0.1, 3.1], davidson: ['Taunt_Arms_Back', 0.1, 3.1], lula: ['Taunt_Arms_Back', 0.1, 3.1],
   arthur: ['Taunt_Arms_Back', 0.1, 3.1], kazaa: ['MO_point_at_opponent', 0.2, 2.6],
   jorge: ['MO_cheer_arms_raised', 0.2, 3.0], // arms up to the crowd, like at a show
+  // Rokoko mocap (free Mocap Packs on Gumroad, RK_*): a front double biceps, and the referee's red
+  // card (the yellow one at the start of the clip is left out).
+  // camYaw: turned that much (radians) towards the camera, so the front pose and the card show.
+  hotmonster: ['RK_Biceps_Pose', 2.1, 4.4, { camYaw: 1.25 }], gustavo: ['RK_Yellow_And_Red_Card', 2.4, 4.6, { hand: 'cartao', camYaw: 0.7 }],
 };
 
 // Emotes from the Motifect "Emotes & Social" pack (MO_*): [clip, duration s, loop]. A loop
@@ -934,8 +940,11 @@ function rawPose(f, g, T) {
       if (f.mv === 'special' || f.mv === 'super') return specialPose(f, m);
       if (f.mv === 'max') return maxPose(f, m);
       if (f.mv === 'taunt') {
-        const [clip, a, b] = TAUNTS[f.char] || TAUNTS.flash;
-        return { ...CLIP, clip, clipTime: a + (b - a) * clamp01(t / m.startup), lockXZ: true, blend: 0.12 };
+        const [clip, a, b, extra = {}] = TAUNTS[f.char] || TAUNTS.flash;
+        const { camYaw = 0, ...rest } = extra;
+        const e = ease(clamp01(t / 12)) * (1 - ease(clamp01((t - m.startup + 12) / 12)));
+        return { ...CLIP, clip, clipTime: a + (b - a) * clamp01(t / m.startup), lockXZ: true, blend: 0.12,
+          clipYaw: -f.facing * camYaw * e, ...rest };
       }
       // STAGE DIVE (Jorge): the front flip turns him round as he lands; turned back to face the
       // opponent (the clip's own facing, measured, taken out).
