@@ -43,6 +43,9 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
 - **ESTRELA:** estrela com chute que derruba.
 - **AGARRÃO:** colado no adversário, para frente (ou para trás) + soco forte. Joga o adversário por cima do ombro e ele cai do outro lado. Não dá para defender: para escapar, aperte soco forte logo que for agarrado.
 - **ESQUIVA:** toque duas vezes para trás (no celular, puxe o direcional duas vezes). O lutador abaixa e escapa para trás, sem poder ser acertado no começo.
+- **CORRIDINHA:** toque duas vezes para frente. O lutador avança rápido (uns 70 cm). No meio dela, qualquer golpe (ou `↑`) sai na hora; correndo ele não defende.
+  - **RASTEIRA DESLIZANTE:** corridinha + chute (ou chute forte). Desliza no chão e derruba. É baixa (defenda agachado) e, defendida, deixa quem deslizou aberto.
+- **NA PAREDE:** um golpe forte ou especial que derruba, com a parede perto atrás do adversário, joga ele contra ela. Ele volta quicando e pode apanhar de novo (uma vez por combo).
 - **Sequência de socos:** apertando soco fraco seguido saem até 4 socos.
 - **Defesa:** segure para trás. Agachado, você também defende os golpes baixos (rasteira e chute baixo). Golpes no ar só são defendidos em pé.
 - **Combos:** um golpe que acerta pode ser cancelado num mais forte. Exemplo: soco fraco → soco forte → especial → super.

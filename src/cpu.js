@@ -104,6 +104,8 @@ export class Cpu {
     if (dist > 950) {
       if (r < 0.15) { this.plan([UP | fwd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...AIR], 0, 25); return; }
       if (r < 0.25 && this.canShoot(char, g)) { this.lastShot = g.frame; this.plan([DOWN, DOWN | fwd, fwd, fwd | HP, 0], 0, 20); return; }
+      // CORRIDINHA in, then the RASTEIRA DESLIZANTE or a SOCO+ at the end of the run.
+      if (dist < 1700 && r < 0.27) { this.plan(r < 0.21 ? [fwd, 0, fwd, 0, 0, 0, LK, 0] : [fwd, 0, fwd, ...new Array(10).fill(0), HP, 0], 0, 30); return; }
       // VOADORA and ESTRELA travel forward, so they reach from mid range.
       // Third special now and then (↓↙← + chute): sweeps, the low shot, the tyre…
       if (CHARACTERS[me.char].moves.sp3 && dist < 1500 && r < 0.12) { this.plan([DOWN, DOWN | back, back | LK, 0], 0, 30); return; }

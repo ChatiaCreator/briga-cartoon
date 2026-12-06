@@ -1161,3 +1161,82 @@ test('Jorge GUITARRADA: SOCO+, SOCO+, SOCO+ hits three times and SOLO FINAL knoc
   assert.equal(best, 3, 'every hit connects');
   assert.ok(down, 'SOLO FINAL knocks down');
 });
+
+test('CORRIDINHA: tapping forward twice runs in, and a jab can cut it short', () => {
+  const g = createGame(['hotmonster', 'flash']);
+  toFight(g);
+  // A single tap forward is just a step.
+  step(g, [RIGHT, 0]); step(g, [0, 0]);
+  assert.notEqual(g.f[0].mv, 'run');
+  run(g, 20);
+  const x0 = g.f[0].x;
+  step(g, [RIGHT, 0]); step(g, [0, 0]); step(g, [RIGHT, 0]);
+  assert.equal(g.f[0].mv, 'run');
+  run(g, 25);
+  const ran = g.f[0].x - x0;
+  assert.ok(ran > 600 && ran < 900, `ran ${ran} mm`);
+  assert.equal(g.f[0].st, 'idle');
+  // Cut short: a jab a few frames into the run comes out right away.
+  step(g, [RIGHT, 0]); step(g, [0, 0]); step(g, [RIGHT, 0]);
+  run(g, 4);
+  step(g, [LP, 0]);
+  assert.equal(g.f[0].mv, 'lp');
+});
+
+test('RASTEIRA DESLIZANTE: CORRIDINHA + CHUTE slides in low and knocks down', () => {
+  const g = createGame(['genildo', 'flash']);
+  toFight(g); approach(g, 1500);
+  const hp = g.f[1].hp;
+  step(g, [RIGHT, 0]); step(g, [0, 0]); step(g, [RIGHT, 0]);
+  run(g, 5);
+  step(g, [LK, 0]);
+  assert.equal(g.f[0].mv, 'slide');
+  let down = false;
+  for (let i = 0; i < 40; i++) { step(g, [0, 0]); if (['fall', 'down'].includes(g.f[1].st)) down = true; }
+  assert.ok(g.f[1].hp < hp, 'the slide connects');
+  assert.ok(down, 'and knocks down');
+  // Blocked crouching it is punishable: the slider is still recovering when the blocker is free.
+  const h = createGame(['genildo', 'flash']);
+  toFight(h); approach(h, 1500);
+  step(h, [RIGHT, DOWN | RIGHT]); step(h, [0, DOWN | RIGHT]); step(h, [RIGHT, DOWN | RIGHT]);
+  run(h, 5, () => [0, DOWN | RIGHT]);
+  step(h, [LK, DOWN | RIGHT]);
+  let blocked = false, gap = 0;
+  for (let i = 0; i < 60; i++) {
+    step(h, [0, DOWN | RIGHT]);
+    if (h.f[1].st === 'block') blocked = true;
+    if (blocked && h.f[1].st !== 'block' && h.f[0].st === 'attack') gap++;
+  }
+  assert.ok(blocked, 'blocked crouching');
+  assert.ok(gap >= 6, `the blocker is free ${gap} frames before the slide ends`);
+});
+
+test('BATIDA NA PAREDE: a knockdown near the wall bounces off it and the combo goes on (once)', () => {
+  const g = createGame(['hotmonster', 'flash']);
+  toFight(g);
+  g.f[0].x = 2600; g.f[1].x = 3400;
+  // RASTEIRA (crouching CHUTE+) into the wall.
+  let walls = 0, best = 0, phase = 0, wait = 0;
+  for (let i = 0; i < 160; i++) {
+    let in0 = 0;
+    if (i === 0) in0 = DOWN | HK;
+    else if (phase === 0 && walls === 1 && g.f[0].st === 'idle') { phase = 1; wait = 0; }
+    if (phase === 1) {
+      // CORRIDINHA after them, then SOCO+.
+      const seq = [RIGHT, 0, RIGHT, 0, 0, 0, HP];
+      in0 = seq[wait] ?? (wait % 4 === 0 ? HP : 0); wait++;
+    }
+    step(g, [in0, 0]);
+    walls += g.events.filter((e) => e.t === 'wall').length;
+    best = Math.max(best, g.f[1].combo);
+  }
+  assert.equal(walls, 1, 'bounced off the wall once');
+  assert.ok(best >= 2, `the combo went on after the wall (${best} hits)`);
+  // Far from the wall the same knockdown doesn't reach it.
+  const h = createGame(['hotmonster', 'flash']);
+  toFight(h); approach(h, 800);
+  step(h, [DOWN | HK, 0]);
+  let w = 0;
+  for (let i = 0; i < 80; i++) { step(h, [0, 0]); w += h.events.filter((e) => e.t === 'wall').length; }
+  assert.equal(w, 0);
+});

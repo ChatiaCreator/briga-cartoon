@@ -62,6 +62,13 @@ const normals = {
   over: { rank: 2, startup: 18, active: 4, recovery: 18, dmg: 80, hitstun: 20, blockstun: 14, push: 160, height: 'high',
     box: [120, 950, 900, 1750] },
   dodge: { rank: 0, startup: 22, active: 0, recovery: 6, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid', invuln: 14, travel: [1, 15, -46] },
+  // CORRIDINHA (tap forward twice): a quick run of about 0.7 m. From its 4th frame any attack or a
+  // jump cuts it short (see stepAttack); it can't block while running.
+  run: { rank: 0, startup: 20, active: 0, recovery: 0, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid', travel: [2, 16, 52], stopAt: 560, run: true },
+  // RASTEIRA DESLIZANTE (CORRIDINHA + CHUTE or CHUTE+): slides in feet first along the floor and
+  // knocks down. Low (block it crouching), and punishable when blocked.
+  slide: { rank: 2, startup: 7, active: 10, recovery: 20, dmg: 75, hitstun: 0, blockstun: 12, push: 160, height: 'low',
+    box: [100, 0, 900, 380], travel: [0, 17, 38], kd: true, lowBody: true, name: 'RASTEIRA DESLIZANTE' },
 };
 
 // Second signature string of each fighter: a heavy kick (from the Motifect martial arts pack)

@@ -117,6 +117,8 @@ const MIXAMO_ATTACKS = {
   low: ['Mma_Low_Kick', 0.3, 0.56, 0.64, 1.1, 0, false, TRAVEL],      // CHUTE BAIXO (Mixamo "Mma Kick")
   // ESQUIVA: the deep duck from Mixamo "Dodging" (the game slides the fighter back).
   dodge: ['Dodging', 0.05, 0.55, 0.55, 0.75, 0, false, TRAVEL],
+  // RASTEIRA DESLIZANTE (out of the CORRIDINHA): feet first along the floor (Mixamo "Running Slide").
+  slide: ['Running_Slide', 0.05, 0.3, 0.75, 1.3, 0, false, TRAVEL],
   // Air kicks: only the airborne part, with the clip's own travel and height taken out.
   jlk: ['Kicking', 0.95, 1.2, 1.32, 1.42, 0, false, AIRCLIP],
   jhk: ['Inside_Crescent_Kick', 1.12, 1.32, 1.45, 1.58, 0, false, AIRCLIP],
@@ -939,6 +941,8 @@ function rawPose(f, g, T) {
       }
       if (f.mv === 'special' || f.mv === 'super') return specialPose(f, m);
       if (f.mv === 'max') return maxPose(f, m);
+      // CORRIDINHA: the run clip, fast, leaning in (the game moves the fighter).
+      if (f.mv === 'run') return { ...CLIP, clip: 'run', clipTime: 0.15 + ((t / 60) * 2.2) % 1.1, spine: [0.22, -0.12, 0], blend: 0.08, key: 'run' };
       if (f.mv === 'taunt') {
         const [clip, a, b, extra = {}] = TAUNTS[f.char] || TAUNTS.flash;
         const { camYaw = 0, ...rest } = extra;

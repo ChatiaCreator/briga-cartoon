@@ -2,7 +2,7 @@
 // compute exactly the same result from the same inputs (needed for online play: rollback re-simulates frames).
 import { CHARACTERS, BUFF_SPEED, moveTotal } from './moves.js';
 import { dirOf, LP, HP, LK, HK, SUP, EX1, EX2, TAUNT, BUTTONS } from './bits.js';
-import { qcf, dp, qcb, doubleBack, HIST } from './motion.js';
+import { qcf, dp, qcb, doubleBack, doubleFwd, HIST } from './motion.js';
 
 export const WALL = 4200;          // stage half-width (mm)
 export const MAX_DIST = 5600;      // farthest the two fighters may be apart
@@ -21,6 +21,11 @@ export const SUPER_FREEZE = 45; // frames everything stops while a super starts
 export const NEAR = 650;          // SOCO+ this close (and the opponent on the ground) is the quick close punch
 export const SC_POP = 150;       // upward speed of an opponent caught by a super cancel
 export const HOP_VY = 72;         // % of the jump speed for the PULINHO (up released right away)
+export const RUN_CANCEL = 4;      // CORRIDINHA: from this frame on any attack (or a jump) cuts it short
+// BATIDA NA PAREDE: a knockdown this close to the wall behind throws the opponent into it.
+export const WALL_NEAR = 1000;
+export const WALL_VX = 55;        // speed towards the wall (mm/frame)
+export const WALL_POP = [110, 28]; // bounce off the wall: [up, back towards the attacker]
 
 const NEUTRAL = new Set(['idle', 'walk', 'crouch', 'land']);
 
@@ -34,6 +39,7 @@ export function createFighter(id, char, x) {
     jug: 0, bounce: 0, grab: 0, // juggle hits left while falling; ground bounce pending; throw connected
     step: 0, stepPer: 0, chase: 0, // combo step-in left (mm) and per frame; jumped after a launched opponent
     tap: 0, // just took off: up released within the first frames makes it a PULINHO
+    wall: 0, wb: 0, // flying into the wall (bounces off it); wall bounce already used in this combo
     hist: new Array(HIST).fill(5), prev: 0, press: BUTTONS.map(() => 99),
   };
 }
@@ -44,7 +50,7 @@ export function resetFighterForRound(f, x) {
     x, y: 0, vx: 0, vy: 0, pv: 0, facing: f.id === 0 ? 1 : -1, hp: c.hp,
     st: 'idle', sf: 0, mv: '', hit: false, stun: 0, inv: 0, buff: 0,
     combo: 0, guard: false, airAtk: false, ko: false, jumpDir: 0, jug: 0, bounce: 0, chain: 0, grab: 0,
-    step: 0, stepPer: 0, chase: 0, tap: 0,
+    step: 0, stepPer: 0, chase: 0, tap: 0, wall: 0, wb: 0,
   });
 }
 
@@ -139,6 +145,8 @@ function chooseMove(f, dir, air, minRank, o = null) {
   }
   // ESQUIVA: only from neutral (never as a combo cancel).
   if (!air && minRank === 0 && doubleBack(f.hist) && ok('dodge')) return 'dodge';
+  // CORRIDINHA: tap forward twice, from neutral.
+  if (!air && minRank === 0 && doubleFwd(f.hist) && ok('run')) return 'run';
   // PROVOCAR: only from neutral.
   if (!air && minRank === 0 && buffered(f, TAUNT) && ok('taunt')) { consume(f, TAUNT); return 'taunt'; }
   const crouch = !air && (dir === 1 || dir === 2 || dir === 3);
@@ -201,7 +209,7 @@ function startMove(f, id, g, o = null) {
 }
 
 function toNeutral(f) {
-  f.st = 'idle'; f.sf = 0; f.mv = ''; f.vx = 0; f.combo = 0; f.guard = false; f.jug = 0; f.bounce = 0;
+  f.st = 'idle'; f.sf = 0; f.mv = ''; f.vx = 0; f.combo = 0; f.guard = false; f.jug = 0; f.bounce = 0; f.wall = 0; f.wb = 0;
   f.step = 0; f.stepPer = 0;
 }
 
@@ -364,6 +372,16 @@ export function stepFighter(f, input, o, g) {
       break;
     case 'fall':
       applyGravity(f);
+      // BATIDA NA PAREDE: thrown into the wall, bounces back off it towards the attacker and can
+      // be hit again (once per combo).
+      if (f.wall && !f.ko && Math.abs(f.x) >= WALL - 20 && f.vx * Math.sign(f.x) > 0) {
+        const side = Math.sign(f.x);
+        f.wall = 0; f.wb = 1; f.x = side * WALL; f.y = Math.max(f.y, 300);
+        f.vy = WALL_POP[0]; f.vx = -side * WALL_POP[1]; f.jug = 2; f.sf = 0;
+        g.hitstop = Math.max(g.hitstop, 8);
+        g.events.push({ t: 'wall', f: f.id, x: f.x, y: f.y });
+        break;
+      }
       // Smashed into the ground: bounces back up once and can be hit again.
       if (f.y <= 0 && f.bounce > 0 && !f.ko) {
         f.bounce = 0; f.y = 1; f.vy = 125; f.vx = Math.trunc(f.vx / 4); f.jug = 2; f.sf = 0;
@@ -371,7 +389,7 @@ export function stepFighter(f, input, o, g) {
         break;
       }
       if (f.y <= 0) {
-        f.jug = 0;
+        f.jug = 0; f.wall = 0;
         f.y = 0; f.vx = 0; f.vy = 0;
         f.st = f.ko ? 'ko' : 'down'; f.sf = 0; f.inv = 70;
         g.events.push({ t: 'thud', f: f.id, x: f.x });
@@ -434,6 +452,14 @@ function stepAttack(f, dir, o, g) {
       f.st = 'air'; f.mv = '';
     }
     return;
+  }
+  // CORRIDINHA: any attack (CHUTE or CHUTE+: the RASTEIRA DESLIZANTE) or a jump cuts it short.
+  if (m.run && f.sf >= RUN_CANCEL) {
+    const moves = CHARACTERS[f.char].moves;
+    if ((buffered(f, LK) || buffered(f, HK)) && moves.slide) { consume(f, LK); consume(f, HK); startMove(f, 'slide', g); return; }
+    const next = chooseMove(f, dir, false, 1, o);
+    if (next) { startMove(f, next, g); return; }
+    if (dir >= 7) { startJump(f, dir); return; }
   }
   // Combo step-in (see stepIn): glide forward during the start-up.
   if (f.step > 0 && f.sf <= m.startup) {

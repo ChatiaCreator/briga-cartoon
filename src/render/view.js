@@ -148,6 +148,8 @@ export class GameView {
       else if (ev.t === 'cuff') this.fx.cuff(ev.x);
       else if (ev.t === 'thud') { this.fx.dust(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.1); }
       else if (ev.t === 'bounce') { this.fx.dust(ev.x); this.fx.dust(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.22); }
+      // BATIDA NA PAREDE: sparks and dust where the body hits the wall, and a strong shake.
+      else if (ev.t === 'wall') { this.fx.sparks(ev.x, ev.y + 900); this.fx.dust(ev.x); this.fx.dust(ev.x); this.arena.shake = Math.max(this.arena.shake, 0.38); }
       else if (ev.t === 'shot') {
         // Muzzle flash at the gun (in front of the shooter's hands).
         const c = this.chars[ev.f];
