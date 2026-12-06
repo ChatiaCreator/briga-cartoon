@@ -33,3 +33,18 @@ aparelho (escolhida em Opções → LOCUTOR) para o resto.
 | `perdeu-<lutador>.mp3` | fala de quem perdeu, depois da vitória do outro (opcional; hoje só `perdeu-kazaa.mp3`) |
 | `maximo-<lutador>.mp3` | fala do SUPER MÁXIMO (opcional; sem ela o narrador fala "Super máximo!" e o nome do golpe). Todos os lutadores têm um |
 | `vs-<lutador1>-<lutador2>.mp3` | "<lutador 1> contra <lutador 2>!" (opcional) |
+
+## Como o jogo toca as falas
+
+- **Uma de cada vez:** as falas entram numa fila e nunca tocam uma por cima da outra. O silêncio no fim
+  do arquivo é ignorado, então ele não atrasa a fala seguinte.
+- **Volume:** o jogo iguala o volume sozinho (todas as falas ficam com a fala em cerca de −16 dB).
+  Mesmo assim, gravar no mesmo volume deixa o som mais limpo.
+- **Entre rounds:** a fala `venceu-<lutador>` só toca se terminar antes do "Round 2" (2,4 s depois
+  do fim do round). Depois de um nocaute sobra cerca de 1,4 s, porque "Levou uma pisa!" vem antes.
+  Se não couber, o jogo tenta "<nome> vence o round!" com a voz do aparelho e, se nem isso couber,
+  fica só o letreiro.
+- **Fim da luta:** toca `venceu-<lutador>` inteiro e depois `perdeu-<lutador>` de quem perdeu.
+- **Supers:** a fala do super só toca se o locutor estiver livre em até 1,2 s; senão é pulada.
+- **Duração recomendada:** supers até 2 s; vitória e derrota até 3 s (uma vitória de até 1,3 s também
+  toca entre rounds depois de nocaute).

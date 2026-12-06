@@ -14,7 +14,7 @@ import { Training } from './training.js';
 import { Rollback } from './net/rollback.js';
 import { OnlineSession, normalizeCode } from './net/online.js';
 import { Hud } from './ui.js';
-import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voiceOptions, setVoicePick, getVoicePick, loadRecordedVoices, hasVoice } from './audio.js';
+import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voiceOptions, setVoicePick, getVoicePick, loadRecordedVoices, clearVoices } from './audio.js';
 
 const STEP = 1 / 60;
 const $ = (id) => document.getElementById(id);
@@ -473,6 +473,7 @@ function showVersus(m) {
   // Restart the CSS animations.
   for (const el of vs.querySelectorAll('.vs-side, .vs-mid')) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
   sfx('heavy');
+  clearVoices(); // leftovers of the last match (the loser's line) don't run into the new one
   announce(`${CHARACTERS[g.f[0].char].name} contra ${CHARACTERS[g.f[1].char].name}!`, `vs-${g.f[0].char}-${g.f[1].char}`);
   setTimeout(() => {
     if (window.__keepVs) return; // automated screenshots
@@ -593,7 +594,7 @@ function handleEvents(events) {
         sfx('bell');
         announce(g.round === 5 ? 'Round final' : `Round ${ev.round}`, g.round === 5 ? 'round-final' : `round${ev.round}`);
         break;
-      case 'fight': hud.flash('FIGHT!', 900, false, 'fight'); announce('Luta!', 'luta'); break;
+      case 'fight': hud.flash('FIGHT!', 900, false, 'fight'); announce('Luta!', 'luta', { now: true }); break;
       case 'hit':
         sfx(ev.heavy ? 'heavy' : 'hit', ev.combo);
         if (ev.big && !ev.ko && !ev.slam) sfx('launch');
@@ -614,22 +615,22 @@ function handleEvents(events) {
         if (ev.mv === 'max') {
           // Recorded line maximo-<fighter>.mp3 if there is one, otherwise the spoken name.
           showCutin(f, true); sfx('power'); setTimeout(() => sfx('power'), 300);
-          announce(`Super máximo! ${MAX_LINES[f.char] || ''}`, `maximo-${f.char}`);
+          announce(`Super máximo! ${MAX_LINES[f.char] || ''}`, `maximo-${f.char}`, { wait: 1200 });
           if (f.char === 'flash') setTimeout(() => sfx('glug'), 700);
           break;
         }
-        if (f.char === 'flash' && ev.mv === 'super') { announce('Garra Energy!', 'super-flash'); setTimeout(() => sfx('glug'), 900); }
-        else if (f.char === 'anderon' && ev.mv === 'super') { sfx('ring'); announce('Ligando pra casada!', 'super-anderon'); }
-        else if (f.char === 'davidson' && ev.mv === 'super') { sfx('power'); announce('Baseado gigante!', 'super-davidson'); }
-        else if (f.char === 'hallsmonster' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 480); announce('Chocolate da Cacau Show!', 'super-hallsmonster'); }
-        else if (f.char === 'gustavo' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 420); announce('Bateu de bico!', 'super-gustavo'); }
-        else if (f.char === 'arthur' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Voadora!', 'super-arthur'); }
-        else if (f.char === 'kazaa' && ev.mv === 'super') { sfx('power'); announce('Bug no sistema!', 'super-kazaa'); }
-        else if (f.char === 'jorge' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Parafuso infernal!', 'super-jorge'); }
-        else if (f.char === 'lula' && ev.mv === 'super') { sfx('power'); announce('Faz o L!', 'super-lula'); }
-        else if (f.char === 'trump' && ev.mv === 'super') { sfx('power'); announce('Você está demitido!', 'super-trump'); }
-        else if (f.char === 'hgl' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('spin'), 500); announce('Chave de fenda!', 'super-hgl'); }
-        else if (ev.mv === 'super') { sfx('power'); announce(f.char === 'genildo' ? 'Tolerância zero!' : 'Chuva de ração!', `super-${f.char}`); }
+        if (f.char === 'flash' && ev.mv === 'super') { announce('Garra Energy!', 'super-flash', { wait: 1200 }); setTimeout(() => sfx('glug'), 900); }
+        else if (f.char === 'anderon' && ev.mv === 'super') { sfx('ring'); announce('Ligando pra casada!', 'super-anderon', { wait: 1200 }); }
+        else if (f.char === 'davidson' && ev.mv === 'super') { sfx('power'); announce('Baseado gigante!', 'super-davidson', { wait: 1200 }); }
+        else if (f.char === 'hallsmonster' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 480); announce('Chocolate da Cacau Show!', 'super-hallsmonster', { wait: 1200 }); }
+        else if (f.char === 'gustavo' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 420); announce('Bateu de bico!', 'super-gustavo', { wait: 1200 }); }
+        else if (f.char === 'arthur' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Voadora!', 'super-arthur', { wait: 1200 }); }
+        else if (f.char === 'kazaa' && ev.mv === 'super') { sfx('power'); announce('Bug no sistema!', 'super-kazaa', { wait: 1200 }); }
+        else if (f.char === 'jorge' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Parafuso infernal!', 'super-jorge', { wait: 1200 }); }
+        else if (f.char === 'lula' && ev.mv === 'super') { sfx('power'); announce('Faz o L!', 'super-lula', { wait: 1200 }); }
+        else if (f.char === 'trump' && ev.mv === 'super') { sfx('power'); announce('Você está demitido!', 'super-trump', { wait: 1200 }); }
+        else if (f.char === 'hgl' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('spin'), 500); announce('Chave de fenda!', 'super-hgl', { wait: 1200 }); }
+        else if (ev.mv === 'super') { sfx('power'); announce(f.char === 'genildo' ? 'Tolerância zero!' : 'Chuva de ração!', `super-${f.char}`, { wait: 1200 }); }
         else if (f.char === 'hotmonster' && ev.mv === 'special') setTimeout(() => sfx('throw'), 200);
         else sfx('whoosh');
         break;
@@ -652,15 +653,17 @@ function handleEvents(events) {
         hud.flash(g.roundWinner === 2 ? 'EMPATE' : `${nameOf(g, g.roundWinner)} VENCE!`, 1800, true);
         if (g.roundWinner === 0 || g.roundWinner === 1) {
           const c = g.f[g.roundWinner].char;
-          announce(`${CHARACTERS[c].name} venceu!`, `venceu-${c}`);
+          // Between rounds the line must end before "Round 2" (150 frames): the winner's recorded line if
+          // it fits, else a short spoken one, else none (the banner still shows).
+          announce('', `venceu-${c}`, { endBy: performance.now() + 2400, alt: { text: `${CHARACTERS[c].name} vence o round!` } });
         }
         break;
       case 'matchEnd': {
         const w = g.matchWinner;
         const text = w === 2 ? 'EMPATE!' : `${nameOf(g, w)} VENCEU!`;
         hud.flash(text, 0, true);
-        announce(w === 2 ? 'Empate!' : `${CHARACTERS[g.f[w].char].name} venceu!`, w === 2 ? 'empate' : `venceu-${g.f[w].char}`);
-        if (w === 0 || w === 1) { const lost = `perdeu-${g.f[1 - w].char}`; if (hasVoice(lost)) setTimeout(() => announce('', lost), 1400); }
+        announce(w === 2 ? 'Empate!' : `${CHARACTERS[g.f[w].char].name} venceu!`, w === 2 ? 'empate' : `venceu-${g.f[w].char}`, { wait: 4000 });
+        if (w === 0 || w === 1) announce('', `perdeu-${g.f[1 - w].char}`, { wait: 9000 }); // the loser's line, after the winner's
         m.ended = true;
         setTimeout(() => { if (match === m) openEndMenu(text); }, 2600);
         break;

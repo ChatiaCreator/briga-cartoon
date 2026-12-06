@@ -83,21 +83,56 @@ export function sfx(name, k = 0) {
 // ---------- Announcer ----------
 // Recorded lines (assets/voice/<key>.mp3, listed in assets/voice/voices.json) are always played
 // when present; the other lines are said by the device's speech engine with the chosen voice.
+// Every line goes through one queue, so two lines never talk over each other. The recorded files
+// are decoded once: each gets a gain that brings its speech to the same loudness (TARGET_DB) and
+// its real speech length (the silence at the end doesn't hold up the next line).
 const STYLES = [
   { name: 'Locutor', pitch: 0.7, rate: 1.0 },
   { name: 'Grave', pitch: 0.35, rate: 0.9 },
   { name: 'Animado', pitch: 1.15, rate: 1.2 },
 ];
+const TARGET_DB = -16;        // speech loudness every recorded line is brought to
+const GAP = 120;              // ms of quiet between two lines
 let voicePick = 0;            // index into voiceOptions()
 let recorded = new Set();     // keys that have a recorded file
-const clips = new Map();
-let busyUntil = 0;            // when the recorded line now playing ends
+const clips = new Map();      // key -> HTMLAudioElement (fallback while/if decoding fails)
+const voiceBufs = new Map();  // key -> { buf, gain, len (s of speech) }
+let queue = [];               // lines waiting their turn
+let busyUntil = 0;            // performance.now() when the line now playing ends
+let pumpTimer = 0;
+let playing = null;            // the recorded line now playing (to cut it short)
+
+function decodeCtx() {
+  if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+  return ctx;
+}
+
+// Loudness of the speech (50 ms windows above -40 dB), its end, and the file's peak.
+function measure(buf) {
+  const d = buf.getChannelData(0), sr = buf.sampleRate, W = Math.round(sr * 0.05);
+  let peak = 0, ss = 0, n = 0, last = 0;
+  for (let i = 0; i + W <= d.length; i += W) {
+    let s = 0;
+    for (let j = i; j < i + W; j++) { s += d[j] * d[j]; const v = Math.abs(d[j]); if (v > peak) peak = v; }
+    if (Math.sqrt(s / W) > 0.01) { ss += s; n += W; last = i + W; }
+  }
+  const speechDb = n ? 10 * Math.log10(ss / n) : TARGET_DB;
+  const gain = Math.min(10 ** ((TARGET_DB - speechDb) / 20), 0.95 / Math.max(peak, 1e-4), 4);
+  return { gain, len: Math.min(buf.duration, last / sr + 0.08) };
+}
 
 export function loadRecordedVoices() {
   fetch('assets/voice/voices.json').then((r) => (r.ok ? r.json() : [])).then((list) => {
     recorded = new Set(Array.isArray(list) ? list : []);
-    // Fetch them now so they play without delay.
-    for (const k of recorded) { const a = new Audio(`assets/voice/${k}.mp3`); a.preload = 'auto'; clips.set(k, a); }
+    const c = decodeCtx();
+    for (const k of recorded) {
+      const a = new Audio(`assets/voice/${k}.mp3`); a.preload = 'auto'; clips.set(k, a);
+      if (!c) continue;
+      fetch(`assets/voice/${k}.mp3`).then((r) => r.arrayBuffer())
+        .then((data) => new Promise((ok, fail) => c.decodeAudioData(data, ok, fail)))
+        .then((buf) => voiceBufs.set(k, { buf, ...measure(buf) }))
+        .catch(() => {});
+    }
   }).catch(() => {});
 }
 
@@ -117,34 +152,81 @@ if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => {};
 
 export const hasVoice = (key) => recorded.has(key);
 
-export function announce(text, key = null) {
-  if (muted || !voice) return;
-  const opts = voiceOptions();
-  const pick = opts[Math.min(voicePick, opts.length - 1)] || opts[0];
-  // A recorded line, if the player recorded this one. If another line is still playing
-  // (e.g. "Round 3" when "Fight!" comes), wait for it to end (up to 1.5 s) instead of
-  // talking over it.
+// How long a line takes (s): the recorded file's speech, or a guess for the speech engine.
+function lineLength(text, key) {
   if (key && recorded.has(key)) {
-    let a = clips.get(key);
-    if (!a) { a = new Audio(`assets/voice/${key}.mp3`); clips.set(key, a); }
-    const play = () => {
-      try {
-        window.speechSynthesis?.cancel();
-        a.currentTime = 0; a.volume = 1; a.play().catch(() => {});
-        busyUntil = performance.now() + (Number.isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 1500);
-      } catch { /* not playable */ }
-    };
-    const wait = busyUntil - performance.now();
-    if (wait > 0 && wait < 1500) setTimeout(play, wait + 60); else play();
+    const v = voiceBufs.get(key);
+    if (v) return v.len;
+    const a = clips.get(key);
+    return Number.isFinite(a?.duration) && a.duration > 0 ? a.duration : 2.5;
+  }
+  return 0.5 + 0.075 * text.length;
+}
+
+// Queues a line. opts.wait: the longest it may wait for its turn (ms), else it is dropped.
+// opts.endBy: a performance.now() time it must have finished by (else it is dropped), so a
+// line between rounds never runs into "Round 2". opts.alt: { text, key } said instead when
+// the line itself doesn't fit (a short line instead of a long one). opts.now: cut the line now
+// playing and go first ("Luta!" exactly when the fight starts).
+export function announce(text, key = null, opts = {}) {
+  if (muted || !voice) return;
+  if (!(key && recorded.has(key)) && !text) return;
+  if (opts.now) { try { playing?.stop(); } catch { /* ended */ } playing = null; busyUntil = 0; }
+  queue[opts.now ? 'unshift' : 'push']({ text, key, alt: opts.alt, at: performance.now(), wait: opts.wait ?? 2500, endBy: opts.endBy ?? Infinity });
+  pump();
+}
+// Drops the lines still waiting (leaving a match).
+export function clearVoices() { queue = []; }
+
+function pump() {
+  clearTimeout(pumpTimer);
+  const now = performance.now();
+  if (now < busyUntil) { if (queue.length) pumpTimer = setTimeout(pump, busyUntil - now + 5); return; }
+  while (queue.length) {
+    let it = queue.shift();
+    if (now - it.at > it.wait) continue;
+    while (it) {
+      const len = lineLength(it.text, it.key) * 1000;
+      const usable = (it.key && recorded.has(it.key)) || it.text;
+      if (usable && now + len <= it.endBy) {
+        busyUntil = now + len + GAP;
+        speak(it);
+        if (queue.length) pumpTimer = setTimeout(pump, busyUntil - now + 5);
+        return;
+      }
+      it = it.alt && { ...it.alt, endBy: it.endBy };
+    }
+  }
+}
+
+function speak({ text, key }) {
+  if (key && recorded.has(key)) {
+    const v = voiceBufs.get(key), c = ctx;
+    try { window.speechSynthesis?.cancel(); } catch { /* none */ }
+    if (v && c) {
+      if (c.state === 'suspended') c.resume();
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = v.buf; g.gain.value = v.gain;
+      src.connect(g).connect(c.destination);
+      src.start();
+      playing = src;
+      return;
+    }
+    const a = clips.get(key) || new Audio(`assets/voice/${key}.mp3`);
+    clips.set(key, a);
+    try { a.currentTime = 0; a.volume = 1; a.play().catch(() => {}); } catch { /* not playable */ }
     return;
   }
   if (!window.speechSynthesis) return;
   try {
+    const opts = voiceOptions();
+    const st = opts[Math.min(voicePick, opts.length - 1)] || { ...STYLES[0], voice: null };
     const u = new SpeechSynthesisUtterance(text);
-    const st = pick || { ...STYLES[0], voice: null };
     u.lang = st.voice?.lang || 'pt-BR';
     if (st.voice) u.voice = st.voice;
     u.rate = st.rate; u.pitch = st.pitch; u.volume = 0.95;
+    // The engine says when it is done: free the queue then (or at the guess, whichever first).
+    u.onend = () => { busyUntil = Math.min(busyUntil, performance.now() + GAP); pump(); };
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch { /* speech not available */ }
