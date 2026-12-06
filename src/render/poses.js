@@ -2,6 +2,7 @@
 // Clips: idle stance and the jab come from box_01, the strong punch from box_02.
 // Everything else is procedural (IK targets in model units, see character.js).
 import { CHARACTERS } from '../sim/moves.js';
+import { ROLL_FRAMES } from '../sim/fighter.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const lerpArr = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
@@ -1009,6 +1010,14 @@ function rawPose(f, g, T) {
       if (f.hitRank >= 4) return { ...CLIP, clip: 'Flying_Back_Death', clipTime: Math.min(2.95, BACK_FLOOR + t / 60), lockXZ: true, key: 'ko' };
       // Knocked out: lies flat on the back (Mixamo "Knocked Out", after the fall).
       return { ...CLIP, clip: 'Knocked_Out', clipTime: Math.min(KO_LIE_END, KO_FLOOR + t / 60), lockXZ: true, key: 'ko' };
+    case 'roll': {
+      // LEVANTAR ROLANDO: the roll of Quaternius' UAL "Roll" from the curl on the floor to standing.
+      // Rolling back, the body is turned round to roll that way and turns back at the end.
+      const k = clamp01(t / ROLL_FRAMES);
+      const back = Math.sign(f.vx) !== f.facing;
+      const turn = back ? Math.PI * (1 - ease(clamp01((k - 0.7) / 0.3))) : 0;
+      return { ...CLIP, clip: 'UAL_Roll', clipTime: 0.35 + k * 0.95, lockXZ: true, hipDy: -0.24, minHip: 0.22, blend: 0.1, clipYaw: turn * f.facing, key: 'roll' };
+    }
     case 'rise':
       // After a sweep (on the back): a kip-up (Mixamo "Kip Up"), sped up.
       if (f.hitKind === 'low') return { ...CLIP, clip: 'Kip_Up', clipTime: 0.35 + clamp01(t / 18) * 1.4, lockXZ: true };

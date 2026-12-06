@@ -121,7 +121,7 @@ function nextRound(g) {
 }
 
 function hurtbox(f) {
-  if (f.st === 'down' || f.st === 'rise' || f.st === 'ko' || f.st === 'thrown') return null;
+  if (f.st === 'down' || f.st === 'rise' || f.st === 'roll' || f.st === 'ko' || f.st === 'thrown') return null;
   // Knocked into the air: only hittable while juggle hits are left.
   if (f.st === 'fall' && f.jug <= 0) return null;
   const h = isCrouching(f) ? 1100 : f.y > 0 ? 1450 : 1750;
@@ -270,7 +270,7 @@ function separate(g) {
   }
   // Bodies don't overlap unless one is high in the air, or slides through (Gustavo's CANETA).
   const through = (f) => f.st === 'attack' && getMove(f)?.through;
-  if (a.y < 900 && b.y < 900 && !through(a) && !through(b) && a.st !== 'down' && b.st !== 'down' && a.st !== 'ko' && b.st !== 'ko' && a.st !== 'thrown' && b.st !== 'thrown') {
+  if (a.y < 900 && b.y < 900 && !through(a) && !through(b) && a.st !== 'down' && b.st !== 'down' && a.st !== 'roll' && b.st !== 'roll' && a.st !== 'ko' && b.st !== 'ko' && a.st !== 'thrown' && b.st !== 'thrown') {
     const dx = b.x - a.x;
     if (Math.abs(dx) < BODY_W) {
       const s = dx !== 0 ? Math.sign(dx) : a.facing;
@@ -295,7 +295,7 @@ function updateFacing(f, o) {
 }
 
 // 32-bit FNV-1a over the state that matters, used to detect online desyncs.
-const ST = ['idle', 'walk', 'crouch', 'land', 'jumpsquat', 'air', 'attack', 'hit', 'block', 'fall', 'down', 'rise', 'ko', 'win', 'lose', 'thrown'];
+const ST = ['idle', 'walk', 'crouch', 'land', 'jumpsquat', 'air', 'attack', 'hit', 'block', 'fall', 'down', 'rise', 'ko', 'win', 'lose', 'thrown', 'roll'];
 const PH = ['intro', 'fight', 'ko', 'roundEnd', 'matchEnd'];
 export function checksum(g) {
   let h = 0x811c9dc5;

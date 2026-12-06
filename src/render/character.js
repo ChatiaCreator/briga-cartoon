@@ -460,6 +460,9 @@ export class Character {
         }
       }
       if (opts?.clampUp) this.b.Hips.position.y = Math.min(v[1], rest.y);
+      // opts.hipDy: lowers (or raises) the clip's hips (model units), for clips whose standing
+      // height came out off (Quaternius' UAL Roll stands about 0.24 too high).
+      if (opts?.hipDy) this.b.Hips.position.y += opts.hipDy;
       // opts.minHip: never lower than this fraction of the standing hips height (low kicks).
       if (opts?.minHip) this.b.Hips.position.y = Math.max(this.b.Hips.position.y, rest.y * opts.minHip);
     }

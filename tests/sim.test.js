@@ -1240,3 +1240,31 @@ test('BATIDA NA PAREDE: a knockdown near the wall bounces off it and the combo g
   for (let i = 0; i < 80; i++) { step(h, [0, 0]); w += h.events.filter((e) => e.t === 'wall').length; }
   assert.equal(w, 0);
 });
+
+test('LEVANTAR ROLANDO: knocked down, holding back rolls away untouchable and gets up sooner', () => {
+  const g = createGame(['hotmonster', 'flash']);
+  toFight(g); approach(g, 800);
+  step(g, [DOWN | HK, 0]);
+  while (g.f[1].st !== 'down') step(g, [0, 0]);
+  const x0 = g.f[1].x;
+  // P2 faces left: back is RIGHT.
+  let f = 0, rolled = false;
+  while (g.f[1].st !== 'idle' && f++ < 100) {
+    step(g, [0, RIGHT]);
+    if (g.f[1].st === 'roll') { rolled = true; assert.ok(g.f[1].inv > 0, 'untouchable while rolling'); }
+  }
+  assert.ok(rolled, 'rolled');
+  assert.ok(f < 40, `up after ${f} frames (lying still takes 58)`);
+  assert.ok(g.f[1].x - x0 > 800, `rolled ${g.f[1].x - x0} mm away`);
+  assert.equal(g.f[1].inv, 0, 'no invincibility left once up');
+  // Forward rolls past the opponent and turns round.
+  const h = createGame(['hotmonster', 'flash']);
+  toFight(h); approach(h, 800);
+  step(h, [DOWN | HK, 0]);
+  while (h.f[1].st !== 'down') step(h, [0, 0]);
+  h.f[0].x = h.f[1].x - 450;
+  while (h.f[1].st !== 'idle') step(h, [0, LEFT]);
+  step(h, [0, 0]); step(h, [0, 0]);
+  assert.ok(h.f[1].x < h.f[0].x, 'ended on the other side');
+  assert.equal(h.f[1].facing, 1, 'and faces the opponent');
+});

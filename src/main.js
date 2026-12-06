@@ -615,6 +615,7 @@ function handleEvents(events) {
         break;
       }
       case 'bounce': sfx('bounce'); break;
+      case 'roll': sfx('whoosh'); break;
       case 'wall': sfx('thud'); sfx('bounce'); hud.flash('NA PAREDE!', 800, true); break;
       case 'jump': sfx('jump'); break;
       case 'move': {

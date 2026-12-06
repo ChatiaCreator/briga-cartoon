@@ -26,6 +26,11 @@ export const RUN_CANCEL = 4;      // CORRIDINHA: from this frame on any attack (
 export const WALL_NEAR = 1000;
 export const WALL_VX = 55;        // speed towards the wall (mm/frame)
 export const WALL_POP = [110, 28]; // bounce off the wall: [up, back towards the attacker]
+// LEVANTAR ROLANDO: on the floor, hold back or forward from this frame on to roll away (or past
+// the opponent) and get up, untouchable while rolling.
+export const ROLL_FROM = 4;
+export const ROLL_FRAMES = 26;
+export const ROLL_V = 36;         // mm/frame (about 0.9 m)
 
 const NEUTRAL = new Set(['idle', 'walk', 'crouch', 'land']);
 
@@ -396,6 +401,11 @@ export function stepFighter(f, input, o, g) {
       }
       break;
     case 'down':
+      if (f.sf >= ROLL_FROM && (dir === 4 || dir === 6)) {
+        f.st = 'roll'; f.sf = 0; f.inv = ROLL_FRAMES; f.vx = ROLL_V * f.facing * (dir === 6 ? 1 : -1);
+        g.events.push({ t: 'roll', f: f.id, x: f.x });
+        break;
+      }
       if (f.sf >= 40) { f.st = 'rise'; f.sf = 0; f.inv = 20; }
       break;
     case 'thrown': {
@@ -413,6 +423,10 @@ export function stepFighter(f, input, o, g) {
       }
       break;
     }
+    case 'roll':
+      f.x += f.vx;
+      if (f.sf >= ROLL_FRAMES) toNeutral(f);
+      break;
     case 'rise':
       if (f.sf >= 18) toNeutral(f);
       break;
