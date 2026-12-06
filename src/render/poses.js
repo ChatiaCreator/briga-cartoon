@@ -938,8 +938,12 @@ function rawPose(f, g, T) {
         if (f.char === 'hgl') return { ...CLIP, clip: 'box_01', clipTime: idleTime(T), hand: 'screwdriver' };
         // Trump waits with his arms folded (his model's own "fold_arms").
         if (f.char === 'trump') return { ...CLIP, clip: 'fold_arms', clipTime: TRUMP_FOLD[0] + (secs % (TRUMP_FOLD[1] - TRUMP_FOLD[0])), lockXZ: true };
-        // Anderson shadow-boxes, jabs and crosses to the camera (Rokoko mocap).
-        if (f.char === 'anderon') return mocapPose(f, 'RK_ShadowBoxing', secs, 1.0, 7.5, 1.0, 0.7);
+        // Anderson takes a call before the fight, phone at the ear (the clip of his super, Mixamo
+        // "Talking On A Cell Phone"). The Rokoko shadow boxing twisted his broad shoulders.
+        if (f.char === 'anderon') {
+          const time = secs < 0.5 ? (4.2 * secs) / 0.5 : Math.min(7.6, 4.2 + (secs - 0.5) * 1.5);
+          return { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true, hand: secs >= 0.07 ? 'phone' : null };
+        }
         // Jorge arrives playing a riff on his guitar.
         if (f.char === 'jorge') return { ...CLIP, clip: 'Guitar_Playing', clipTime: 0.2 + (secs % 4.5), lockXZ: true, hand: 'guitarra' };
         const intro = INTROS[f.char];
