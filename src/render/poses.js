@@ -783,6 +783,9 @@ function koFallPose(f) {
 // A fall clip played so its landing (clip time `floor`) comes on the frame the body touches
 // the ground (as koFallPose).
 const SWEEP_FLOOR = 1.45, BACK_FLOOR = 1.3;
+// Mixamo "Knocked Down": rocked by the blow at KD_IMPACT, thrown on the back at KD_FLOOR, then
+// rolls over onto the stomach by KD_END (where "Getting Up" starts).
+const KD_IMPACT = 0.45, KD_FLOOR = 1.15, KD_END = 2.75;
 function fallSync(f, clip, from, floor) {
   const g = CHARACTERS[f.char].gravity;
   const vy = f.vy, y = Math.max(0, f.y);
@@ -937,11 +940,16 @@ function rawPose(f, g, T) {
         const turn = ct <= 1.2 ? 0 : ct >= 1.6 ? 2.11 : lerp(0, 2.11, (ct - 1.2) / 0.4);
         return { ...P, clipYaw: -turn };
       }
-      // TIRO BAIXO (Genildo): the pistol shot of his special, bent over to aim at the feet.
+      // TIRO BAIXO (Genildo): drops to one knee aiming the pistol (Mixamo "Pistol Stand To
+      // Kneel", then "Pistol Kneeling Idle"), leaning in to aim at the feet; the shot jolts him.
       if (f.char === 'genildo' && f.mv === 'sp3') {
-        const P = specialPose({ ...f, mv: 'special' }, m);
-        const k = ease(clamp01(t / 8));
-        return { ...P, spine: [0.45 * k, 0, 0], hip: [0, -0.12 * k, 0], key: 'sp3', blend: 0.08 };
+        const total = m.startup + m.active + m.recovery, at = m.projectile.at;
+        const down = 10, holding = t < total - 6;
+        const P = t < down ? { ...CLIP, clip: 'Pistol_Stand_To_Kneel', clipTime: 0.1 + (t / down) * 0.85 }
+          : { ...CLIP, clip: 'Pistol_Kneeling_Idle', clipTime: 0.6 + (t - down) / 60 };
+        const kick = t >= at ? Math.max(0, 1 - (t - at) / 8) : 0;
+        const lean = 0.3 * ease(clamp01(t / down));
+        return { ...P, lockXZ: true, spine: [lean - 0.18 * kick, 0, 0], hand: holding ? 'gun' : null, grip: holding, key: 'sp3', blend: 0.08 };
       }
       return attackPose(f, m, T);
     }
@@ -973,10 +981,12 @@ function rawPose(f, g, T) {
       if (f.ko) return koFallPose(f);
       // Swept off the feet (Mixamo "Sweep Fall").
       if (f.hitKind === 'low') return fallSync(f, 'Sweep_Fall', 0.8, SWEEP_FLOOR);
-      return { ...CLIP, clip: 'fall', clipTime: 1.05 + clamp01(t / 26) * 0.65, alpha: 0.5 };
+      // Knocked down: thrown on the back (Mixamo "Knocked Down"), landing with the jump.
+      return { ...fallSync(f, 'Knocked_Down', KD_IMPACT, KD_FLOOR), key: 'fall' };
     case 'down':
       if (f.hitKind === 'low') return { ...CLIP, clip: 'Sweep_Fall', clipTime: SWEEP_FLOOR + clamp01(t / 40) * 0.9, lockXZ: true };
-      return { ...CLIP, clip: 'fall', clipTime: 1.7 + clamp01(t / 40) * 1.3 };
+      // On the back, then rolls onto the stomach, ready for "Getting Up".
+      return { ...CLIP, clip: 'Knocked_Down', clipTime: KD_FLOOR + clamp01(t / 40) * (KD_END - KD_FLOOR), lockXZ: true, key: 'fall' };
     case 'ko':
       if (f.hitRank >= 4) return { ...CLIP, clip: 'Flying_Back_Death', clipTime: Math.min(2.95, BACK_FLOOR + t / 60), lockXZ: true, key: 'ko' };
       // Knocked out: lies flat on the back (Mixamo "Knocked Out", after the fall).
