@@ -69,14 +69,22 @@ export function propModels() {
   return propsPromise;
 }
 
+// Jorge's electric guitar (made in Meshy: tools/optimize/guitar.mjs), only loaded when he plays.
+export const GUITAR_URL = 'assets/models/guitar.glb';
+let guitarPromise = null;
+function guitarModel() {
+  if (!guitarPromise) guitarPromise = loadGLTF(GUITAR_URL).then((g) => g.scene).catch(() => null);
+  return guitarPromise;
+}
+
 // Files a match needs (for the loading bar).
 export function matchFiles(chars, skins = []) {
-  return [ANIMS_URL, PROPS_URL, ...new Set(chars.map((c, i) => lookOf(c, skins[i]).model))];
+  return [ANIMS_URL, PROPS_URL, ...(chars.includes('jorge') ? [GUITAR_URL] : []), ...new Set(chars.map((c, i) => lookOf(c, skins[i]).model))];
 }
 
 export class GameView {
   static async create(chars, stage = 'feira', skins = []) {
-    const [canImg, props] = await Promise.all([canImage(), propModels()]);
+    const [canImg, props, guitar] = await Promise.all([canImage(), propModels(), chars.includes('jorge') ? guitarModel() : null]);
     const looks = chars.map((c, i) => lookOf(c, skins[i]));
     const [g0, g1] = await Promise.all(looks.map((l) => loadGLTF(l.model)));
     const fighters = [];
@@ -86,14 +94,14 @@ export class GameView {
       const id = chars[i];
       fighters.push(new Character(i ? g1 : g0, { id, tint, extraClips: await fighterClips(id), size: looks[i].size, mixamo: looks[i].mixamo }));
     }
-    return new GameView(fighters, canImg, stage, props);
+    return new GameView(fighters, canImg, stage, props, guitar);
   }
 
-  constructor(fighters, canImg, stage, props = null) {
+  constructor(fighters, canImg, stage, props = null, guitar = null) {
     this.arena = new Arena(canImg, stage);
     this.scene = this.arena.scene;
     this.chars = fighters;
-    this.fx = new Effects(this.scene, canImg, props);
+    this.fx = new Effects(this.scene, canImg, props, guitar);
     const shadowTex = shadowTexture();
     this.shadows = fighters.map((c) => {
       this.scene.add(c.root);

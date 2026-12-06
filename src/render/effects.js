@@ -35,7 +35,9 @@ export function toonProp(src) {
 
 export class Effects {
   // props: the scene of assets/models/props.glb, or null (then simple shapes stand in).
-  constructor(scene, canImg, props = null) {
+  // guitar: the scene of assets/models/guitar.glb (matches with Jorge), or null.
+  constructor(scene, canImg, props = null, guitar = null) {
+    this.guitarModel = guitar;
     this.scene = scene;
     const model = (name) => { const n = props?.getObjectByName(name); return n ? toonProp(n) : null; };
     this.items = [];
@@ -154,6 +156,14 @@ export class Effects {
     grip.position.set(0, -0.04, -0.01); grip.rotation.x = -0.25;
     this.gun.add(slide, grip);
     this.gun = model('Pistol') || this.gun;
+    // Black on Genildo's black gloves it vanished: bigger, in a lighter gunmetal, so the barrel
+    // shows past his hands (the outline still draws it).
+    this.gun.scale.setScalar(1.5);
+    this.gun.traverse((m) => {
+      if (!m.isMesh || !m.material.color) return;
+      const c = m.material.color, l = c.getHSL({}).l;
+      c.setHex(l > 0.4 ? 0xd6dae2 : l > 0.1 ? 0x6c7382 : 0x474c58);
+    });
     // Hallsmonster's wrapped bonbon (held before the throw, then thrown big).
     this.chocModel = model('Chocolate');
     this.handChoc = this.chocModel ? this.chocModel.clone() : new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshToonMaterial({ color: 0x9a1010 }));
@@ -421,6 +431,15 @@ export class Effects {
   }
 
   makeGuitar() {
+    if (this.guitarModel) {
+      // The Meshy model stands up (neck along +Y, strings facing +Z, body low): laid along +X
+      // with the middle of the body at the origin, like the stand-in below.
+      const g = new THREE.Group(), m = toonProp(this.guitarModel);
+      m.rotation.z = -Math.PI / 2;
+      m.position.x = 0.26;
+      g.add(m);
+      return g;
+    }
     const toon = (c) => new THREE.MeshToonMaterial({ color: c });
     const g = new THREE.Group();
     const red = toon(0xd11a2a), black = toon(0x161616), wood = toon(0x8a5a2b), white = toon(0xf2f2f2), steel = toon(0xcfd4dc);
@@ -674,16 +693,19 @@ export class Effects {
         continue;
       }
       if (what === 'guitarra') {
-        // Shown to the camera (a side-on guitar would be a thin line): body under the strumming
-        // hand, neck raised towards the opponent.
+        // Body under the strumming (right) hand, neck running to the fretting (left) hand. The
+        // strings face the camera, turned a little towards the opponent so the body's depth
+        // shows (side-on, a guitar would be a thin line).
         const gt = this.guitars[i];
-        const dir = Math.sign(c.mdir(0, 0, 1).x) || 1;
-        const along = new THREE.Vector3(0.88 * dir, 0.47, 0).normalize();
-        const front = new THREE.Vector3(0, 0, 1);
+        const fwd = c.mdir(0, 0, 1), dir = Math.sign(fwd.x) || 1;
+        const along = c.b.LeftHand.getWorldPosition(new THREE.Vector3()).sub(pos);
+        if (along.length() < 0.2 || along.x * dir < 0.05) along.set(0.88 * dir, 0.47, 0);
+        along.normalize();
+        const front = new THREE.Vector3(0, 0, 1).lerp(fwd, 0.3);
+        front.addScaledVector(along, -front.dot(along)).normalize();
         const up = new THREE.Vector3().crossVectors(front, along);
         gt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, up, front));
-        gt.position.copy(pos).addScaledVector(along, -0.04);
-        gt.position.z += 0.12;
+        gt.position.copy(pos).addScaledVector(along, -0.04).addScaledVector(front, 0.08);
         gt.visible = true;
         continue;
       }
