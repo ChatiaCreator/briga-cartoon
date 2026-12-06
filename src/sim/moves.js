@@ -138,6 +138,8 @@ export const CHARACTERS = {
     name: 'Flash',
     hp: 950, walk: 48, back: 38, jumpVy: 210, jumpVx: 46, gravity: 11,
     model: 'assets/models/flash.glb',
+    // Alternative look (render only), rigged by Mixamo's auto-rigger.
+    skins: [{ id: 'sport', name: 'Sport', model: 'assets/models/flash_sport.glb', size: 1, mixamo: true }],
     combo: 'UPPER RELÂMPAGO',
     targets: [{ from: 'hp', minChain: 0, btn: 'HP', to: 'tc' }, { from: 'lk', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
     moves: {
@@ -173,6 +175,8 @@ CHARACTERS.genildo = {
   // Military police officer: sturdier and a bit slower than the others.
   hp: 1050, walk: 34, back: 28, jumpVy: 195, jumpVx: 38, gravity: 11,
   model: 'assets/models/genildo.glb',
+  // Alternative look (render only), rigged by Mixamo's auto-rigger.
+  skins: [{ id: 'maloqueiro', name: 'Maloqueiro', model: 'assets/models/genildo_mal.glb', size: 1, mixamo: true }],
   combo: 'ENQUADRO',
   targets: [{ from: 'lk', minChain: 1, btn: 'HP', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3, ...Q4],
   moves: {
