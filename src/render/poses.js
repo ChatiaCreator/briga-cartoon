@@ -356,6 +356,7 @@ const CLIP_ATTACKS = {
     hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
     tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // COMPANHEIRADA: a big hook
     tc2: MA.mtRound,
+    hk: ['RK_BigFrontKick', 3.55, 3.98, 4.08, 4.5, 0, false, TRAVEL], // big push kick (Rokoko mocap)
     special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // PICANHA: heavy straight with a step in
     super: ['Faz_o_L', 0.0, 0.6, 0.7, 1.8, 0, false, { ...TRAVEL, lHand: true }], // FAZ O L! (made in Blender)
     q1: ['G_Body_Jab_Cross', 0.3, 0.7, 0.8, 1.1, 0, false, TRAVEL],        // PALANQUE: punch to the body
@@ -373,6 +374,7 @@ const CLIP_ATTACKS = {
     hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
     tc: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL],      // ACORDO FECHADO: lunging haymaker
     tc2: MA.mtRound,
+    hk: ['RK_BigFrontKick', 3.55, 3.98, 4.08, 4.5, 0, false, TRAVEL], // big push kick (Rokoko mocap)
     special: [UJ, 1.5, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // TARIFAÇO: long lunging straight
     super: ['laugh_01', 1.6, 2.33, 2.45, 4.0, 0, false, TRAVEL], // laughs, points (arm out at 2.33 s), laughs
     // NEGOCIAÇÃO: the stiff-armed shove of Motifect "charge forward shoulder", then the backhand of
@@ -936,8 +938,8 @@ function rawPose(f, g, T) {
         if (f.char === 'hgl') return { ...CLIP, clip: 'box_01', clipTime: idleTime(T), hand: 'screwdriver' };
         // Trump waits with his arms folded (his model's own "fold_arms").
         if (f.char === 'trump') return { ...CLIP, clip: 'fold_arms', clipTime: TRUMP_FOLD[0] + (secs % (TRUMP_FOLD[1] - TRUMP_FOLD[0])), lockXZ: true };
-        // Anderson makes the "on the phone" gesture (no phone in his hand).
-        if (f.char === 'anderon') return { ...CLIP, clip: 'make_a_call_02', clipTime: 6.4 + 1.6 * (1 - Math.abs(((secs / 1.2) % 2) - 1)) };
+        // Anderson shadow-boxes, jabs and crosses to the camera (Rokoko mocap).
+        if (f.char === 'anderon') return mocapPose(f, 'RK_ShadowBoxing', secs, 1.0, 7.5, 1.0, 0.7);
         // Jorge arrives playing a riff on his guitar.
         if (f.char === 'jorge') return { ...CLIP, clip: 'Guitar_Playing', clipTime: 0.2 + (secs % 4.5), lockXZ: true, hand: 'guitarra' };
         const intro = INTROS[f.char];
