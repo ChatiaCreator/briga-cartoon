@@ -366,6 +366,10 @@ CHARACTERS.trump = {
     // TACADA DE GOLFE: a golf ball hit in an arc.
     sp3: { rank: 3, startup: 14, active: 0, recovery: 26, dmg: 85, hitstun: 22, blockstun: 14, push: 180, height: 'mid', chip: 8,
       projectile: { at: 14, dx: 450, y: 700, vx: 105, vy: 55, g: 3, kind: 'golfe' }, name: 'TACADA DE GOLFE' },
+    // DECRETO (↓↙← + soco): a spinning backfist that breaks the guard: blocked, the arms are knocked open
+    // for a long time and Trump moves first.
+    sp4: { rank: 3, startup: 16, active: 4, recovery: 18, dmg: 90, hitstun: 0, blockstun: 34, push: 120, height: 'mid', chip: 15,
+      box: [80, 1000, 900, 1650], travel: [0, 16, 20], kd: true, guardBreak: true, name: 'DECRETO' },
     // SUPER MÁXIMO "MURO NA FRONTEIRA": a wall drops from the sky on the opponent, wherever they
     // are. Walking away in time gets out from under it.
     max: { rank: 4, startup: 26, active: 0, recovery: 60, dmg: 350, hitstun: 0, blockstun: 26, push: 200, height: 'mid', chip: 20, kd: true,
@@ -399,6 +403,10 @@ CHARACTERS.hallsmonster = {
     // BALA DE GOMA: a chewy candy thrown low along the floor (block it crouching).
     sp3: { rank: 3, startup: 14, active: 0, recovery: 26, dmg: 80, hitstun: 22, blockstun: 14, push: 180, height: 'low', chip: 8,
       projectile: { at: 14, dx: 450, y: 350, vx: 120, vy: 0, g: 0, kind: 'goma' }, name: 'BALA DE GOMA' },
+    // FURACÃO MENTOLADO (↓↙← + soco): a 720 tornado kick that hits three times, the last knocks down.
+    sp4: { rank: 3, startup: 12, active: 19, recovery: 22, dmg: 40, hitstun: 26, blockstun: 12, push: 60, height: 'mid', chip: 10,
+      box: [80, 800, 850, 1700], hits: [0, 7, 14], win: 5, travel: [0, 31, 25], pop: 110, finish: { dmg: 55, kd: true, push: 220 },
+      hop: [4, 30], name: 'FURACÃO MENTOLADO' },
     // Super "CHOCOLATE DA CACAU SHOW!": winds up like a pitcher and throws a giant wrapped bonbon
     // that spins across the stage and knocks down.
     super: { rank: 4, startup: 30, active: 0, recovery: 34, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
@@ -476,6 +484,9 @@ CHARACTERS.lula = {
     // DISCURSO: a short wave of sound out of the mouth that pushes the opponent far away.
     sp3: { rank: 3, startup: 18, active: 6, recovery: 24, dmg: 90, hitstun: 0, blockstun: 18, push: 420, height: 'mid', chip: 10,
       box: [100, 300, 1500, 1800], kd: true, fly: [90, 75], shout: true, name: 'DISCURSO' },
+    // FAZ O PIX (↓↙← + soco): a hook to the body that takes half a level of the opponent's super meter.
+    sp4: { rank: 3, startup: 12, active: 4, recovery: 20, dmg: 80, hitstun: 22, blockstun: 14, push: 160, height: 'mid', chip: 8,
+      box: [100, 600, 850, 1300], travel: [2, 12, 30], steal: 500, name: 'FAZ O PIX' },
     // Super "FAZ O L!": raises the hand making the L and a green-and-yellow wave bursts out all
     // around him (behind him too), throwing whoever is close far away. Untouchable while he raises it.
     super: { rank: 4, startup: 28, active: 6, recovery: 46, dmg: 230, hitstun: 0, blockstun: 22, push: 300, height: 'mid', chip: 20,

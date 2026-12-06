@@ -611,6 +611,8 @@ function handleEvents(events) {
         if (ev.armor) hud.flash('ARMADURA!', 800, true); // the blow was soaked up (PATADA DO MONSTRO)
         break;
       case 'block': sfx('block'); break;
+      case 'guardbreak': hud.flash('GUARDA QUEBRADA!', 900, true); sfx('heavy'); break; // DECRETO
+      case 'steal': hud.flash('PIX!', 800, true); break; // FAZ O PIX took super meter
       case 'target': {
         const c = CHARACTERS[g.f[ev.f].char];
         hud.flash(`${c.moves[ev.mv]?.name || c.combo}!`, 900, true);

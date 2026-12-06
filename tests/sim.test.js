@@ -1101,6 +1101,44 @@ test('PARAFUSO: Davidson goes through the opponent and lands on the other side',
   assert.ok(blk.f[0].x > blk.f[1].x, `blocked, he ends up behind (${blk.f[0].x} vs ${blk.f[1].x})`);
 });
 
+test('FAZ O PIX: Lula takes half a level of the opponent\'s super meter', () => {
+  const g = createGame(['lula', 'trump']);
+  toFight(g); g.f[0].x = -400; g.f[1].x = 300; g.f[0].meter = 0; g.f[1].meter = 1200;
+  const a = [DOWN, DOWN | LEFT, LEFT, LEFT | LP];
+  for (let k = 0; k < 4; k++) step(g, [a[k], 0]);
+  assert.equal(g.f[0].mv, 'sp4');
+  for (let i = 0; i < 40; i++) step(g, [0, 0]);
+  assert.ok(g.f[1].hp < g.f[1].maxHp, 'it hit');
+  assert.ok(g.f[1].meter <= 760, `the opponent lost meter (${g.f[1].meter})`);
+  assert.ok(g.f[0].meter >= 500, `Lula got it (${g.f[0].meter})`);
+});
+
+test('DECRETO: blocked, Trump\'s backfist breaks the guard and he moves first', () => {
+  const g = sp4Vs(['trump', 'genildo'], -400, 300, RIGHT, 0);
+  let broke = false, trumpFree = -1, oppFree = -1;
+  for (let i = 0; i < 80; i++) {
+    step(g, [0, RIGHT]);
+    if (g.f[1].st === 'block' && g.f[1].gb) broke = true;
+    if (trumpFree < 0 && g.f[0].st === 'idle') trumpFree = i;
+    if (broke && oppFree < 0 && g.f[1].st !== 'block') oppFree = i;
+  }
+  assert.ok(broke, 'the guard was broken');
+  assert.ok(g.f[1].hp < g.f[1].maxHp, 'chip damage');
+  assert.ok(trumpFree >= 0 && oppFree >= 0 && trumpFree + 6 <= oppFree, `Trump free at ${trumpFree}, opponent at ${oppFree}`);
+});
+
+test('FURACÃO MENTOLADO: Hallsmonster\'s tornado hits three times and knocks down', () => {
+  const g = sp4Vs(['hallsmonster', 'genildo'], -400, 300, 0, 0);
+  let hits = 0, last = g.f[1].hp, down = false;
+  for (let i = 0; i < 70; i++) {
+    step(g, [0, 0]);
+    if (g.f[1].hp < last) { hits++; last = g.f[1].hp; }
+    if (g.f[1].st === 'fall' || g.f[1].st === 'down') down = true;
+  }
+  assert.equal(hits, 3);
+  assert.ok(down, 'the last one knocks down');
+});
+
 test('→↓↘ + soco is the second special, ↓↙← + chute the third; the shortcut with a direction too', () => {
   for (const char of SP_CHARS) {
     const tries = [

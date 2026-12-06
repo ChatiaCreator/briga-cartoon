@@ -274,6 +274,7 @@ const CLIP_ATTACKS = {
   },
   hallsmonster: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_Tornado720_R', 0.1, 0.55, 1.0, 1.45, 0, false, TRAVEL],      // FURACÃO MENTOLADO (Fight Animations pack)
     sp2: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // PIRULITO
     sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // BALA DE GOMA
     tc3: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],  // HEADSHOT: cross
@@ -353,6 +354,7 @@ const CLIP_ATTACKS = {
   },
   lula: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_HookBody_R_M', 0.08, 0.3, 0.36, 0.65, 0, false, TRAVEL],     // FAZ O PIX (Fight Animations pack)
     sp2: UPPERCUT,                                                       // PICANHA NO ALTO
     sp3: ['MO_point_at_opponent', 0.6, 1.3, 1.5, 2.4, 0, false, TRAVEL], // DISCURSO
     tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // SOCO DO POVÃO: hook
@@ -368,6 +370,7 @@ const CLIP_ATTACKS = {
   },
   trump: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_BackFist_180', 0.1, 0.37, 0.43, 0.75, 0, false, TRAVEL],      // DECRETO (Fight Animations pack)
     sp2: UPPERCUT,                                                       // VETO
     sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // TACADA DE GOLFE: a two-handed swing
     tc3: ['G_Hook_Head', 0.25, 0.48, 0.56, 0.95, 0, false, TRAVEL],     // TARIFA EXTRA: hook to the head
@@ -1037,6 +1040,8 @@ function rawPose(f, g, T) {
       return attackPose(f, m, T);
     }
     case 'block': {
+      // Guard broken (DECRETO): the arms knocked open, then back to the guard as the stun ends.
+      if (f.gb) return { ...CLIP, clip: 'FA_Block_Break_M', clipTime: 0.05 + clamp01(t / Math.max(1, t + f.stun)) * 0.5, blend: 0.05 };
       if (f.guardLow) return { ...KNEEL_GUARD, clipTime: kneelTime(T) };
       // Mixamo "Center Block": arms snap up and the body rocks back under the impact.
       const k = clamp01(t / Math.max(1, t + f.stun));

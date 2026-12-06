@@ -78,6 +78,9 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
 - **PATADA DO MONSTRO (Hotmonster, ↓↙← + soco):** gancho pesado com ARMADURA: um golpe no preparo não para o soco (supers e o golpe que nocauteia passam).
 - **GIRO DA VIATURA (Genildo, ↓↙← + soco):** chute giratório na cabeça que lança para combo no ar.
 - **PARAFUSO (Davidson, ↓↙← + soco):** o parafuso da capoeira, deitado no ar: atravessa o adversário e cai do outro lado; rasteiras passam por baixo.
+- **DECRETO (Trump, ↓↙← + soco):** soco girando com as costas da mão que QUEBRA A GUARDA: defendido, os braços do adversário abrem e o Trump volta a agir primeiro.
+- **FAZ O PIX (Lula, ↓↙← + soco):** gancho no corpo que rouba meio nível da barra de super do adversário.
+- **FURACÃO MENTOLADO (Hallsmonster, ↓↙← + soco):** chute tornado 720 que acerta três vezes; o último derruba.
   - **Lula, PALANQUE:** um soco na barriga (COMÍCIO) e um gancho de baixo pra cima.
   - **KaZaA, DOWNLOAD:** as duas mãos empurram um glitch e o braço desce de cima (TRAVAMENTO).
 - **Contador de combo:** mostra os golpes e o dano total; combos grandes ganham "BOM!", "BRUTAL!" e "INSANO!".

@@ -193,6 +193,9 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   if (blocked) {
     def.guardLow = dirOf(def.prev, def.facing) === 1;
     def.st = 'block'; def.sf = 0; def.stun = move.blockstun; def.mv = '';
+    // QUEBRA-GUARDA (Trump's DECRETO): the guard is knocked open, standing, for a long block-stun.
+    def.gb = move.guardBreak ? 1 : 0;
+    if (def.gb) { def.guardLow = false; g.events.push({ t: 'guardbreak', f: def.id }); }
     const chip = move.chip ? Math.trunc((move.dmg * move.chip) / 100) : 0;
     def.hp = Math.max(0, def.hp - chip);
     if (move.rank < 4) {
@@ -225,6 +228,12 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   def.combo++;
   const before = def.hp;
   def.hp = Math.max(0, def.hp - dmg);
+  // FAZ O PIX (Lula): takes part of the opponent's super meter.
+  if (move.steal && def.meter > 0) {
+    const s = Math.min(def.meter, move.steal);
+    def.meter -= s; att.meter = Math.min(METER_CAP, att.meter + s);
+    g.events.push({ t: 'steal', f: att.id, amount: s });
+  }
   // Life steal (KaZaA's BUG NO SISTEMA!): heals a share of the life actually taken.
   if (move.drain && att.hp > 0 && !att.ko) {
     const heal = Math.min(Math.trunc(((before - def.hp) * move.drain) / 100), att.maxHp - att.hp);
@@ -320,7 +329,7 @@ export function checksum(g) {
     mix(f.x); mix(f.y); mix(f.vx); mix(f.vy); mix(f.pv); mix(f.facing); mix(f.hp); mix(f.meter);
     mix(ST.indexOf(f.st)); mix(f.sf); mix(f.mv.length ? f.mv.charCodeAt(0) * 256 + f.mv.charCodeAt(f.mv.length - 1) : 0);
     mix(f.stun); mix(f.inv); mix(f.buff); mix(f.combo); mix(f.jug); mix(f.bounce); mix(f.grab); mix(f.tap);
-    mix(f.step); mix(f.chase); mix(f.armor);
+    mix(f.step); mix(f.chase); mix(f.armor); mix(f.gb);
   }
   for (const p of g.proj) { mix(p.x); mix(p.y); mix(p.vx); mix(p.vy); }
   return h >>> 0;

@@ -41,6 +41,7 @@ export function createFighter(id, char, x) {
     step: 0, stepPer: 0, chase: 0, // combo step-in left (mm) and per frame; jumped after a launched opponent
     tap: 0, // just took off: up released within the first frames makes it a PULINHO
     armor: 0, // hits soaked by the current move's ARMADURA
+    gb: 0, // 1 while the guard is broken (DECRETO): the arms are knocked open
     hist: new Array(HIST).fill(5), prev: 0, press: BUTTONS.map(() => 99),
   };
 }
@@ -51,7 +52,7 @@ export function resetFighterForRound(f, x) {
     x, y: 0, vx: 0, vy: 0, pv: 0, facing: f.id === 0 ? 1 : -1, hp: c.hp,
     st: 'idle', sf: 0, mv: '', hit: false, stun: 0, inv: 0, buff: 0,
     combo: 0, guard: false, airAtk: false, ko: false, jumpDir: 0, jug: 0, bounce: 0, chain: 0, grab: 0,
-    step: 0, stepPer: 0, chase: 0, tap: 0, armor: 0,
+    step: 0, stepPer: 0, chase: 0, tap: 0, armor: 0, gb: 0,
   });
 }
 
@@ -407,7 +408,7 @@ export function stepFighter(f, input, o, g) {
         consume(f, HP);
         const away = f.x === o.x ? -o.facing : Math.sign(f.x - o.x);
         for (const [who, dirn] of [[f, away], [o, -away]]) {
-          who.st = 'block'; who.sf = 0; who.stun = 16; who.mv = ''; who.guardLow = false; who.pv = 40 * dirn; who.inv = 0;
+          who.st = 'block'; who.sf = 0; who.stun = 16; who.mv = ''; who.guardLow = false; who.pv = 40 * dirn; who.inv = 0; who.gb = 0;
         }
         g.events.push({ t: 'tech', f: f.id, x: (f.x + o.x) >> 1 });
       }
