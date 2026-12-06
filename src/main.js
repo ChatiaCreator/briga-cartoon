@@ -14,7 +14,7 @@ import { Training } from './training.js';
 import { Rollback } from './net/rollback.js';
 import { OnlineSession, normalizeCode } from './net/online.js';
 import { Hud } from './ui.js';
-import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voiceOptions, setVoicePick, getVoicePick, loadRecordedVoices, clearVoices } from './audio.js';
+import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voiceOptions, setVoicePick, getVoicePick, loadRecordedVoices, clearVoices, loadSamples } from './audio.js';
 
 const STEP = 1 / 60;
 const $ = (id) => document.getElementById(id);
@@ -144,7 +144,7 @@ for (const button of document.querySelectorAll('[data-pick]')) {
   button.onclick = () => {
     if (sel.mode === 'online') return;
     sel.active = Number(button.dataset.pick);
-    sfx('block');
+    sfx('click');
     renderCards();
   };
 }
@@ -157,7 +157,7 @@ for (const picker of document.querySelectorAll('.picker')) {
     const cur = Math.max(0, looks.indexOf(sel.skins[p] ?? null));
     sel.skins[p] = looks[(cur + Number(a.dataset.d) + looks.length) % looks.length];
     prefetch(lookOf(sel.chars[p], sel.skins[p]).model);
-    sfx('block');
+    sfx('click');
     renderCards();
   };
   picker.querySelector('.movesbtn').onclick = () => {
@@ -168,7 +168,7 @@ for (const picker of document.querySelectorAll('.picker')) {
       + (c.moves.sp2 ? ` Especial 2 (→↓↘ + soco): ${c.moves.sp2.name}. Especial 3 (↓↙← + chute): ${c.moves.sp3.name}.` : '')
       + (MAX_DESCR[id] ? ` SUPER MÁXIMO ${MAX_NAMES[id]} (3 níveis, SUPER + SOCO+): ${MAX_DESCR[id]}.` : '');
     $('movesPop').classList.remove('hidden');
-    sfx('block');
+    sfx('click');
   };
 }
 $('movesClose').onclick = () => $('movesPop').classList.add('hidden');
@@ -181,7 +181,7 @@ function pickFighter(id) {
   sel.chars[p] = id;
   prefetch(CHARACTERS[id].model);
   if (sel.mode !== 'online') sel.active = 1 - p;
-  sfx('block');
+  sfx('click');
   renderCards();
 }
 $('randomBtn').onclick = () => {
@@ -248,13 +248,13 @@ function renderStages() {
   }
 }
 for (const b of document.querySelectorAll('#stageRow [data-stage]')) {
-  b.onclick = () => { sel.stage = b.dataset.stage; sfx('block'); renderStages(); };
+  b.onclick = () => { sel.stage = b.dataset.stage; sfx('click'); renderStages(); };
 }
 for (const b of document.querySelectorAll('#stageRow [data-step]')) {
   b.onclick = () => {
     const i = STAGE_ORDER.indexOf(sel.stage);
     sel.stage = STAGE_ORDER[(i + Number(b.dataset.step) + STAGE_ORDER.length) % STAGE_ORDER.length];
-    sfx('block'); renderStages();
+    sfx('click'); renderStages();
     document.querySelector(`#stageRow [data-stage="${sel.stage}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 }
@@ -299,7 +299,7 @@ function renderOptions() {
   $('mute').classList.toggle('off', isMuted());
   $('mute').setAttribute('aria-label', isMuted() ? 'Som desligado' : 'Som ligado');
 }
-const toggleSound = () => { setMuted(!isMuted()); savePrefs(); renderOptions(); if (!isMuted()) sfx('block'); };
+const toggleSound = () => { setMuted(!isMuted()); savePrefs(); renderOptions(); if (!isMuted()) sfx('click'); };
 $('mute').onclick = toggleSound;
 $('optSound').onclick = toggleSound;
 // LOCUTOR cycles: off → voice 1 → voice 2 → … → off, and says a sample line.
@@ -312,7 +312,8 @@ $('optVoice').onclick = () => {
   if (isVoice()) announce('Round 1. Luta!', 'luta');
 };
 loadRecordedVoices();
-$('optQuality').onclick = () => { quality = quality === 'alta' ? 'auto' : 'alta'; savePrefs(); renderOptions(); applyQuality(); sfx('block'); };
+loadSamples();
+$('optQuality').onclick = () => { quality = quality === 'alta' ? 'auto' : 'alta'; savePrefs(); renderOptions(); applyQuality(); sfx('click'); };
 if (window.speechSynthesis) window.speechSynthesis.addEventListener?.('voiceschanged', () => renderOptions());
 $('optVibe').onclick = () => { setVibration(!isVibration()); savePrefs(); renderOptions(); buzz(40); };
 renderOptions();
@@ -596,7 +597,7 @@ function handleEvents(events) {
         break;
       case 'fight': hud.flash('FIGHT!', 900, false, 'fight'); announce('Luta!', 'luta', { now: true }); break;
       case 'hit':
-        sfx(ev.heavy ? 'heavy' : 'hit', ev.combo);
+        sfx(ev.heavy ? 'heavy' : 'hit', ev.combo, isKick(g.f[ev.by]));
         if (ev.big && !ev.ko && !ev.slam) sfx('launch');
         if (touch.enabled && ev.f === (m.mode === 'online' ? m.me : 0)) buzz(ev.heavy ? 60 : 25);
         hud.combo(ev.by, ev.combo, ev.dmg);
@@ -609,6 +610,7 @@ function handleEvents(events) {
         break;
       }
       case 'bounce': sfx('bounce'); break;
+      case 'jump': sfx('jump'); break;
       case 'move': {
         const f = g.f[ev.f];
         if (ev.mv === 'super') showCutin(f);
@@ -642,7 +644,7 @@ function handleEvents(events) {
       case 'splash': if (ev.kind === 'racao') sfx('splash'); else if (ev.kind === 'screwdriver') sfx('clank'); break;
       case 'shot': sfx('shot'); break;
       case 'heal': sfx('heal'); break;
-      case 'grab': sfx('whoosh'); sfx('block'); if (ev.name) hud.flash(`${ev.name}!`, 900, true); break;
+      case 'grab': sfx('grab'); if (ev.name) hud.flash(`${ev.name}!`, 900, true); break;
       case 'tech': sfx('block'); hud.flash('ESCAPOU!', 900, true); break;
       case 'thud': sfx('thud'); break;
       case 'timeover': hud.flash('TEMPO!', 1500); announce('Tempo!', 'tempo'); break;
@@ -671,6 +673,11 @@ function handleEvents(events) {
       default: break;
     }
   }
+}
+
+// Which recorded hit to play: kicks for the kick buttons, punches for the punch ones, either for the rest.
+function isKick(f) {
+  return f.mv === 'lk' || f.mv === 'hk' ? true : f.mv === 'lp' || f.mv === 'hp' ? false : Math.random() < 0.5;
 }
 
 // Message on the end-of-match screen (rematch requests online).
@@ -739,7 +746,7 @@ $('winRematch').onclick = rematch;
 $('winMenu').onclick = () => $('quitBtn').onclick();
 
 window.addEventListener('keydown', (e) => {
-  if (match?.training && !match.paused && match.training.key(e.code)) { sfx('block'); return; }
+  if (match?.training && !match.paused && match.training.key(e.code)) { sfx('click'); return; }
   if (e.code !== 'Escape' || !match) return;
   if (!$('victory').classList.contains('hidden')) return;
   if ($('pause').classList.contains('hidden')) openPause();

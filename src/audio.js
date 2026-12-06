@@ -48,13 +48,51 @@ function burst(c, dur, vol, freq) {
   n.start();
 }
 
-// k: how many hits into a combo; each hit sounds a little higher.
-export function sfx(name, k = 0) {
+// Recorded effects (assets/sfx/<set>-<n>.wav, see assets/sfx/CREDITOS.md): each set has a few
+// takes played at random, and a volume. Until they load (or if they can't), the synthesized
+// sound below plays instead.
+const SAMPLE_SETS = {
+  'soco-fraco': [3, 0.85], 'soco-forte': [2, 1], 'chute-fraco': [3, 0.85], 'chute-forte': [2, 1],
+  vento: [4, 0.32], defesa: [1, 0.7], queda: [1, 0.75], pulo: [1, 0.3], agarrao: [1, 0.75],
+};
+const samples = new Map(); // set -> AudioBuffer[]
+export function loadSamples() {
+  const c = decodeCtx();
+  if (!c) return;
+  for (const [set, [n]] of Object.entries(SAMPLE_SETS)) {
+    for (let i = 1; i <= n; i++) {
+      fetch(`assets/sfx/${set}-${i}.wav`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then((data) => new Promise((ok, fail) => c.decodeAudioData(data, ok, fail)))
+        .then((buf) => { if (!samples.has(set)) samples.set(set, []); samples.get(set).push(buf); })
+        .catch(() => {});
+    }
+  }
+}
+function playSample(c, set, rate = 1) {
+  const list = samples.get(set);
+  if (!list?.length) return false;
+  const src = c.createBufferSource(), g = c.createGain();
+  src.buffer = list[Math.floor(Math.random() * list.length)];
+  src.playbackRate.value = rate * (0.96 + Math.random() * 0.08); // a little variety
+  g.gain.value = SAMPLE_SETS[set][1];
+  src.connect(g).connect(c.destination);
+  src.start();
+  return true;
+}
+// Game sound -> recorded set (hits pick punch or kick).
+const SAMPLE_OF = { block: 'defesa', whoosh: 'vento', thud: 'queda', jump: 'pulo', grab: 'agarrao' };
+
+// k: how many hits into a combo; each hit sounds a little higher. kick: a kick landed (not a punch).
+export function sfx(name, k = 0, kick = false) {
   if (muted) return;
   const c = ac();
   if (!c) return;
   const up = 1 + 0.08 * Math.min(10, Math.max(0, k - 1));
+  const set = name === 'hit' ? (kick ? 'chute-fraco' : 'soco-fraco') : name === 'heavy' ? (kick ? 'chute-forte' : 'soco-forte') : SAMPLE_OF[name];
+  if (set && playSample(c, set, name === 'hit' || name === 'heavy' ? 1 + 0.025 * Math.min(8, Math.max(0, k - 1)) : 1)) return;
   switch (name) {
+    case 'click': tone(c, 'square', 900, 500, 0.06, 0.12); burst(c, 0.05, 0.2, 5000); break;
+    case 'grab': burst(c, 0.1, 0.12, 900); tone(c, 'square', 900, 500, 0.06, 0.12); break;
     case 'hit': burst(c, 0.12, 0.5, 2500 * up); tone(c, 'sine', 160 * up, 60 * up, 0.12, 0.5); break;
     case 'heavy': burst(c, 0.2, 0.7, 1800 * up); tone(c, 'sine', 120 * up, 40 * up, 0.22, 0.8); break;
     case 'launch': tone(c, 'triangle', 220, 1100, 0.35, 0.25); burst(c, 0.25, 0.25, 1500); break;

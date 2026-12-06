@@ -338,6 +338,7 @@ export function stepFighter(f, input, o, g) {
         f.vx = Math.trunc((f.jumpDir * c.jumpVx * sp) / 100);
         f.y = 1;
         f.tap = f.chase ? 0 : 1;
+        g.events.push({ t: 'jump', f: f.id }); // render only (sound)
       }
       break;
     case 'air': {
