@@ -307,6 +307,11 @@ const CLIP_ATTACKS = {
     tc3: ['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6, 0, false, TRAVEL],    // RABO DE ARRAIA
     sp2: ['Flip_Kick_Back', 0.5, 0.95, 1.1, 1.9, 0, false, TRAVEL],         // AÚ BATIDO: kick into a back flip
     sp3: ['Flip_Kick_Front', 0.4, 1.25, 1.45, 1.55, 0, false, TRAVEL],      // STAGE DIVE: front flip onto the opponent
+    // GUITARRADA and SOLO FINAL: sword swings from Quaternius' Universal Animation Library 2 (CC0),
+    // with the guitar held by the neck. The first swing turns the hips from -35 to +100 degrees: turned
+    // 40 degrees towards the camera all along.
+    gt1: ['UAL2_Sword_Regular_A', 0.0, 0.25, 0.3, 0.43, -0.7, false, { ...TRAVEL, hand: 'guitarra_bat' }],
+    gt2: ['UAL2_Sword_Regular_C', 0.0, 0.65, 0.72, 1.1, 0, false, { ...TRAVEL, hand: 'guitarra_bat' }],
   },
   lula: {
     ...MIXAMO_ATTACKS,

@@ -491,7 +491,8 @@ CHARACTERS.jorge = {
   hp: 1000, walk: 44, back: 35, jumpVy: 212, jumpVx: 46, gravity: 11,
   model: 'assets/models/jorge.glb',
   combo: 'RODA PUNK',
-  targets: [{ from: 'lk', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3],
+  targets: [{ from: 'lk', minChain: 0, btn: 'HK', to: 'tc' }, { from: 'hp', minChain: 0, btn: 'HK', to: 'tc2' }, T3,
+    { from: 'hp', minChain: 0, btn: 'HP', to: 'gt1' }, { from: 'gt1', minChain: 0, btn: 'HP', to: 'gt2' }],
   moves: {
     ...normals,
     // BÊNÇÃO: a push kick to the chest.
@@ -504,6 +505,12 @@ CHARACTERS.jorge = {
       box: [100, 700, 950, 1700], launch: 155, jc: true },
     tc2: tc2({ startup: 14, dmg: 105, box: [80, 600, 950, 1500], name: 'CHAPÉU DE COURO' }), // spinning kick
     tc3: tc3('RABO DE ARRAIA'), // rising crescent kick out of the crouch
+    // GUITARRADA (SOCO+, SOCO+, SOCO+): after the punch he swings the guitar like an axe (long
+    // reach), then SOLO FINAL: jumps and smashes it down on the opponent (hits high, knocks down).
+    gt1: { rank: 2, startup: 9, active: 4, recovery: 18, dmg: 70, hitstun: 24, blockstun: 14, push: 110, height: 'mid',
+      box: [150, 700, 1200, 1700], travel: [0, 9, 14], name: 'GUITARRADA' },
+    gt2: { rank: 2, startup: 22, active: 5, recovery: 24, dmg: 115, hitstun: 0, blockstun: 18, push: 220, height: 'high',
+      box: [150, 0, 1250, 2000], travel: [4, 22, 16], kd: true, name: 'SOLO FINAL' },
     // Special "POWER CHORD": strikes the guitar and a wave of sound flies across the stage.
     special: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 85, hitstun: 22, blockstun: 14, push: 180, height: 'mid', chip: 10,
       riff: true, projectile: { at: 16, dx: 450, y: 1150, vx: 115, vy: 0, g: 0, kind: 'acorde' } },

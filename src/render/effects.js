@@ -709,6 +709,24 @@ export class Effects {
         gt.visible = true;
         continue;
       }
+      if (what === 'guitarra_bat') {
+        // Swung like an axe: the neck in the right fist, the body out past the thumb (where a
+        // sword's blade would be).
+        const gt = this.guitars[i];
+        const [ki, kp] = c.knuckles;
+        if (!ki || !kp) continue;
+        const blade = ki.getWorldPosition(new THREE.Vector3()).sub(kp.getWorldPosition(new THREE.Vector3())).normalize();
+        const along = blade.clone().negate();
+        const front = new THREE.Vector3(0, 0, 1);
+        front.addScaledVector(along, -front.dot(along));
+        if (front.lengthSq() < 1e-4) front.set(1, 0, 0);
+        front.normalize();
+        const up = new THREE.Vector3().crossVectors(front, along);
+        gt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, up, front));
+        gt.position.copy(pos).addScaledVector(blade, 0.62);
+        gt.visible = true;
+        continue;
+      }
       if (what === 'bola') {
         // Held in both hands, in front of the chest.
         const l = c.b.LeftHand.getWorldPosition(new THREE.Vector3()), r = c.b.RightHand.getWorldPosition(new THREE.Vector3());

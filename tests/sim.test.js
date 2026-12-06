@@ -1143,3 +1143,21 @@ test('Jorge: POWER CHORD reaches across the stage, PARAFUSO INFERNAL hits three 
   assert.ok(hp3 - g3.f[1].hp >= 300, `SHOW DE ROCK from 3.5 m (${hp3 - g3.f[1].hp})`);
   assert.ok(seen.has('amp') && seen.has('smash') && seen.has('riff'), [...seen].join(','));
 });
+
+test('Jorge GUITARRADA: SOCO+, SOCO+, SOCO+ hits three times and SOLO FINAL knocks down', () => {
+  const g = createGame(['jorge', 'genildo']);
+  toFight(g); approach(g, 650);
+  const seen = [];
+  let best = 0, down = false;
+  const watch = (bits) => {
+    step(g, [bits, 0]);
+    best = Math.max(best, g.f[1].combo);
+    if (!seen.includes(g.f[0].mv) && g.f[0].st === 'attack') seen.push(g.f[0].mv);
+    if (['fall', 'down'].includes(g.f[1].st)) down = true;
+  };
+  for (const bits of [HP, HP, HP]) { watch(bits); for (let i = 0; i < 14; i++) watch(0); }
+  for (let i = 0; i < 80; i++) watch(0);
+  assert.ok(seen.includes('gt1') && seen.includes('gt2'), 'both guitar swings came out: ' + seen.join(','));
+  assert.equal(best, 3, 'every hit connects');
+  assert.ok(down, 'SOLO FINAL knocks down');
+});

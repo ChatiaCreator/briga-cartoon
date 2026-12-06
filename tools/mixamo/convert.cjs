@@ -27,6 +27,10 @@ function readGlbJson(file) {
   const UAL = path.join(__dirname, 'in_ual', 'UAL1_Standard.fbx');
   const UAL_CLIPS = ['Punch_Cross', 'Roll'];
   if (fs.existsSync(UAL)) for (const c of UAL_CLIPS) files.push(['in_ual/UAL1_Standard.fbx', 'ual', c]);
+  // in_ual2/: the second library (same rig, CC0, free "Standard" version), as "UAL2_<clip>".
+  const UAL2 = path.join(__dirname, 'in_ual2', 'UAL2_Standard.fbx');
+  const UAL2_CLIPS = ['Sword_Regular_A', 'Sword_Regular_A_Rec', 'Sword_Regular_B', 'Sword_Regular_B_Rec', 'Sword_Regular_C', 'Sword_Regular_Combo', 'Sword_Heavy_Combo'];
+  if (fs.existsSync(UAL2)) for (const c of UAL2_CLIPS) files.push(['in_ual2/UAL2_Standard.fbx', 'ual', c, 'UAL2_' + c]);
   // in_glb/ holds single clips saved as .glb with an Unreal-style rig (e.g. Genildo's "Pistol Fire"):
   // converted to glb_anims.glb, named after the file.
   const GLBS = path.join(__dirname, 'in_glb');

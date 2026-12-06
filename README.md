@@ -146,11 +146,11 @@ blender -b --factory-startup -P tools/blender/mirror_anim.py -- tools/mixamo/in/
 - **whitehouse_props.py:** as pilastras com lanterna em 3D na praça da Casa Branca, que se mexem com a câmera na frente da pintura.
 - **mirror_anim.py:** espelha um golpe do Mixamo (a outra perna ou o outro braço). O resultado passa pelo conversor normal.
 
-O conversor (`tools/mixamo/convert.html`) também aceita o esqueleto padrão da Unreal: as animações da *Universal Animation Library* da Quaternius ficam em `tools/mixamo/in_ual/` (fora do git) e as escolhidas em `UAL_CLIPS` (`convert.cjs`) vão para `tools/models_src/ual_anims.glb`.
+O conversor (`tools/mixamo/convert.html`) também aceita o esqueleto padrão da Unreal: as animações da *Universal Animation Library* da Quaternius ficam em `tools/mixamo/in_ual/` (fora do git) e as escolhidas em `UAL_CLIPS` (`convert.cjs`) vão para `tools/models_src/ual_anims.glb`. As da *Universal Animation Library 2* (versão Standard, grátis) ficam em `tools/mixamo/in_ual2/` e as escolhidas em `UAL2_CLIPS` entram no mesmo arquivo como `UAL2_<clipe>`.
 
 ## Créditos
 
 - **Personagens:** Hotmonster, Flash, Genildo, Anderson Silva, HGL e Davidson, do autor do jogo.
-- **Animações:** Mixamo (Adobe), o pacote *Martial Arts* da Motifect (usado no jogo conforme a licença; os arquivos originais não estão no repositório) e a *Universal Animation Library* da Quaternius (CC0, domínio público).
+- **Animações:** Mixamo (Adobe), o pacote *Martial Arts* da Motifect (usado no jogo conforme a licença; os arquivos originais não estão no repositório) e as *Universal Animation Library* 1 e 2 da Quaternius (CC0, domínio público).
 - **GARRA Energy:** marca fictícia criada para o jogo.
 - **Bibliotecas:** three.js (MIT), PeerJS (MIT) e o decodificador do meshoptimizer (MIT). As licenças estão em `vendor/`.

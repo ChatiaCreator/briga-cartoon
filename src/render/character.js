@@ -321,6 +321,8 @@ export class Character {
       if (!bone) throw new Error(`Osso ${n} não encontrado no modelo`);
       this.b[n] = bone;
     }
+    // Right hand's knuckles (index and little finger, or ring finger on models without one): the axis a gripped handle comes out along.
+    this.knuckles = [boneByName(this.model, 'RightHandIndex1'), boneByName(this.model, 'RightHandPinky1') || boneByName(this.model, 'RightHandRing1')];
     this.bones = [];
     this.model.traverse((o) => { if (o.isBone) this.bones.push(o); });
     this.rest = this.bones.map((o) => [o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
