@@ -14,6 +14,7 @@ export const WINS_NEEDED = 2;
 export const START_X = 1300;
 const INTRO_FRAMES = 110;
 const KO_FRAMES = 100;
+const HOP_LIFT = 600; // a jumping move's feet clear sweeps (up to 450) and the rolling tyre (up to 580)
 const ROUND_END_FRAMES = 150;
 const MAX_ROUNDS = 5;
 
@@ -125,7 +126,10 @@ function hurtbox(f) {
   // Knocked into the air: only hittable while juggle hits are left.
   if (f.st === 'fall' && f.jug <= 0) return null;
   const h = isCrouching(f) ? 1100 : f.y > 0 ? 1450 : 1750;
-  return [f.x - 260, f.y, f.x + 260, f.y + h];
+  // Moves that jump (CHUTE TORNADO): the feet leave the floor, so low hits pass under.
+  const m = f.st === 'attack' ? getMove(f) : null;
+  const lift = m?.hop && f.sf >= m.hop[0] && f.sf < m.hop[1] ? HOP_LIFT : 0;
+  return [f.x - 260, f.y + lift, f.x + 260, f.y + h];
 }
 
 function attackBox(f) {

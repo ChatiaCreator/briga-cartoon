@@ -73,6 +73,7 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
   - **Gustavo, TIRO DE META:** uma chapa e um chute de goleiro de voleio.
   - **Arthur, TABELA:** um chute de lado e um CHUTE DE PRIMEIRA girando.
 - **LATERAL (Arthur, ↓↙← + soco):** cobrança de lateral, a bola sai de trás da cabeça em arco e cai na média ou longa distância (pega também quem pula).
+- **CHUTE TORNADO (Anderson, ↓↙← + soco):** gira, pula e solta o chute no ar; no pulo, rasteiras e projéteis baixos passam por baixo dele e ele não pode ser agarrado.
   - **Lula, PALANQUE:** um soco na barriga (COMÍCIO) e um gancho de baixo pra cima.
   - **KaZaA, DOWNLOAD:** as duas mãos empurram um glitch e o braço desce de cima (TRAVAMENTO).
 - **Contador de combo:** mostra os golpes e o dano total; combos grandes ganham "BOM!", "BRUTAL!" e "INSANO!".

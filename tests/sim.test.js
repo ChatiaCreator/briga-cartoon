@@ -1036,6 +1036,27 @@ test('LATERAL: Arthur throws the ball in an arc with ↓↙← + soco (the kick 
   assert.equal(h.f[0].mv, 'sp3');
 });
 
+test('CHUTE TORNADO: Anderson jumps over a sweep with ↓↙← + soco and kicks back', () => {
+  const run2 = (tornado) => {
+    const g = createGame(['anderon', 'davidson']);
+    toFight(g); g.f[0].x = -500; g.f[1].x = 500;
+    const a = tornado ? [DOWN, DOWN | LEFT, LEFT, LEFT | LP] : [0, 0, 0, 0];
+    const b = [DOWN, DOWN | RIGHT, RIGHT, RIGHT | LK];
+    for (let k = 0; k < 4; k++) step(g, [a[k], b[k]]);
+    assert.equal(g.f[1].mv, 'sp3');
+    if (tornado) assert.equal(g.f[0].mv, 'sp4');
+    let aHit = false, bHit = false;
+    for (let i = 0; i < 60; i++) {
+      step(g, [0, 0]);
+      if (g.f[0].hp < g.f[0].maxHp) aHit = true;
+      if (g.f[1].hp < g.f[1].maxHp) bHit = true;
+    }
+    return { aHit, bHit };
+  };
+  assert.deepEqual(run2(false), { aHit: true, bHit: false }, 'standing still, the sweep lands');
+  assert.deepEqual(run2(true), { aHit: false, bHit: true }, 'the tornado jumps it and lands the kick');
+});
+
 test('→↓↘ + soco is the second special, ↓↙← + chute the third; the shortcut with a direction too', () => {
   for (const char of SP_CHARS) {
     const tries = [

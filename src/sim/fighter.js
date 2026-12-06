@@ -219,6 +219,8 @@ const GRABBABLE = new Set(['idle', 'walk', 'crouch', 'land', 'jumpsquat', 'attac
 function canGrab(f, o) {
   if (o.y !== 0 || o.inv > 0 || !GRABBABLE.has(o.st)) return false;
   if (o.st === 'attack' && (getMove(o)?.air || o.mv === 'throw')) return false;
+  const hop = o.st === 'attack' && getMove(o)?.hop; // off the floor (CHUTE TORNADO)
+  if (hop && o.sf >= hop[0] && o.sf < hop[1]) return false;
   return Math.abs(o.x - f.x) <= CHARACTERS[f.char].moves.throw.throw.range;
 }
 

@@ -226,6 +226,7 @@ const CLIP_ATTACKS = {
     ...MIXAMO_ATTACKS,
     sp2: MA.jumpFront,                                                   // JOELHADA VOADORA
     sp3: ['Martelo_2', 0.1, 0.45, 0.62, 1.3, 0, false, TRAVEL],        // MARTELO
+    sp4: ['RK_RoundHouseKick', 7.0, 7.86, 7.96, 8.4, 0, false, TRAVEL], // CHUTE TORNADO (Rokoko mocap)
     tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // SAIDEIRA: uppercut
     // Mixamo "Punching" opens the jab string, then the hooks of "Punch To Elbow Combo".
     lp: ['Punching', 0.2, 0.4, 0.46, 0.7],

@@ -72,6 +72,10 @@ export class Cpu {
       this.plan([back, 0, 0, back, 0], 0, 24);
       return;
     }
+    // CHUTE TORNADO over a sweep: jumps it and kicks back.
+    if (char.moves.sp4?.hop && o.st === 'attack' && dist < 1600 && CHARACTERS[o.char].moves[o.mv]?.height === 'low' && r < 0.1 + lv * 0.3) {
+      this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return;
+    }
     if (threatened && r < 0.35 + lv * 0.45) {
       const low = o.mv && (o.mv === 'clk' || o.mv === 'chk');
       this.plan([], back | (low ? DOWN : 0), react + 6);
@@ -95,7 +99,7 @@ export class Cpu {
       return;
     }
     // LATERAL (Arthur): the throw-in comes down at mid to long range.
-    if (char.moves.sp4 && dist > 1900 && dist < 3600 && r < 0.14 && g.frame - this.lastShot >= SHOT_GAP) {
+    if (char.moves.sp4?.projectile && dist > 1900 && dist < 3600 && r < 0.14 && g.frame - this.lastShot >= SHOT_GAP) {
       this.lastShot = g.frame; this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return;
     }
     if (dist > 2400) {
@@ -115,6 +119,7 @@ export class Cpu {
       if (CHARACTERS[me.char].moves.sp3 && dist < 1500 && r < 0.12) { this.plan([DOWN, DOWN | back, back | LK, 0], 0, 30); return; }
       if (me.char === 'davidson' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CHAPA
       if (me.char === 'hgl' && dist < 1700 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CARRINHO
+      if (char.moves.sp4?.hop && dist < 1500 && r < 0.1) { this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return; } // CHUTE TORNADO
       if (me.char === 'anderon' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 30); return; } // ARMADA
       if (dist < 1900 && r < 0.4) { this.plan([r < 0.32 ? EX1 : EX2, 0], 0, 30); return; }
       this.plan([], fwd, react);

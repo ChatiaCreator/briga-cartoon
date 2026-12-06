@@ -232,6 +232,10 @@ CHARACTERS.anderon = {
     // MARTELO: a capoeira kick coming down from above (block it standing).
     sp3: { rank: 3, startup: 16, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'high', chip: 10,
       box: [100, 900, 950, 1700], travel: [0, 16, 24], kd: true, name: 'MARTELO' },
+    // CHUTE TORNADO (↓↙← + soco): turns, jumps and spins a kick in the air (Rokoko mocap). Off the
+    // floor for `hop` frames: sweeps and low projectiles pass under him.
+    sp4: { rank: 3, startup: 16, active: 4, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
+      box: [100, 950, 950, 1850], travel: [0, 16, 30], kd: true, hop: [7, 27], name: 'CHUTE TORNADO' },
     // Super "LIGANDO PRA CASADA": talks on the phone (Mixamo "Talking On A Cell Phone") and
     // heals a little every few frames. Untouchable at first; a hit later hangs up.
     super: { rank: 4, startup: 24, active: 0, recovery: 96, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',

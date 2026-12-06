@@ -35,6 +35,10 @@ function readGlbJson(file) {
   // Gumroad; kept out of git): converted to rokoko_anims.glb as "RK_<file>" (leading number dropped).
   const INR = path.join(__dirname, 'in_rokoko');
   if (fs.existsSync(INR)) for (const f of fs.readdirSync(INR).filter((x) => x.toLowerCase().endsWith('.fbx')).sort()) files.push(['in_rokoko/' + f, 'rokoko', null, 'RK_' + f.replace(/\.fbx$/i, '').replace(/^\d+_/, ''), 'rokoko']);
+  // in_rokoko_mx/ holds Rokoko mocap already on the Mixamo rig (the free "Combat" pack, files
+  // "<Name>_mixamo.fbx"; kept out of git): also into rokoko_anims.glb, as "RK_<Name>".
+  const INRM = path.join(__dirname, 'in_rokoko_mx');
+  if (fs.existsSync(INRM)) for (const f of fs.readdirSync(INRM).filter((x) => x.toLowerCase().endsWith('.fbx')).sort()) files.push(['in_rokoko_mx/' + f, null, null, 'RK_' + f.replace(/\.fbx$/i, '').replace(/_mixamo$/i, ''), 'rokoko']);
   // in_glb/ holds single clips saved as .glb with an Unreal-style rig (e.g. Genildo's "Pistol Fire"):
   // converted to glb_anims.glb, named after the file.
   const GLBS = path.join(__dirname, 'in_glb');
@@ -54,7 +58,7 @@ function readGlbJson(file) {
 
   // Mixamo clips go to mixamo_anims.glb (in the repository); clips from licensed packs whose
   // raw data may not be redistributed (Motifect) go to motifect_anims.glb, kept out of git.
-  writeGlb(OUT, clips.filter((c) => !c.map));
+  writeGlb(OUT, clips.filter((c) => !c.map && !c.pack));
   const lic = clips.filter((c) => c.map === 'motifect' && !c.pack);
   if (lic.length) writeGlb(path.join(ROOT, 'tools/models_src/motifect_anims.glb'), lic);
   const lic2 = clips.filter((c) => c.pack === 'motifect2');
