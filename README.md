@@ -46,7 +46,6 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
 - **CORRIDINHA:** toque duas vezes para frente. O lutador avança rápido (uns 70 cm). No meio dela, qualquer golpe (ou `↑`) sai na hora; correndo ele não defende.
   - **RASTEIRA DESLIZANTE:** corridinha + chute (ou chute forte). Desliza no chão e derruba. É baixa (defenda agachado) e, defendida, deixa quem deslizou aberto.
 - **LEVANTAR ROLANDO:** caído no chão, segure para trás (ou para frente). O lutador rola uns 90 cm sem poder ser acertado e levanta bem antes de quem fica deitado.
-- **NA PAREDE:** um golpe forte ou especial que derruba, com a parede perto atrás do adversário, joga ele contra ela. Ele volta quicando e pode apanhar de novo (uma vez por combo).
 - **Sequência de socos:** apertando soco fraco seguido saem até 4 socos.
 - **Defesa:** segure para trás. Agachado, você também defende os golpes baixos (rasteira e chute baixo). Golpes no ar só são defendidos em pé.
 - **Combos:** um golpe que acerta pode ser cancelado num mais forte. Exemplo: soco fraco → soco forte → especial → super.

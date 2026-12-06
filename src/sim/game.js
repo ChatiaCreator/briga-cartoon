@@ -3,7 +3,7 @@
 import { CHARACTERS, BUFF_DMG } from './moves.js';
 import {
   createFighter, resetFighterForRound, recordInput, stepFighter, getMove, moveActive,
-  isCrouching, isNeutral, WALL, MAX_DIST, BODY_W, METER_CAP, windowOf, WALL_NEAR, WALL_VX,
+  isCrouching, isNeutral, WALL, MAX_DIST, BODY_W, METER_CAP, windowOf,
 } from './fighter.js';
 import { spawnProjectile, stepProjectiles, projectileBox } from './projectile.js';
 import { dirOf } from './bits.js';
@@ -243,11 +243,6 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     if (move.fly) { def.vy = Math.max(def.vy, move.fly[0]); def.vx = move.fly[1] * away; }
     // Smash: flies back low and bounces off the ground (see stepFighter, 'fall').
     if (move.bounce && !def.ko) { def.vx = 30 * away; def.vy = 80; def.bounce = 1; big = true; }
-    // BATIDA NA PAREDE: a heavy or special knockdown with the wall close behind throws them into
-    // it (they bounce off it, see stepFighter 'fall'). Once per combo.
-    else if (move.kd && !def.ko && !move.fly && (move.rank === 2 || move.rank === 3) && !def.wb && WALL - def.x * away <= WALL_NEAR) {
-      def.wall = 1; def.vx = WALL_VX * away; big = true;
-    }
   } else {
     def.st = 'hit'; def.stun = move.hitstun;
     // Handcuffed (Genildo's SUPER MÁXIMO): stuck for a long while.
@@ -312,7 +307,7 @@ export function checksum(g) {
     mix(f.x); mix(f.y); mix(f.vx); mix(f.vy); mix(f.pv); mix(f.facing); mix(f.hp); mix(f.meter);
     mix(ST.indexOf(f.st)); mix(f.sf); mix(f.mv.length ? f.mv.charCodeAt(0) * 256 + f.mv.charCodeAt(f.mv.length - 1) : 0);
     mix(f.stun); mix(f.inv); mix(f.buff); mix(f.combo); mix(f.jug); mix(f.bounce); mix(f.grab); mix(f.tap);
-    mix(f.step); mix(f.chase); mix(f.wall); mix(f.wb);
+    mix(f.step); mix(f.chase);
   }
   for (const p of g.proj) { mix(p.x); mix(p.y); mix(p.vx); mix(p.vy); }
   return h >>> 0;

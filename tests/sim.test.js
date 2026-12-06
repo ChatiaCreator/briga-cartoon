@@ -1212,36 +1212,6 @@ test('RASTEIRA DESLIZANTE: CORRIDINHA + CHUTE slides in low and knocks down', ()
   assert.ok(gap >= 6, `the blocker is free ${gap} frames before the slide ends`);
 });
 
-test('BATIDA NA PAREDE: a knockdown near the wall bounces off it and the combo goes on (once)', () => {
-  const g = createGame(['hotmonster', 'flash']);
-  toFight(g);
-  g.f[0].x = 2600; g.f[1].x = 3400;
-  // RASTEIRA (crouching CHUTE+) into the wall.
-  let walls = 0, best = 0, phase = 0, wait = 0;
-  for (let i = 0; i < 160; i++) {
-    let in0 = 0;
-    if (i === 0) in0 = DOWN | HK;
-    else if (phase === 0 && walls === 1 && g.f[0].st === 'idle') { phase = 1; wait = 0; }
-    if (phase === 1) {
-      // CORRIDINHA after them, then SOCO+.
-      const seq = [RIGHT, 0, RIGHT, 0, 0, 0, HP];
-      in0 = seq[wait] ?? (wait % 4 === 0 ? HP : 0); wait++;
-    }
-    step(g, [in0, 0]);
-    walls += g.events.filter((e) => e.t === 'wall').length;
-    best = Math.max(best, g.f[1].combo);
-  }
-  assert.equal(walls, 1, 'bounced off the wall once');
-  assert.ok(best >= 2, `the combo went on after the wall (${best} hits)`);
-  // Far from the wall the same knockdown doesn't reach it.
-  const h = createGame(['hotmonster', 'flash']);
-  toFight(h); approach(h, 800);
-  step(h, [DOWN | HK, 0]);
-  let w = 0;
-  for (let i = 0; i < 80; i++) { step(h, [0, 0]); w += h.events.filter((e) => e.t === 'wall').length; }
-  assert.equal(w, 0);
-});
-
 test('LEVANTAR ROLANDO: knocked down, holding back rolls away untouchable and gets up sooner', () => {
   const g = createGame(['hotmonster', 'flash']);
   toFight(g); approach(g, 800);
