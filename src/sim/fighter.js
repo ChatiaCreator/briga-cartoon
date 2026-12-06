@@ -40,6 +40,7 @@ export function createFighter(id, char, x) {
     jug: 0, bounce: 0, grab: 0, // juggle hits left while falling; ground bounce pending; throw connected
     step: 0, stepPer: 0, chase: 0, // combo step-in left (mm) and per frame; jumped after a launched opponent
     tap: 0, // just took off: up released within the first frames makes it a PULINHO
+    armor: 0, // hits soaked by the current move's ARMADURA
     hist: new Array(HIST).fill(5), prev: 0, press: BUTTONS.map(() => 99),
   };
 }
@@ -50,7 +51,7 @@ export function resetFighterForRound(f, x) {
     x, y: 0, vx: 0, vy: 0, pv: 0, facing: f.id === 0 ? 1 : -1, hp: c.hp,
     st: 'idle', sf: 0, mv: '', hit: false, stun: 0, inv: 0, buff: 0,
     combo: 0, guard: false, airAtk: false, ko: false, jumpDir: 0, jug: 0, bounce: 0, chain: 0, grab: 0,
-    step: 0, stepPer: 0, chase: 0, tap: 0,
+    step: 0, stepPer: 0, chase: 0, tap: 0, armor: 0,
   });
 }
 
@@ -202,7 +203,7 @@ function startMove(f, id, g, o = null) {
     o.jug = Math.max(o.jug, 3); o.vy = Math.max(o.vy, SC_POP); o.vx = Math.trunc(o.vx / 4);
   }
   stepIn(f, m, o);
-  f.st = 'attack'; f.mv = id; f.sf = 0; f.hit = false; f.guard = false;
+  f.st = 'attack'; f.mv = id; f.sf = 0; f.hit = false; f.guard = false; f.armor = 0;
   if (m.invuln) f.inv = m.invuln;
   if (m.rank === 4) { f.meter -= id === 'max' ? METER_CAP : METER_MAX; g.hitstop = SUPER_FREEZE; }
   if (m.air) f.airAtk = true;

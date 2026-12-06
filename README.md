@@ -74,6 +74,10 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
   - **Arthur, TABELA:** um chute de lado e um CHUTE DE PRIMEIRA girando.
 - **LATERAL (Arthur, ↓↙← + soco):** cobrança de lateral, a bola sai de trás da cabeça em arco e cai na média ou longa distância (pega também quem pula).
 - **CHUTE TORNADO (Anderson, ↓↙← + soco):** gira, pula e solta o chute no ar; no pulo, rasteiras e projéteis baixos passam por baixo dele e ele não pode ser agarrado.
+- **SUPERMAN (Flash, ↓↙← + soco):** salta meia arena e soca de cima; só se defende em pé.
+- **PATADA DO MONSTRO (Hotmonster, ↓↙← + soco):** gancho pesado com ARMADURA: um golpe no preparo não para o soco (supers e o golpe que nocauteia passam).
+- **GIRO DA VIATURA (Genildo, ↓↙← + soco):** chute giratório na cabeça que lança para combo no ar.
+- **PARAFUSO (Davidson, ↓↙← + soco):** o parafuso da capoeira, deitado no ar: atravessa o adversário e cai do outro lado; rasteiras passam por baixo.
   - **Lula, PALANQUE:** um soco na barriga (COMÍCIO) e um gancho de baixo pra cima.
   - **KaZaA, DOWNLOAD:** as duas mãos empurram um glitch e o braço desce de cima (TRAVAMENTO).
 - **Contador de combo:** mostra os golpes e o dano total; combos grandes ganham "BOM!", "BRUTAL!" e "INSANO!".
@@ -164,11 +168,11 @@ blender -b --factory-startup -P tools/blender/mirror_anim.py -- tools/mixamo/in/
 - **whitehouse_props.py:** as pilastras com lanterna em 3D na praça da Casa Branca, que se mexem com a câmera na frente da pintura.
 - **mirror_anim.py:** espelha um golpe do Mixamo (a outra perna ou o outro braço). O resultado passa pelo conversor normal.
 
-O conversor (`tools/mixamo/convert.html`) também aceita o esqueleto padrão da Unreal: as animações da *Universal Animation Library* da Quaternius ficam em `tools/mixamo/in_ual/` (fora do git) e as escolhidas em `UAL_CLIPS` (`convert.cjs`) vão para `tools/models_src/ual_anims.glb`. As da *Universal Animation Library 2* (versão Standard, grátis) ficam em `tools/mixamo/in_ual2/` e as escolhidas em `UAL2_CLIPS` entram no mesmo arquivo como `UAL2_<clipe>`. Os clipes de mocap da Rokoko (esqueleto "Rokoko_Default", dos Mocap Packs grátis) ficam em `tools/mixamo/in_rokoko/` (fora do git) e vão para `tools/models_src/rokoko_anims.glb` como `RK_<nome>`.
+O conversor (`tools/mixamo/convert.html`) também aceita o esqueleto padrão da Unreal: as animações da *Universal Animation Library* da Quaternius ficam em `tools/mixamo/in_ual/` (fora do git) e as escolhidas em `UAL_CLIPS` (`convert.cjs`) vão para `tools/models_src/ual_anims.glb`. As da *Universal Animation Library 2* (versão Standard, grátis) ficam em `tools/mixamo/in_ual2/` e as escolhidas em `UAL2_CLIPS` entram no mesmo arquivo como `UAL2_<clipe>`. Os clipes de mocap da Rokoko (esqueleto "Rokoko_Default", dos Mocap Packs grátis) ficam em `tools/mixamo/in_rokoko/` (fora do git) e vão para `tools/models_src/rokoko_anims.glb` como `RK_<nome>`; os do pacote Combat da Rokoko, já no esqueleto do Mixamo, ficam em `tools/mixamo/in_rokoko_mx/`. Os do pacote *Fight Animations* (loja da Unreal, esqueleto padrão da Unreal) ficam em `tools/mixamo/in_fa/` (fora do git) e vão para `tools/models_src/fa_anims.glb` como `FA_<nome>`.
 
 ## Créditos
 
 - **Personagens:** Hotmonster, Flash, Genildo, Anderson Silva, HGL e Davidson, do autor do jogo.
-- **Animações:** Mixamo (Adobe), o pacote *Martial Arts* da Motifect (usado no jogo conforme a licença; os arquivos originais não estão no repositório) e as *Universal Animation Library* 1 e 2 da Quaternius (CC0, domínio público) e os Mocap Packs grátis da Rokoko.
+- **Animações:** Mixamo (Adobe), o pacote *Martial Arts* da Motifect (usado no jogo conforme a licença; os arquivos originais não estão no repositório) e as *Universal Animation Library* 1 e 2 da Quaternius (CC0, domínio público) os Mocap Packs grátis da Rokoko e o pacote *Fight Animations* da loja da Unreal (usado conforme a licença; os arquivos originais não estão no repositório).
 - **GARRA Energy:** marca fictícia criada para o jogo.
 - **Bibliotecas:** three.js (MIT), PeerJS (MIT) e o decodificador do meshoptimizer (MIT). As licenças estão em `vendor/`.

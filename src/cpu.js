@@ -72,7 +72,11 @@ export class Cpu {
       this.plan([back, 0, 0, back, 0], 0, 24);
       return;
     }
-    // CHUTE TORNADO over a sweep: jumps it and kicks back.
+    // ARMADURA (PATADA DO MONSTRO): steps into a close attack and takes the blow.
+    if (char.moves.sp4?.armor && o.st === 'attack' && dist < 1500 && r < 0.08 + lv * 0.2) {
+      this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return;
+    }
+    // CHUTE TORNADO / PARAFUSO over a sweep: jumps it and kicks back.
     if (char.moves.sp4?.hop && o.st === 'attack' && dist < 1600 && CHARACTERS[o.char].moves[o.mv]?.height === 'low' && r < 0.1 + lv * 0.3) {
       this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return;
     }
@@ -119,7 +123,9 @@ export class Cpu {
       if (CHARACTERS[me.char].moves.sp3 && dist < 1500 && r < 0.12) { this.plan([DOWN, DOWN | back, back | LK, 0], 0, 30); return; }
       if (me.char === 'davidson' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CHAPA
       if (me.char === 'hgl' && dist < 1700 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CARRINHO
-      if (char.moves.sp4?.hop && dist < 1500 && r < 0.1) { this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return; } // CHUTE TORNADO
+      // Fourth special up close (CHUTE TORNADO, PARAFUSO, GIRO DA VIATURA, PATADA DO MONSTRO); SUPERMAN from mid range.
+      const s4 = char.moves.sp4;
+      if (s4 && !s4.projectile && (s4.height === 'high' ? dist > 1300 && dist < 2600 : dist < 1500) && r < 0.1) { this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return; }
       if (me.char === 'anderon' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 30); return; } // ARMADA
       if (dist < 1900 && r < 0.4) { this.plan([r < 0.32 ? EX1 : EX2, 0], 0, 30); return; }
       this.plan([], fwd, react);

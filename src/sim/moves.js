@@ -125,6 +125,10 @@ export const CHARACTERS = {
         projectile: { at: 14, dx: 350, y: 1350, vx: 75, vy: 70, g: 5, kind: 'racao' } },
       sp2: rising('MORDIDA DO MONSTRO', { dmg: 115 }),
       sp3: sweep('PATADA RASTEIRA'),
+      // PATADA DO MONSTRO (↓↙← + soco): a heavy lunging hook with ARMADURA: one blow during the
+      // wind-up does not stop it.
+      sp4: { rank: 3, startup: 20, active: 4, recovery: 24, dmg: 120, hitstun: 0, blockstun: 18, push: 260, height: 'mid', chip: 12,
+        box: [100, 950, 950, 1650], travel: [8, 20, 30], kd: true, armor: [2, 20], name: 'PATADA DO MONSTRO' },
       // Super: a rain of dog food bags falls on the opponent.
       super: { rank: 4, startup: 20, active: 0, recovery: 50, dmg: 85, hitstun: 24, blockstun: 14, push: 120, height: 'mid', chip: 10,
         invuln: 30, rain: { frames: [20, 30, 40, 50, 60], offsets: [-450, 0, 450, -220, 220], y: 4200, g: 7, kind: 'racao' } },
@@ -159,6 +163,9 @@ export const CHARACTERS = {
       sp3: { rank: 3, startup: 10, active: 21, recovery: 18, dmg: 35, hitstun: 26, blockstun: 12, push: 60, height: 'mid', chip: 10,
         box: [80, 700, 850, 1600], hits: [0, 8, 16], win: 5, travel: [0, 31, 30], pop: 110, finish: { dmg: 50, kd: true, push: 220 },
         name: 'CHUTE RELÂMPAGO' },
+      // SUPERMAN (↓↙← + soco): leaps across half the stage and punches from above (block it standing).
+      sp4: { rank: 3, startup: 14, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 16, push: 220, height: 'high', chip: 10,
+        box: [100, 1000, 950, 1700], travel: [2, 19, 65], kd: true, name: 'SUPERMAN' },
       // Super: drinks a can of GARRA Energy. +50% damage and +20% speed for 8 seconds.
       super: { rank: 4, startup: 55, active: 0, recovery: 0, dmg: 0, invuln: 55, buff: 480 },
       // SUPER MÁXIMO "GARRA ENERGY MÁXIMO": three lightning dashes; the last knocks down far.
@@ -195,6 +202,9 @@ CHARACTERS.genildo = {
     // TIRO BAIXO: crouches and shoots at the feet (block it crouching).
     sp3: { rank: 3, startup: 14, active: 0, recovery: 26, dmg: 75, hitstun: 20, blockstun: 14, push: 160, height: 'low', chip: 8, lowBody: true,
       projectile: { at: 14, dx: 520, y: 450, vx: 160, vy: 0, g: 0, kind: 'bullet' }, name: 'TIRO BAIXO' },
+    // GIRO DA VIATURA (↓↙← + soco): a spinning hook kick to the head that launches for an air combo.
+    sp4: { rank: 3, startup: 15, active: 4, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 160, height: 'mid', chip: 10,
+      box: [100, 1000, 950, 1800], travel: [0, 15, 16], launch: 150, name: 'GIRO DA VIATURA' },
     // Super "TOLERÂNCIA ZERO": a burst of five shots.
     super: { rank: 4, startup: 22, active: 0, recovery: 30, dmg: 55, hitstun: 22, blockstun: 12, push: 100, height: 'mid', chip: 8,
       invuln: 30, burst: { frames: [22, 29, 36, 43, 50], ys: [1330, 1250, 1380, 1290, 1340], dx: 520, vx: 170, kind: 'bullet' } },
@@ -308,6 +318,10 @@ CHARACTERS.davidson = {
       box: [100, 800, 950, 1700], travel: [0, 15, 42], kd: true },
     sp2: rising('MEIA-LUA', { startup: 8, box: [80, 800, 900, 2100] }),
     sp3: sweep('RASTEIRA'),
+    // PARAFUSO (↓↙← + soco): the capoeira butterfly twist, flat in the air, passing over and through
+    // the opponent (hits on the way; blocked, he lands behind them). Sweeps pass under the jump.
+    sp4: { rank: 3, startup: 14, active: 8, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 0, height: 'mid', chip: 10,
+      box: [0, 700, 800, 1700], travel: [4, 26, 55], through: true, hop: [7, 26], kd: true, name: 'PARAFUSO' },
     // Super "BASEADO GIGANTE": lights up a huge joint and heals while smoking it.
     // Untouchable at first; a hit later puts it out.
     super: { rank: 4, startup: 30, active: 0, recovery: 96, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',
@@ -587,7 +601,7 @@ CHARACTERS.jorge = {
     // STAGE DIVE: a front flip that lands on the opponent. Hits high: block it standing.
     sp3: { rank: 3, startup: 22, active: 6, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 200, height: 'high', chip: 10,
       box: [100, 500, 1000, 1800], travel: [2, 26, 40], kd: true, name: 'STAGE DIVE' },
-    // Super "PARAFUSO INFERNAL": three capoeira kicks in a row (meia-lua de frente, chapa,
+    // Super "MOSH PIT": three capoeira kicks in a row (meia-lua de frente, chapa,
     // parafuso) with a trail of fire, moving in; the last throws far.
     super: { rank: 4, startup: 12, active: 50, recovery: 30, dmg: 75, hitstun: 36, blockstun: 18, push: 120, height: 'mid', chip: 15,
       box: [100, 600, 1000, 1700], hits: [0, 20, 40], win: 10, travel: [0, 60, 18], invuln: 18,

@@ -207,6 +207,15 @@ function applyHit(g, { att, def, move, proj, x, y }) {
 
   let dmg = move.dmg;
   if (att.buff > 0) dmg = Math.trunc((dmg * BUFF_DMG) / 100);
+  // ARMADURA (Hotmonster's PATADA DO MONSTRO): one blow during the wind-up is taken without
+  // flinching, so the move goes on. Supers and a blow that would knock out still get through.
+  const am = def.st === 'attack' && CHARACTERS[def.char].moves[def.mv];
+  if (am && am.armor && def.sf >= am.armor[0] && def.sf < am.armor[1] && def.armor < 1 && move.rank < 4 && def.hp > dmg) {
+    def.armor++; def.hp -= dmg; def.pv = 0;
+    g.hitstop = 8;
+    g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: 0, heavy: true, armor: true });
+    return;
+  }
   // CONTRA-ATAQUE: caught while starting or throwing a move of their own (first hit of a combo):
   // +25% damage and a longer freeze.
   const dm = def.st === 'attack' && def.combo === 0 && CHARACTERS[def.char].moves[def.mv];
@@ -311,7 +320,7 @@ export function checksum(g) {
     mix(f.x); mix(f.y); mix(f.vx); mix(f.vy); mix(f.pv); mix(f.facing); mix(f.hp); mix(f.meter);
     mix(ST.indexOf(f.st)); mix(f.sf); mix(f.mv.length ? f.mv.charCodeAt(0) * 256 + f.mv.charCodeAt(f.mv.length - 1) : 0);
     mix(f.stun); mix(f.inv); mix(f.buff); mix(f.combo); mix(f.jug); mix(f.bounce); mix(f.grab); mix(f.tap);
-    mix(f.step); mix(f.chase);
+    mix(f.step); mix(f.chase); mix(f.armor);
   }
   for (const p of g.proj) { mix(p.x); mix(p.y); mix(p.vx); mix(p.vy); }
   return h >>> 0;

@@ -42,7 +42,7 @@ const MAX_DESCR = {
   kazaa: 'a tela trava em azul e o adversário dá erro cinco vezes; cada erro rouba vida',
   jorge: 'um paredão de caixas de som sobe atrás dele e quatro acordes soltam uma onda gigante pela arena; no fim ele quebra a guitarra no chão',
 };
-const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!', gustavo: 'BICUDA!', arthur: 'VOADORA!', kazaa: 'BUG NO SISTEMA!', jorge: 'PARAFUSO INFERNAL!' };
+const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!', gustavo: 'BICUDA!', arthur: 'VOADORA!', kazaa: 'BUG NO SISTEMA!', jorge: 'MOSH PIT!' };
 const canFull = !!document.documentElement.requestFullscreen;
 if (canFull) {
   $('fullBtn').classList.remove('hidden');
@@ -81,7 +81,7 @@ const DESCR = {
   gustavo: 'Jogador de futebol, briga com os pés. Especial: PEDALADA, chute giratório que avança e derruba. Super: BICUDA!, chuta uma bola com toda a força no adversário e derruba. Combo GOLAÇO: CHUTE, CHUTE, CHUTE+ (lança). 2ª sequência: SOCO+ → CHUTE+ (CHUTÃO, derruba). TIRO DE META: CHUTE+ → CHUTE+ → CHUTE+ (chapa e um chute de goleiro que derruba).',
   hallsmonster: 'Especial: TRUFADA, um soco pesado com um passo à frente que derruba. Super: CHOCOLATE DA CACAU SHOW!, arremessa um bombom gigante que atravessa a arena e derruba. Combo: SOCO, SOCO, SOCO+. PIRULITADA: CHUTE+ → CHUTE+ → CHUTE+ (duas pancadas com um pirulito gigante, derruba).',
   arthur: 'Garoto craque da camisa 9, pequeno e rápido. Especial: ELÁSTICO, chute giratório com pulo que avança e derruba. Super: VOADORA!, atravessa a arena voando com os pés na frente e arremessa o adversário longe. Combo TABELINHA: SOCO, SOCO, CHUTE+ (lança). 2ª sequência: SOCO+ → CHUTE+ (LANÇAMENTO, derruba). TABELA: CHUTE+ → CHUTE+ → CHUTE+ (chute de lado e um chute de primeira girando que derruba).',
-  jorge: 'Roqueiro hardcore e capoeirista, rápido e acrobático. Especial: POWER CHORD, bate na guitarra e solta uma onda de som que atravessa a arena. Super: PARAFUSO INFERNAL!, três chutes de capoeira seguidos com rastro de fogo, o último arremessa longe. Combo RODA PUNK: CHUTE, CHUTE+ (MEIA-LUA DE COMPASSO, lança). 2ª sequência: SOCO+ → CHUTE+ (CHAPÉU DE COURO, derruba). GUITARRADA: SOCO+ → SOCO+ → SOCO+ (golpe com a guitarra, depois o SOLO FINAL: pula e bate com a guitarra de cima, derruba e só se defende em pé).',
+  jorge: 'Roqueiro hardcore e capoeirista, rápido e acrobático. Especial: POWER CHORD, bate na guitarra e solta uma onda de som que atravessa a arena. Super: MOSH PIT!, três chutes de capoeira seguidos com rastro de fogo, o último arremessa longe. Combo RODA PUNK: CHUTE, CHUTE+ (MEIA-LUA DE COMPASSO, lança). 2ª sequência: SOCO+ → CHUTE+ (CHAPÉU DE COURO, derruba). GUITARRADA: SOCO+ → SOCO+ → SOCO+ (golpe com a guitarra, depois o SOLO FINAL: pula e bate com a guitarra de cima, derruba e só se defende em pé).',
   kazaa: 'O criador do jogo. Especial: TELA AZUL, um direto longo que avança e derruba. Super: BUG NO SISTEMA!, faz o adversário dar erro de longe e rouba a vida dele: KaZaA recupera o que tirou. Combo CTRL+ALT+DEL: SOCO, SOCO, SOCO+. 2ª sequência: SOCO+ → CHUTE+ (REINICIAR, derruba). DOWNLOAD: CHUTE+ → CHUTE+ → CHUTE+ (as duas mãos empurram um glitch e o TRAVAMENTO derruba).',
   lula: 'BOSS. Mais vida, pesado e forte. Especial: PICANHA, um direto pesado com um passo à frente que derruba. Super: FAZ O L!, faz o L com a mão e solta uma onda verde e amarela em volta dele, arremessando quem estiver perto (até atrás dele). Combo: SOCO, SOCO, SOCO+. PALANQUE: CHUTE+ → CHUTE+ → CHUTE+ (soco na barriga e um gancho de baixo pra cima que derruba).',
 };
@@ -608,6 +608,7 @@ function handleEvents(events) {
         if (touch.enabled && ev.f === (m.mode === 'online' ? m.me : 0)) buzz(ev.heavy ? 60 : 25);
         hud.combo(ev.by, ev.combo, ev.dmg);
         if (ev.counter) { hud.flash('CONTRA-ATAQUE!', 800, true); sfx('heavy'); }
+        if (ev.armor) hud.flash('ARMADURA!', 800, true); // the blow was soaked up (PATADA DO MONSTRO)
         break;
       case 'block': sfx('block'); break;
       case 'target': {
@@ -635,7 +636,7 @@ function handleEvents(events) {
         else if (f.char === 'gustavo' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 420); announce('Bateu de bico!', 'super-gustavo', { wait: 1200 }); }
         else if (f.char === 'arthur' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Voadora!', 'super-arthur', { wait: 1200 }); }
         else if (f.char === 'kazaa' && ev.mv === 'super') { sfx('power'); announce('Bug no sistema!', 'super-kazaa', { wait: 1200 }); }
-        else if (f.char === 'jorge' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Parafuso infernal!', 'super-jorge', { wait: 1200 }); }
+        else if (f.char === 'jorge' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('whoosh'), 250); announce('Mosh pit!', 'super-jorge', { wait: 1200 }); }
         else if (f.char === 'lula' && ev.mv === 'super') { sfx('power'); announce('Faz o L!', 'super-lula', { wait: 1200 }); }
         else if (f.char === 'trump' && ev.mv === 'super') { sfx('power'); announce('Você está demitido!', 'super-trump', { wait: 1200 }); }
         else if (f.char === 'hgl' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('spin'), 500); announce('Chave de fenda!', 'super-hgl', { wait: 1200 }); }

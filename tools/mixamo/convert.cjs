@@ -39,6 +39,10 @@ function readGlbJson(file) {
   // "<Name>_mixamo.fbx"; kept out of git): also into rokoko_anims.glb, as "RK_<Name>".
   const INRM = path.join(__dirname, 'in_rokoko_mx');
   if (fs.existsSync(INRM)) for (const f of fs.readdirSync(INRM).filter((x) => x.toLowerCase().endsWith('.fbx')).sort()) files.push(['in_rokoko_mx/' + f, null, null, 'RK_' + f.replace(/\.fbx$/i, '').replace(/_mixamo$/i, ''), 'rokoko']);
+  // in_fa/ holds clips of the "Fight Animations" pack (Unreal Marketplace, UE4 mannequin rig; raw files kept
+  // out of git): converted to fa_anims.glb as "FA_<file without the A_>".
+  const INFA = path.join(__dirname, 'in_fa');
+  if (fs.existsSync(INFA)) for (const f of fs.readdirSync(INFA).filter((x) => x.toLowerCase().endsWith('.fbx')).sort()) files.push(['in_fa/' + f, 'ual', null, 'FA_' + f.replace(/\.fbx$/i, '').replace(/^A_/, ''), 'fa']);
   // in_glb/ holds single clips saved as .glb with an Unreal-style rig (e.g. Genildo's "Pistol Fire"):
   // converted to glb_anims.glb, named after the file.
   const GLBS = path.join(__dirname, 'in_glb');
@@ -67,6 +71,8 @@ function readGlbJson(file) {
   if (ual.length) writeGlb(path.join(ROOT, 'tools/models_src/ual_anims.glb'), ual);
   const rk = clips.filter((c) => c.pack === 'rokoko');
   if (rk.length) writeGlb(path.join(ROOT, 'tools/models_src/rokoko_anims.glb'), rk);
+  const fa = clips.filter((c) => c.pack === 'fa');
+  if (fa.length) writeGlb(path.join(ROOT, 'tools/models_src/fa_anims.glb'), fa);
   const glbs = clips.filter((c) => c.pack === 'glb');
   if (glbs.length) writeGlb(path.join(ROOT, 'tools/models_src/glb_anims.glb'), glbs);
 })();

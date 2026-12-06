@@ -1057,6 +1057,50 @@ test('CHUTE TORNADO: Anderson jumps over a sweep with ↓↙← + soco and kicks
   assert.deepEqual(run2(true), { aHit: false, bHit: true }, 'the tornado jumps it and lands the kick');
 });
 
+// ↓↙← + soco for P1 (facing right) while P2 holds `b` every frame; then `frames` more frames.
+function sp4Vs(chars, x0, x1, b, frames = 70, during = null) {
+  const g = createGame(chars);
+  toFight(g); g.f[0].x = x0; g.f[1].x = x1;
+  const a = [DOWN, DOWN | LEFT, LEFT, LEFT | LP];
+  for (let k = 0; k < 4; k++) step(g, [a[k], b]);
+  assert.equal(g.f[0].mv, 'sp4');
+  for (let i = 0; i < frames; i++) { step(g, [0, during ? during(i, g) : b]); }
+  return g;
+}
+
+test('SUPERMAN: Flash leaps from mid range and hits from above (crouching guard does not stop it)', () => {
+  const low = sp4Vs(['flash', 'genildo'], -1000, 900, DOWN | RIGHT);
+  assert.ok(low.f[1].hp < low.f[1].maxHp, 'crouch-blocking gets hit');
+  assert.ok(low.f[0].x > -1000 + 800, 'he travelled far');
+  const high = sp4Vs(['flash', 'genildo'], -1000, 900, RIGHT);
+  assert.ok(high.f[1].hp >= high.f[1].maxHp - 20, 'blocked standing (only chip damage)');
+});
+
+test('PATADA DO MONSTRO: Hotmonster takes a jab during the wind-up and lands the hook anyway', () => {
+  const g = sp4Vs(['hotmonster', 'genildo'], -300, 300, 0, 60, (i) => (i === 2 ? LP : 0));
+  assert.ok(g.f[0].hp < g.f[0].maxHp, 'the jab hit him');
+  assert.ok(g.f[1].hp < g.f[1].maxHp, 'the hook still connected');
+  // Without the armour window (a jab before the move starts), the jab would have stopped him.
+});
+
+test('GIRO DA VIATURA: Genildo launches the opponent for an air combo', () => {
+  const g = createGame(['genildo', 'davidson']);
+  toFight(g); g.f[0].x = -400; g.f[1].x = 400;
+  const a = [DOWN, DOWN | LEFT, LEFT, LEFT | LP];
+  for (let k = 0; k < 4; k++) step(g, [a[k], 0]);
+  assert.equal(g.f[0].mv, 'sp4');
+  let up = 0;
+  for (let i = 0; i < 40; i++) { step(g, [0, 0]); if (g.f[1].st === 'fall' && g.f[1].jug === 3) up = Math.max(up, g.f[1].y); }
+  assert.ok(up > 600, `launched high (${up})`);
+});
+
+test('PARAFUSO: Davidson goes through the opponent and lands on the other side', () => {
+  const hit = sp4Vs(['davidson', 'genildo'], -400, 300, 0);
+  assert.ok(hit.f[1].hp < hit.f[1].maxHp, 'it hits on the way');
+  const blk = sp4Vs(['davidson', 'genildo'], -400, 300, DOWN | RIGHT);
+  assert.ok(blk.f[0].x > blk.f[1].x, `blocked, he ends up behind (${blk.f[0].x} vs ${blk.f[1].x})`);
+});
+
 test('→↓↘ + soco is the second special, ↓↙← + chute the third; the shortcut with a direction too', () => {
   for (const char of SP_CHARS) {
     const tries = [

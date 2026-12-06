@@ -28,6 +28,7 @@ aparelho (escolhida em Opções → LOCUTOR) para o resto.
 | `super-arthur.mp3` | "Voadora!" |
 | `venceu-arthur.mp3` | "Arthur ganhou!" |
 | `super-kazaa.mp3` | "Bug no sistema!" |
+| `super-jorge.mp3` | "Mosh pit!" |
 | `venceu-kazaa.mp3` | a vitória do KaZaA |
 | `venceu-jorge.mp3` | a vitória do Jorge |
 | `perdeu-<lutador>.mp3` | fala de quem perdeu, depois da vitória do outro (opcional; hoje só `perdeu-kazaa.mp3`) |

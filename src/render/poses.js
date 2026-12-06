@@ -157,6 +157,7 @@ const UPPERCUT = [UJ, 0.5, 0.86, 0.95, 1.3, 0, false, TRAVEL];
 const CLIP_ATTACKS = {
   hotmonster: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_HookHead_R_M', 0.08, 0.32, 0.38, 0.7, 0, false, TRAVEL],     // PATADA DO MONSTRO (Fight Animations pack)
     sp2: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // MORDIDA DO MONSTRO
     sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],    // PATADA RASTEIRA
     tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // PATADA DO MONSTRO: rising uppercut
@@ -177,6 +178,7 @@ const CLIP_ATTACKS = {
   },
   flash: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_SuperMan_Punch_R', 0.15, 0.45, 0.52, 0.85, 0, false, TRAVEL], // SUPERMAN (Fight Animations pack)
     sp2: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // RAIO SUBINDO
     sp3: ['Hurricane_Kick', 0.35, 0.6, 1.25, 1.83, 0, false, TRAVEL],  // CHUTE RELÂMPAGO (three hits while it spins)
     tc3: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // RAIO: rising elbow
@@ -209,6 +211,7 @@ const CLIP_ATTACKS = {
   },
   davidson: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_BTwist_Kick', 0.2, 0.58, 0.74, 1.1, 0, false, TRAVEL],       // PARAFUSO (Fight Animations pack)
     sp2: MA.spinHeel,                                                    // MEIA-LUA
     sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],    // RASTEIRA
     tc3: [EUC, 1.0, 1.33, 1.43, 1.9, 0, false, TRAVEL],              // BOLADÃO: rising uppercut
@@ -246,6 +249,7 @@ const CLIP_ATTACKS = {
   // floor. Times from the point where the fist or foot is furthest forward.
   genildo: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_SpiningHookKick', 0.25, 0.7, 0.76, 1.1, 0, false, TRAVEL],  // GIRO DA VIATURA (Fight Animations pack)
     sp2: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // ENQUADRO NO ALTO
     tc3: UPPERCUT,                                                       // ABORDAGEM: uppercut
     // SOCO again and again: jab, the cross of "Jab Cross", a hook to the head.
@@ -621,7 +625,7 @@ function specialPose(f, m) {
     return { ...CLIP, clip: 'Guitar_Playing', clipTime: time, lockXZ: true, hand: t < at + m.recovery - 4 ? 'guitarra' : null, blend: 0.1 };
   }
   if (f.char === 'jorge' && f.mv === 'super') {
-    // PARAFUSO INFERNAL: meia-lua de frente, chapa, then the parafuso (a jumping spin kick).
+    // MOSH PIT: meia-lua de frente, chapa, then the parafuso (a jumping spin kick).
     const total = m.startup + m.active + m.recovery;
     const starts = m.hits.map((h) => m.startup + h);
     const s = segmentOf(t, starts);

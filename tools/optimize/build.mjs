@@ -98,6 +98,8 @@ if (fs.existsSync(path.join(SRC, 'motifect2_anims.glb'))) sources.push(['motifec
 if (fs.existsSync(path.join(SRC, 'glb_anims.glb'))) sources.push(['glb_anims', 'mixamo']);
 // Rokoko mocap clips (RK_*, tools/mixamo/in_rokoko).
 if (fs.existsSync(path.join(SRC, 'rokoko_anims.glb'))) sources.push(['rokoko_anims', 'mixamo']);
+// "Fight Animations" pack clips (FA_*, tools/mixamo/in_fa).
+if (fs.existsSync(path.join(SRC, 'fa_anims.glb'))) sources.push(['fa_anims', 'mixamo']);
 // Without that file (a fresh clone), the clips no source here provides are carried over from the
 // current assets/models/anims.glb, so the licensed clips the game uses are not lost.
 const keptNames = new Set();
