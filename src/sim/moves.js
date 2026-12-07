@@ -285,6 +285,12 @@ CHARACTERS.hgl = {
     // PNEU: rolls a tyre along the floor (block it crouching, or jump it).
     sp3: { rank: 3, startup: 16, active: 0, recovery: 26, dmg: 90, hitstun: 0, blockstun: 14, push: 200, height: 'low', chip: 10, kd: true,
       projectile: { at: 16, dx: 450, y: 300, vx: 110, vy: 0, g: 0, kind: 'pneu' }, name: 'PNEU' },
+    // GARANTIA (↓↙← + soco): a guard stance; a blow up close during it is cancelled and HGL answers
+    // with an uppercut that launches (sp4c). Shots and supers are not caught; a whiff leaves him open.
+    sp4: { rank: 3, startup: 26, active: 0, recovery: 16, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',
+      counter: [2, 26], into: 'sp4c', name: 'GARANTIA' },
+    sp4c: { rank: 3, startup: 3, active: 4, recovery: 20, dmg: 110, hitstun: 0, blockstun: 16, push: 160, height: 'mid', chip: 10,
+      box: [60, 800, 800, 2000], launch: 150, name: 'GARANTIA' },
     // Super "CHAVE DE FENDA": winds up like a baseball pitch and throws his screwdriver.
     super: { rank: 4, startup: 30, active: 0, recovery: 34, dmg: 230, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
       invuln: 30, projectile: { at: 30, dx: 450, y: 1400, vx: 150, vy: 0, g: 0, kind: 'screwdriver' } },
@@ -443,6 +449,10 @@ CHARACTERS.gustavo = {
     // bodies don't push each other and the slide keeps going after it hits).
     sp3: { rank: 3, startup: 8, active: 18, recovery: 20, dmg: 90, hitstun: 0, blockstun: 16, push: 120, height: 'low', chip: 10,
       box: [-200, 0, 600, 400], travel: [4, 30, 75], through: true, kd: true, lowBody: true, name: 'CANETA' },
+    // VOLEIO (↓↙← + soco): a jumping front kick, an anti-air: 50% more damage on someone in the air.
+    // Off the floor while jumping (sweeps pass under).
+    sp4: { rank: 3, startup: 14, active: 5, recovery: 20, dmg: 90, hitstun: 0, blockstun: 16, push: 200, height: 'mid', chip: 10,
+      box: [80, 900, 900, 2100], travel: [2, 14, 18], kd: true, airBonus: 150, hop: [5, 22], name: 'VOLEIO' },
     // Super "BICUDA!": kicks a ball hard and low at the opponent; it knocks down.
     super: { rank: 4, startup: 26, active: 0, recovery: 30, dmg: 220, hitstun: 0, blockstun: 20, push: 220, height: 'mid', chip: 20, kd: true,
       invuln: 30, projectile: { at: 26, dx: 520, y: 650, vx: 175, vy: 0, g: 0, kind: 'bola' } },
@@ -564,6 +574,10 @@ CHARACTERS.kazaa = {
     // POP-UP: an error window that floats slowly across to the opponent.
     sp3: { rank: 3, startup: 16, active: 0, recovery: 24, dmg: 85, hitstun: 24, blockstun: 14, push: 160, height: 'mid', chip: 8,
       projectile: { at: 16, dx: 450, y: 1300, vx: 45, vy: 0, g: 0, kind: 'popup' }, name: 'POP-UP' },
+    // P2P (↓↙← + soco): glitches out, comes back behind the opponent and hits with a backfist.
+    // Untouchable while gone.
+    sp4: { rank: 3, startup: 20, active: 4, recovery: 22, dmg: 90, hitstun: 0, blockstun: 16, push: 180, height: 'mid', chip: 10,
+      box: [80, 900, 850, 1600], teleport: 12, invuln: 15, kd: true, name: 'P2P' },
     // Super "BUG NO SISTEMA!": raises both hands and the opponent glitches (reaches mid range);
     // drain: KaZaA heals that percentage of the damage done.
     super: { rank: 4, startup: 24, active: 6, recovery: 36, dmg: 200, hitstun: 0, blockstun: 20, push: 160, height: 'mid', chip: 15,
@@ -612,6 +626,10 @@ CHARACTERS.jorge = {
     // STAGE DIVE: a front flip that lands on the opponent. Hits high: block it standing.
     sp3: { rank: 3, startup: 22, active: 6, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 200, height: 'high', chip: 10,
       box: [100, 500, 1000, 1800], travel: [2, 26, 40], kd: true, name: 'STAGE DIVE' },
+    // MARTELO PUNK (↓↙← + soco): a jumping axe kick from above (block it standing) that bounces the
+    // opponent off the floor, so the combo goes on. Off the floor while jumping.
+    sp4: { rank: 3, startup: 18, active: 5, recovery: 22, dmg: 100, hitstun: 0, blockstun: 18, push: 160, height: 'high', chip: 10,
+      box: [80, 600, 900, 2000], travel: [2, 18, 22], kd: true, bounce: true, hop: [6, 26], name: 'MARTELO PUNK' },
     // Super "MOSH PIT": three capoeira kicks in a row (meia-lua de frente, chapa,
     // parafuso) with a trail of fire, moving in; the last throws far.
     super: { rank: 4, startup: 12, active: 50, recovery: 30, dmg: 75, hitstun: 36, blockstun: 18, push: 120, height: 'mid', chip: 15,

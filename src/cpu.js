@@ -61,6 +61,8 @@ export class Cpu {
 
     // Anti-air: an opponent jumping in close gets the UPPER (back + SOCO+).
     if (o.y > 250 && (o.st === 'air' || o.st === 'attack')) {
+      // VOLEIO (Gustavo): the jumping kick hurts more on someone in the air.
+      if (char.moves.sp4?.airBonus && dist < 1600 && r < 0.05 + lv * 0.25) { this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return; }
       // Second special (→↓↘ + soco, the rising blow) when it has one, else the UPPER.
       if (CHARACTERS[me.char].moves.sp2 && dist < 1300 && o.vy <= 0 && r < 0.05 + lv * 0.3) { this.plan([fwd, DOWN, DOWN | fwd | HP, 0], 0, 30); return; }
       if (dist < 1500 && r < 0.08 + lv * 0.27) { this.plan([back | HP, 0], 0, 20); return; }
@@ -73,7 +75,7 @@ export class Cpu {
       return;
     }
     // ARMADURA (PATADA DO MONSTRO): steps into a close attack and takes the blow.
-    if (char.moves.sp4?.armor && o.st === 'attack' && dist < 1500 && r < 0.08 + lv * 0.2) {
+    if ((char.moves.sp4?.armor || char.moves.sp4?.counter) && o.st === 'attack' && dist < 1500 && r < 0.08 + lv * 0.2) {
       this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return;
     }
     // CHUTE TORNADO / PARAFUSO over a sweep: jumps it and kicks back.
@@ -125,7 +127,7 @@ export class Cpu {
       if (me.char === 'hgl' && dist < 1700 && r < 0.3) { this.plan([LP | HP, 0], 0, 35); return; } // CARRINHO
       // Fourth special up close (CHUTE TORNADO, PARAFUSO, GIRO DA VIATURA, PATADA DO MONSTRO); SUPERMAN from mid range.
       const s4 = char.moves.sp4;
-      if (s4 && !s4.projectile && (s4.height === 'high' ? dist > 1300 && dist < 2600 : dist < 1500) && r < 0.1) { this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return; }
+      if (s4 && !s4.projectile && !s4.counter && (s4.height === 'high' ? dist > 1300 && dist < 2600 : dist < 1500) && r < 0.1) { this.plan([DOWN, DOWN | back, back | LP, 0], 0, 30); return; }
       if (me.char === 'anderon' && dist < 1500 && r < 0.3) { this.plan([LP | HP, 0], 0, 30); return; } // ARMADA
       if (dist < 1900 && r < 0.4) { this.plan([r < 0.32 ? EX1 : EX2, 0], 0, 30); return; }
       this.plan([], fwd, react);

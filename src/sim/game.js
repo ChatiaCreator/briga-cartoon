@@ -182,6 +182,16 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   // A SUPER MÁXIMO's last blow (or last shot) hits harder and throws: `finish` overrides.
   if (move.finish && (proj ? proj.fin : !move.hits || windowOf(move, att.sf) === move.hits.length - 1)) move = { ...move, ...move.finish };
   if (def.inv > 0) return;
+  // CONTRA-GOLPE (HGL's GARANTIA): a blow up close during the stance is cancelled and he answers
+  // straight away with the counter (`into`). Not shots, not supers.
+  const cm = def.st === 'attack' && CHARACTERS[def.char].moves[def.mv];
+  if (cm && cm.counter && !proj && move.rank < 4 && def.sf >= cm.counter[0] && def.sf < cm.counter[1]) {
+    def.mv = cm.into; def.sf = 0; def.hit = false; def.inv = 12;
+    def.facing = att.x >= def.x ? 1 : -1;
+    g.hitstop = 10;
+    g.events.push({ t: 'parry', f: def.id, x, y });
+    return;
+  }
   const away = def.x === att.x ? att.facing : Math.sign(def.x - att.x);
   const canBlock = (isNeutral(def) || def.st === 'block') && def.y === 0;
   const blocked = canBlock && holdsBlock(def, move.height);
@@ -210,6 +220,8 @@ function applyHit(g, { att, def, move, proj, x, y }) {
 
   let dmg = move.dmg;
   if (att.buff > 0) dmg = Math.trunc((dmg * BUFF_DMG) / 100);
+  // Anti-air (Gustavo's VOLEIO): more damage on someone up in the air.
+  if (move.airBonus && def.y > 0) dmg = Math.trunc((dmg * move.airBonus) / 100);
   // ARMADURA (Hotmonster's PATADA DO MONSTRO): one blow during the wind-up is taken without
   // flinching, so the move goes on. Supers and a blow that would knock out still get through.
   const am = def.st === 'attack' && CHARACTERS[def.char].moves[def.mv];

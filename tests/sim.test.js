@@ -1139,6 +1139,50 @@ test('FURACÃO MENTOLADO: Hallsmonster\'s tornado hits three times and knocks do
   assert.ok(down, 'the last one knocks down');
 });
 
+test('VOLEIO: Gustavo\'s jumping kick does 50% more on someone in the air', () => {
+  const dmgOn = (air) => {
+    const g = createGame(['gustavo', 'genildo']);
+    toFight(g); g.f[0].x = -400; g.f[1].x = 300;
+    const a = [DOWN, DOWN | LEFT, LEFT, LEFT | LP];
+    for (let k = 0; k < 4; k++) step(g, [a[k], 0]);
+    if (air) { g.f[1].st = 'air'; g.f[1].y = 700; g.f[1].vy = 60; g.f[1].vx = 0; }
+    for (let i = 0; i < 40; i++) step(g, [0, 0]);
+    return g.f[1].maxHp - g.f[1].hp;
+  };
+  const ground = dmgOn(false), air = dmgOn(true);
+  assert.ok(ground > 0 && air >= Math.trunc(ground * 1.4), `ground ${ground}, air ${air}`);
+});
+
+test('P2P: KaZaA comes back behind the opponent and hits', () => {
+  const g = sp4Vs(['kazaa', 'genildo'], -800, 300, 0, 0);
+  let behind = false;
+  for (let i = 0; i < 50; i++) { step(g, [0, 0]); if (g.f[0].x > g.f[1].x) behind = true; }
+  assert.ok(behind, 'he reappeared on the other side');
+  assert.ok(g.f[1].hp < g.f[1].maxHp, 'the backfist hit');
+});
+
+test('GARANTIA: HGL catches a blow during the stance and answers with the uppercut', () => {
+  const g = createGame(['hgl', 'genildo']);
+  toFight(g); g.f[0].x = -300; g.f[1].x = 300;
+  const a = [DOWN, DOWN | LEFT, LEFT, LEFT | LP];
+  for (let k = 0; k < 4; k++) step(g, [a[k], 0]);
+  assert.equal(g.f[0].mv, 'sp4');
+  step(g, [0, HP]);
+  let countered = false;
+  for (let i = 0; i < 60; i++) { step(g, [0, 0]); if (g.f[0].mv === 'sp4c') countered = true; }
+  assert.ok(countered, 'the counter came out');
+  assert.equal(g.f[0].hp, g.f[0].maxHp, 'HGL took no damage');
+  assert.ok(g.f[1].hp < g.f[1].maxHp, 'the uppercut hit');
+});
+
+test('MARTELO PUNK: Jorge\'s axe kick bounces the opponent off the floor', () => {
+  const g = sp4Vs(['jorge', 'genildo'], -400, 300, 0, 0);
+  let bounced = false;
+  for (let i = 0; i < 60; i++) { step(g, [0, 0]); if (g.f[1].bounce > 0) bounced = true; }
+  assert.ok(g.f[1].hp < g.f[1].maxHp, 'it hit');
+  assert.ok(bounced, 'a floor bounce is pending');
+});
+
 test('→↓↘ + soco is the second special, ↓↙← + chute the third; the shortcut with a direction too', () => {
   for (const char of SP_CHARS) {
     const tries = [

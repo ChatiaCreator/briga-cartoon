@@ -613,6 +613,7 @@ function handleEvents(events) {
       case 'block': sfx('block'); break;
       case 'guardbreak': hud.flash('GUARDA QUEBRADA!', 900, true); sfx('heavy'); break; // DECRETO
       case 'steal': hud.flash('PIX!', 800, true); break; // FAZ O PIX took super meter
+      case 'parry': hud.flash('NA GARANTIA!', 800, true); sfx('block'); break; // HGL caught the blow and answers
       case 'target': {
         const c = CHARACTERS[g.f[ev.f].char];
         hud.flash(`${c.moves[ev.mv]?.name || c.combo}!`, 900, true);

@@ -81,6 +81,10 @@ Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://p
 - **DECRETO (Trump, ↓↙← + soco):** soco girando com as costas da mão que QUEBRA A GUARDA: defendido, os braços do adversário abrem e o Trump volta a agir primeiro.
 - **FAZ O PIX (Lula, ↓↙← + soco):** gancho no corpo que rouba meio nível da barra de super do adversário.
 - **FURACÃO MENTOLADO (Hallsmonster, ↓↙← + soco):** chute tornado 720 que acerta três vezes; o último derruba.
+- **VOLEIO (Gustavo, ↓↙← + soco):** voadora de frente que passa por cima de golpes baixos; em quem está no ar faz 50% a mais e derruba.
+- **P2P (KaZaA, ↓↙← + soco):** dá um "glitch", some e reaparece nas costas do adversário, virado para ele, com um soco de costas da mão (fica invulnerável enquanto some).
+- **GARANTIA (HGL, ↓↙← + soco):** postura de defesa: se um golpe (que não seja super nem projétil) chegar nela, HGL anula o dano e responde com um uppercut que lança — "NA GARANTIA!".
+- **MARTELO PUNK (Jorge, ↓↙← + soco):** chute machado de cima que tem que ser defendido EM PÉ e faz o adversário quicar no chão (dá para continuar o combo).
   - **Lula, PALANQUE:** um soco na barriga (COMÍCIO) e um gancho de baixo pra cima.
   - **KaZaA, DOWNLOAD:** as duas mãos empurram um glitch e o braço desce de cima (TRAVAMENTO).
 - **Contador de combo:** mostra os golpes e o dano total; combos grandes ganham "BOM!", "BRUTAL!" e "INSANO!".

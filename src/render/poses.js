@@ -193,6 +193,8 @@ const CLIP_ATTACKS = {
   },
   hgl: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_Block_Idle', 0.0, 0.9, 0.9, 1.0, 0, false, TRAVEL],           // GARANTIA: the guard stance (Fight Animations pack)
+    sp4c: ['FA_90R_UpperCut', 0.2, 0.4, 0.48, 0.8, 0, false, TRAVEL],       // GARANTIA: the counter uppercut
     sp2: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL], // MACACO HIDRÁULICO
     sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // PNEU: rolls it off both hands
     tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // PARAFUSADA: hook
@@ -292,6 +294,7 @@ const CLIP_ATTACKS = {
   // launches, the strong front kick, and the spinning MMA kick as his special.
   gustavo: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_FrontKick_Jump', 0.15, 0.57, 0.64, 0.9, 0, false, TRAVEL],    // VOLEIO (Fight Animations pack)
     sp2: MA.jumpFront,                                                   // BICICLETA: jumping kick
     sp3: ['Running_Slide', 0.05, 0.3, 0.75, 1.3, 0, false, TRAVEL],     // CANETA: the slide (through the legs)
     tc3: ['Illegal_Headbutt', 0.4, 0.84, 0.92, 1.4, 0, false, TRAVEL],  // CABEÇADA: header
@@ -322,6 +325,7 @@ const CLIP_ATTACKS = {
   // KaZaA (the game's creator): a boxer; his super raises both hands and glitches the opponent.
   kazaa: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_BackFist_R', 0.05, 0.26, 0.32, 0.7, 0, false, TRAVEL],        // P2P: the backfist once back (Fight Animations pack)
     sp2: UPPERCUT,                                                       // OVERCLOCK
     sp3: ['MO_point_at_opponent', 0.6, 1.3, 1.5, 2.4, 0, false, TRAVEL], // POP-UP
     tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],          // DEBUG: uppercut
@@ -339,6 +343,7 @@ const CLIP_ATTACKS = {
   // Jorge (rock and capoeira): the Mixamo capoeira pack. Times where the foot is highest.
   jorge: {
     ...MIXAMO_ATTACKS,
+    sp4: ['FA_AxeKick_Jump', 0.15, 0.73, 0.84, 1.05, 0, false, TRAVEL],      // MARTELO PUNK (Fight Animations pack)
     lk: ['Bencao', 0.25, 0.55, 0.65, 1.3, 0, false, TRAVEL],                // BÊNÇÃO: push kick
     hk: ['Queshada_1', 1.75, 2.05, 2.15, 2.6, 0, false, TRAVEL],            // QUEIXADA
     tc: ['Meia_Lua_De_Compasso', 0.5, 1.18, 1.28, 1.73, 0, false, TRAVEL],  // MEIA-LUA DE COMPASSO (launches)
@@ -1016,6 +1021,8 @@ function rawPose(f, g, T) {
       // STAGE DIVE (Jorge): the front flip turns him round as he lands; turned back to face the
       // opponent (the clip's own facing, measured, taken out).
       // LATERAL (Arthur): the ball in both hands behind his head until it leaves them.
+      // P2P: steps back into the glitch, then (after the teleport) the backfist.
+      if (f.char === 'kazaa' && f.mv === 'sp4' && f.sf < m.teleport) return { ...CLIP, clip: 'FA_Dodge_B', clipTime: clamp01(f.sf / m.teleport) * 0.45, lockXZ: true, blend: 0.06 };
       if (f.char === 'arthur' && f.mv === 'sp4') {
         const P = attackPose(f, m, T);
         return { ...P, hand: P.clipTime < 6.68 ? 'bola' : null };

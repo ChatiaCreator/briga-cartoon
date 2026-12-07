@@ -488,6 +488,13 @@ function stepAttack(f, dir, o, g) {
     const there = m.stopAt && o && (o.x - f.x) * f.facing <= m.stopAt;
     if (f.sf >= a && f.sf < b && (!f.hit || m.through) && !there) f.x += Math.trunc((v * sp) / 100) * f.facing;
   }
+  // P2P (KaZaA): glitches out and comes back behind the opponent, turned to face them.
+  if (m.teleport && f.sf === m.teleport && o) {
+    g.events.push({ t: 'glitch', f: f.id, x: f.x, dir: f.facing });
+    f.x = Math.max(-WALL, Math.min(WALL, o.x + f.facing * 650));
+    f.facing = o.x >= f.x ? 1 : -1;
+    g.events.push({ t: 'glitch', f: f.id, x: f.x, dir: f.facing });
+  }
   // A blast from the hand (Trump's super): muzzle flash on the first active frame (render only).
   if (m.blast && f.sf === m.startup) g.events.push({ t: 'shot', f: f.id, x: f.x, y: 1400, dir: f.facing });
   // A wave bursting out all around (Lula's super): drawn by the view.
