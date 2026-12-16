@@ -57,7 +57,7 @@ document.addEventListener('fullscreenchange', () => renderOptions());
 let match = null;        // the running fight
 let session = null;      // online session
 const sel = { mode: 'local', active: 0, chars: ['hotmonster', 'flash'], skins: [null, null], stage: 'random' };
-export const STAGES = ['petshop', 'marcozero', 'feira', 'boaviagem', 'laje', 'garagem', 'freicaneca', 'whitehouse'];
+export const STAGES = ['petshop', 'marcozero', 'feira', 'boaviagem', 'laje', 'garagem', 'freicaneca', 'base', 'whitehouse'];
 // Boss stages: "random" gives the boss's own stage when a boss fights (Trump: the White House,
 // only drawn then; Lula: Marco Zero). Two bosses: one of their stages.
 const BOSS_ONLY = ['whitehouse'];

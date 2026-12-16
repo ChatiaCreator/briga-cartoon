@@ -35,6 +35,12 @@ const STAGES = {
   // and the shop's door give the camera height; the cobbles' rows are too loosely painted to read.
   freicaneca: { CX: 1086, HORIZON: 375, CAM_H: 2.0, CUT_Y: 578, FIGHT_Y: 640,
     clean: [[0, 0, 2172]] },
+  // BASE Gaming: the lan house's black wall and glass entrance seen straight on, at night. The
+  // backdrop ends at the curb's foot (y 590), the fighters stand on the wet asphalt. The entrance
+  // floor's tiles run towards the doors (horizon ~y 460); the wall (~2.5 m, ~213 px) gives the
+  // camera height.
+  base: { CX: 1086, HORIZON: 460, CAM_H: 1.1, CUT_Y: 590, FIGHT_Y: 655,
+    clean: [[0, 0, 2172]] },
 };
 const F = 1000, BACK_SIDE = 420, W = 36, PX_PER_M = 56;
 
