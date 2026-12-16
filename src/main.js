@@ -9,6 +9,7 @@ import { createGame, step, checksum } from './sim/game.js';
 import { createFighter } from './sim/fighter.js';
 import { CHARACTERS, lookOf } from './sim/moves.js';
 import { readInput, attachKeyboard } from './input.js';
+import { arcadeController } from './arcade-ui.js';
 import { Cpu } from './cpu.js';
 import { Training } from './training.js';
 import { Rollback } from './net/rollback.js';
@@ -87,7 +88,7 @@ const DESCR = {
 };
 
 // ---------- Screens ----------
-const MUSIC_SCREENS = new Set(['menu', 'select', 'options', 'controls', 'online']); // the menu theme plays here
+const MUSIC_SCREENS = new Set(['menu', 'select', 'arcade', 'options', 'controls', 'online']); // the menu theme plays here
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id);
   setMusic(MUSIC_SCREENS.has(id));
@@ -97,9 +98,12 @@ function hideScreens() {
   setMusic(false);
 }
 
+const arcade = arcadeController({ stages: STAGES, portraitOf, show, startMatch, openSelect });
+
 function openSelect(mode) {
   sel.mode = mode;
-  const solo = mode === 'online';
+  const solo = mode === 'online' || mode === 'arcade';
+  if (mode === 'arcade') arcade.selection();
   sel.active = 0;
   $('select').classList.toggle('solo', solo);
   $('select').dataset.mode = mode;
@@ -108,8 +112,8 @@ function openSelect(mode) {
   $('selLabel0').textContent = mode === 'local' ? 'Jogador 1' : 'Você';
   $('selLabel1').textContent = mode === 'cpu' ? 'Computador' : mode === 'train' ? 'Boneco de treino' : 'Jogador 2';
   $('selTitle').textContent = solo ? 'Escolha seu lutador' : 'Escolha os lutadores';
-  $('fightTxt').textContent = solo ? 'CONTINUAR ▶' : mode === 'train' ? 'TREINAR!' : 'LUTAR!';
-  $('stageHint').classList.toggle('hidden', !solo);
+  $('fightTxt').textContent = mode === 'arcade' ? 'INICIAR' : solo ? 'CONTINUAR ▶' : mode === 'train' ? 'TREINAR!' : 'LUTAR!';
+  $('stageHint').classList.toggle('hidden', mode !== 'online');
   renderCards();
   renderStages();
   for (const c of sel.chars) prefetch(CHARACTERS[c].model); // start downloading the picked fighters
@@ -145,7 +149,7 @@ function fighterStats() {
 
 for (const button of document.querySelectorAll('[data-pick]')) {
   button.onclick = () => {
-    if (sel.mode === 'online') return;
+    if (sel.mode === 'online' || sel.mode === 'arcade') return;
     sel.active = Number(button.dataset.pick);
     sfx('click');
     renderCards();
@@ -184,7 +188,7 @@ function pickFighter(id) {
   if (sel.chars[p] !== id) sel.skins[p] = null;
   sel.chars[p] = id;
   prefetch(CHARACTERS[id].model);
-  if (sel.mode !== 'online') sel.active = 1 - p;
+  if (sel.mode !== 'online' && sel.mode !== 'arcade') sel.active = 1 - p;
   sfx('click');
   renderCards();
 }
@@ -210,7 +214,7 @@ function renderCards() {
       roster.appendChild(button);
     }
   }
-  const solo = sel.mode === 'online';
+  const solo = sel.mode === 'online' || sel.mode === 'arcade';
   $('select').classList.toggle('turn2', !solo && sel.active === 1);
   for (const button of roster.children) {
     const fighter = button.dataset.fighter;
@@ -326,6 +330,7 @@ $('optVibe').onclick = () => { setVibration(!isVibration()); savePrefs(); render
 renderOptions();
 
 $('fightBtn').onclick = () => {
+  if (sel.mode === 'arcade') return arcade.begin(sel.chars[0], sel.skins[0], Number($('cpuLevel').value));
   if (sel.mode === 'online') { openOnline(); return; }
   startMatch(sel.mode, sel.chars.slice(), { cpuLevel: Number($('cpuLevel').value), stage: resolveStage(sel.stage, sel.chars), skins: sel.skins.slice() });
 };
@@ -454,10 +459,11 @@ async function startMatch(mode, chars, opts = {}) {
     : me === 0 ? ['VOCÊ', 'AMIGO'] : ['AMIGO', 'VOCÊ'];
   match = {
     mode, chars, opts, game, view, me, paused: false, ended: false, acc: 0,
-    cpu: mode === 'cpu' ? new Cpu(1, opts.cpuLevel ?? 0.6) : null,
+    cpu: mode === 'cpu' ? new Cpu(1, opts.cpuLevel ?? 0.6, opts.finalBoss) : null,
     training: mode === 'train' ? new Training(new Cpu(1, 0.5)) : null,
     lock: null, frame: 0, stall: 0, hold: true,
   };
+  if (opts.arcade) tags[1] = opts.finalBoss ? 'CHEFÃO' : 'FASE ' + opts.arcade;
   hud.setup(game, tags, chars.map((c) => portraits[c]));
   hud.me = mode === 'online' ? me : 0; // whose meter shows the touch MÁX button
   if (mode === 'online') {
@@ -592,6 +598,17 @@ const nameOf = (g, i) => CHARACTERS[g.f[i].char].name.toUpperCase();
 
 function handleEvents(events) {
   const m = match, g = m.game;
+  if (m.opts.arcade && !m.ended) {
+    arcade.observe(g, events);
+    if (m.opts.finalBoss && events.length) {
+      const boss = g.f[1];
+      const rage = boss.hp <= boss.maxHp / 2;
+      if (rage !== m.rage) {
+        m.rage = rage;
+        $('tag2').textContent = rage ? 'FÚRIA' : 'CHEFÃO';
+      }
+    }
+  }
   m.view.handleEvents(events);
   for (const ev of events) {
     switch (ev.t) {
@@ -698,6 +715,11 @@ function endMsg(text) {
 }
 
 function openEndMenu(text) {
+  if (match.opts.arcade) {
+    endMatch();
+    arcade.board();
+    return;
+  }
   const w = match.game.matchWinner;
   if (w === 0 || w === 1) {
     // Victory screen with the winner's portrait in the gold frame.
@@ -887,7 +909,7 @@ async function boot() {
   } catch (error) {
     console.error(error);
     $('loading').textContent = 'O jogo precisa de WebGL 2. Ative a aceleração gráfica ou abra em outro navegador.';
-    for (const button of document.querySelectorAll('[data-go="online"], [data-go="local"], [data-go="cpu"], [data-go="train"]')) {
+    for (const button of document.querySelectorAll('[data-go="arcade"], [data-go="online"], [data-go="local"], [data-go="cpu"], [data-go="train"]')) {
       button.disabled = true;
     }
     return;

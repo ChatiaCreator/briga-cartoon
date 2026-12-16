@@ -777,3 +777,93 @@ button.sbtn:active { transform: skewX(-14deg) translate(3px, 3px); }
   .artscr .qbtn > * { transform: none; }
 }
 
+
+/* Arcade button, one-player select and tournament board */
+.artmenu .artlogo img { width: calc(var(--u) * 30); }
+.artmenu .mbtns { gap: calc(var(--u) * .8); }
+.artmenu button.mbtn { height: calc(var(--u) * 5.95); }
+button.mbtn.m-cyan { --c1: #50ebff; --c2: #0097b7; --glow: #00bdff80; }
+.m-yellow .mi { color: #1c103b; filter: none; }
+.artmenu .loading:not(:empty) {
+  background: #150b2df2; padding: .35em .8em; border-radius: 6px;
+  color: white; max-width: 80vw; text-align: center;
+}
+.arc-intro, .arc-tip, [data-mode="arcade"] .arena-title, [data-mode="arcade"] .arenas { display: none; }
+[data-mode="arcade"] .midbadge { display: grid; width: 18%; left: 43%; height: 7%; }
+[data-mode="arcade"] .midbadge .lvl { display: flex !important; font-size: calc(var(--u) * 1.8); }
+[data-mode="arcade"] .midbadge select { height: calc(var(--u) * 3.2); font-size: calc(var(--u) * 1.8); }
+[data-mode="arcade"] .arc-tip {
+  display: block; left: 27%; top: 76%; width: 56%; padding: .75em; margin: 0; border-radius: 9px;
+  text-align: center; font: 700 calc(var(--u) * 1.4) system-ui; background: #100726ed;
+}
+[data-mode="arcade"] .arc-intro {
+  right: 2%; top: 24%; display: flex; flex-direction: column; text-align: center; align-items: center;
+  gap: .6em; width: 21%; padding: 1em .7em; font: 700 calc(var(--u) * 1.35)/1.3 system-ui;
+  background: linear-gradient(150deg,#351675,#100726 75%); border: .2em solid #ffd23f; border-radius: .6em;
+  box-shadow: 0 0 1em #ff944474, .3em .3em #0a041a;
+}
+.arc-intro b, .arc-intro strong { font: 2em/1 var(--display); }
+.arc-intro b { color: #ffd23f; font-size: 2.45em; text-shadow: .06em .06em #c31b33; }
+.arc-intro small { color: #68edff; font-size: 1em; }
+#arcResume { width: 100%; background: var(--yellow); padding: .5em; font: 850 1em/1.15 system-ui; }
+#arcade {
+  --u: min(1vw, 1.77dvh);
+  background: linear-gradient(#1205245c, #100323a6), url(assets/ui/cage_bg.webp) center/cover;
+  font: 400 calc(var(--u) * 1.75)/1 'Luckiest Guy', var(--font); padding: 0;
+}
+.arc-board {
+  width: 46em; padding: .9em 1.5em 1.35em; border-radius: .85em;
+  background: linear-gradient(145deg,#2a1053f5,#090524f7 65%,#261044f5);
+  border: .2em solid #ffce30; box-shadow: 0 0 0 .23em #150725, 0 0 2em #dc2ae5af;
+  display: grid; gap: 1em; text-align: center; margin: auto;
+}
+.arc-board header, .arc-score, .arc-actions { display: flex; align-items: center; justify-content: space-between; }
+.arc-board header { color: var(--yellow); font-size: 1.25em; letter-spacing: .04em; }
+#arcCredits { color: #fff; }
+.arc-match {
+  display: grid; grid-template-columns: 25% 50% 25%; align-items: center; overflow: hidden;
+  background: radial-gradient(ellipse at left bottom, #c72957, transparent 46%),
+    radial-gradient(ellipse at right bottom, #1357d4, transparent 46%), #0e0928;
+  border-block: .13em solid #af62ff;
+}
+.arc-match img { width: 100%; height: 9.3em; object-fit: contain; object-position: center bottom; }
+#arcRight { transform: scaleX(-1); }
+#arcTitle { font: 400 2.65em/1 'Luckiest Guy', var(--font); text-shadow: .065em .08em #be202f; margin: 0; }
+#arcNames { font-size: 1.15em; margin: .52em 0; }
+#arcLocation { color: #68edff; }
+#arcRoute { display: grid; grid-template-columns: repeat(8,1fr); gap: .45em; list-style: none; margin: .35em 0; padding: 0; }
+#arcRoute li {
+  position: relative; background: #281c59; border: .14em solid #6851a7; border-radius: .32em;
+  transform: skew(-7deg); height: 4.4em;
+}
+#arcRoute img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+#arcRoute span {
+  position: absolute; left: -.15em; top: -.45em; padding: .18em .38em .03em;
+  background: #241149; border-radius: .2em; color: #fff;
+}
+#arcRoute li:last-child { background: #9c153a; }
+#arcRoute li.current { border-color: #ffe248; background: #673b15; box-shadow: 0 0 1em #ff9a00c7; }
+#arcRoute .current span { background: #ffe248; color: #150725; }
+#arcRoute .cleared img { opacity: .45; }
+#arcRoute .cleared span { background: #104d2b; color: #73ff9e; }
+.arc-score { font: 800 .92em/1.2 system-ui; gap: .5em; }
+#arcBonus { color: #6affbf; }
+#arcBest { color: #ffe078; }
+.arc-actions { justify-content: center; gap: 1.2em; }
+.arc-actions button.sbtn { font-size: 1.35em; padding: .38em 1.3em; border-width: .11em; }
+.arc-actions button:focus-visible { outline: .1em solid white; outline-offset: .1em; }
+@media (orientation: portrait) {
+  .artmenu .menu-tools { top: max(5px, env(safe-area-inset-top)); }
+  .artmenu .optbtn { bottom: max(5px, env(safe-area-inset-bottom)); }
+  #arcade { --u: 1.18vw; }
+  .arc-match { grid-template-columns: 21% 58% 21%; }
+  #arcTitle { font-size: 2.4em; }
+  #arcRoute { grid-template-columns: repeat(4,1fr); gap: 1em; }
+  #arcRoute li { height: 9em; }
+  .arc-board { font-size: 2.2vw; width: 94vw; gap: 2em; }
+  .arc-score, .arc-board header { font-size: 1.35em; }
+  .arc-actions button.sbtn { font-size: 1.85em; }
+}
+/* Keep labels inside the select buttons with system fonts as well. */
+[data-mode="arcade"] button.movesbtn > span { font-size: calc(var(--u) * 1.18); white-space: nowrap; }
+[data-go="cpu"] .mt b { font-size: calc(var(--u) * 2.46); }

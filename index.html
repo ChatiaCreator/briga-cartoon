@@ -106,7 +106,8 @@
     <div class="menu-panel">
       <h1 class="artlogo"><img src="assets/ui/logo.webp" alt="Fight Friends" width="862" height="327"></h1>
       <nav class="mbtns" aria-label="Modos de jogo">
-        <button data-go="online" class="mbtn m-yellow"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="7.5" ry="17"/><path d="M8 18h32M8 30h32M24 7v34"/></svg></span><i class="sep"></i><span class="mt"><b>JOGAR ONLINE</b><small>COM UM AMIGO</small></span></button>
+        <button data-go="arcade" class="mbtn m-yellow"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 6h22v10a11 11 0 0 1-22 0zM13 10H5q0 14 10 12M35 10h8q0 14-10 12M24 28v9M15 41h18M20 36h8"/></svg></span><i class="sep"></i><span class="mt"><b>MODO ARCADE</b><small>8 LUTAS • CHEFÃO FINAL</small></span></button>
+        <button data-go="online" class="mbtn m-cyan"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="7.5" ry="17"/><path d="M8 18h32M8 30h32M24 7v34"/></svg></span><i class="sep"></i><span class="mt"><b>JOGAR ONLINE</b><small>COM UM AMIGO</small></span></button>
         <button data-go="local" class="mbtn m-blue"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 15h20c6 0 9 5 10 12 1 6-1 9-4 9-3 0-5-3-8-6H16c-3 3-5 6-8 6-3 0-5-3-4-9 1-7 4-12 10-12z"/><path d="M15 21v8M11 25h8"/><circle cx="32" cy="22" r="1.6" class="dot"/><circle cx="36" cy="26" r="1.6" class="dot"/></svg></span><i class="sep"></i><span class="mt"><b>2 JOGADORES</b><small>MESMO PC</small></span></button>
         <button data-go="cpu" class="mbtn m-red"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="15" width="30" height="22" rx="6"/><circle cx="18" cy="25" r="3" class="dot"/><circle cx="30" cy="25" r="3" class="dot"/><path d="M19 32h10M24 15V9"/><circle cx="24" cy="7" r="2.4"/><path d="M9 24H5M39 24h4"/></svg></span><i class="sep"></i><span class="mt"><b>CONTRA O COMPUTADOR</b></span></button>
         <button data-go="train" class="mbtn m-green"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3" class="dot"/><path d="M24 3v8M24 37v8M3 24h8M37 24h8"/></svg></span><i class="sep"></i><span class="mt"><b>TREINO</b><small>PRATIQUE COMBOS</small></span></button>
@@ -159,8 +160,15 @@
           <option value="0.25">Fácil</option>
           <option value="0.6" selected>Médio</option>
           <option value="0.95">Difícil</option>
+          <option value="1.1">Insano</option>
         </select></label>
       </div>
+      <aside class="arc-intro">
+        <b>ARCADE</b><strong>8 lutas</strong><span>3 créditos para tentar de novo. Vença o chefão e conquiste o título!</span>
+        <small id="arcRecord"></small>
+        <button id="arcResume" class="hidden"></button>
+      </aside>
+      <p class="arc-tip" id="arcTip">Escolha sua dificuldade. Os adversários e cenários são sorteados.</p>
       <h3 class="arena-title"><span>Escolha o cenário</span></h3>
       <div class="arenas" id="stageRow">
         <button type="button" class="arr" data-step="-1" aria-label="Cenário anterior">❮</button>
@@ -191,6 +199,27 @@
       </div>
     </div>
   </div>
+
+  <section id="arcade" class="screen hidden" aria-labelledby="arcTitle">
+    <div class="arc-board">
+      <header><span id="arcLabel"></span><span id="arcCredits"></span></header>
+      <div class="arc-match">
+        <img id="arcLeft" alt="">
+        <div>
+          <h2 id="arcTitle" aria-live="polite"></h2>
+          <p id="arcNames"></p>
+          <span id="arcLocation"></span>
+        </div>
+        <img id="arcRight" alt="">
+      </div>
+      <ol id="arcRoute" aria-label="Caminho até o título"></ol>
+      <div class="arc-score"><span id="arcScore"></span><span id="arcBonus"></span><span id="arcBest"></span></div>
+      <div class="arc-actions">
+        <button id="arcMenu" class="sbtn back"><span>Menu</span></button>
+        <button id="arcNext" class="sbtn fight"><span></span></button>
+      </div>
+    </div>
+  </section>
 
   <div id="online" class="screen hidden artscr">
     <div class="stage">

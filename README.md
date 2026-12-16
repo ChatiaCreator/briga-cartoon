@@ -6,6 +6,22 @@ Jogo de luta cartoon 2.5D que roda no navegador, com **Hotmonster**, **Flash**, 
 
 Feito com [three.js](https://threejs.org/) (personagens 3D) e [PeerJS](https://peerjs.com/) (online direto entre os dois navegadores). Não tem etapa de build: são só arquivos estáticos.
 
+## Como testar o Arcade
+
+Esta versão roda localmente com os mesmos arquivos do jogo. Na pasta que contém o `index.html`, use `python3 -m http.server 4177 --bind 127.0.0.1` ou, no Windows, `py -m http.server 4177 --bind 127.0.0.1`. Abra **http://127.0.0.1:4177/** em um navegador com WebGL 2.
+
+1. Em **Modo Arcade**, escolha o lutador, o visual e a dificuldade. Clique em **Iniciar**.
+2. Veja a sequência de oito lutas. Clique em **Lutar** para entrar na arena. Na última fase, o chefão fica mais agressivo quando chega à metade da vida.
+3. Uma derrota abre uma contagem de dez segundos. **Continuar** gasta um dos três créditos e repete a mesma luta. Empates dão revanche grátis.
+4. Volte ao menu e use **Retomar** para recomeçar a fase. A campanha e o recorde ficam neste navegador e endereço, se o armazenamento local estiver disponível. Iniciar outra campanha substitui a anterior.
+5. Para comparar os estilos de CPU, use **Contra o computador**. A dificuldade **Insano** também funciona nesse modo.
+
+Cada luta vencida vale 1.000 pontos. Cada round vencido nessa luta rende 20 pontos por segundo restante, 3.000 por vitória perfeita e até 1.500 pelo maior combo. Derrotar o chefão vale 10.000 extras e concluir sem gastar créditos dá mais 15.000.
+
+### Testes da IA
+
+Rode `npm test` para testar as regras. Para repetir a liga, use `node tools/liga.mjs 0.6 33`. O primeiro valor seleciona Fácil (0.25), Médio (0.6), Difícil (0.95) ou Insano (1.1). O segundo dá o número de pares de partidas por confronto, com os lados invertidos e as mesmas sementes.
+
 ## Como jogar
 
 | Ação | Teclado (jogador 1 / online / CPU) | Jogador 2 (mesmo PC) | Controle |
