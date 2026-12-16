@@ -867,3 +867,5 @@ button.mbtn.m-cyan { --c1: #50ebff; --c2: #0097b7; --glow: #00bdff80; }
 /* Keep labels inside the select buttons with system fonts as well. */
 [data-mode="arcade"] button.movesbtn > span { font-size: calc(var(--u) * 1.18); white-space: nowrap; }
 [data-go="cpu"] .mt b { font-size: calc(var(--u) * 2.46); }
+#ab {position:absolute;bottom:14%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:auto}
+#ab button {background:#180f39ee;color:#ffe252;border:2px solid #a48cff;padding:6px 10px;border-radius:9px;font:bold clamp(11px,1vw,16px) sans-serif;cursor:pointer}

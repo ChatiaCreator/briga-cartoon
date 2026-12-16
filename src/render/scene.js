@@ -284,7 +284,9 @@ export class Arena {
     const dist = Math.abs(xa - xb);
     const limit = WALL / 1000 - 2.6;
     const targetX = Math.max(-limit, Math.min(limit, focus ? focus.x : mid));
-    const targetZ = focus ? focus.z : Math.max(9.4, Math.min(13, 7.4 + dist * 0.85));
+    const baseZ = Math.max(9.4, Math.min(13, 7.4 + dist * 0.85));
+    const zoom = this.cartoon ? .15 * THREE.MathUtils.smoothstep(this.camera.aspect, 1.2, 1.55) * (1 - THREE.MathUtils.smoothstep(dist, 3, 6)) : 0;
+    const targetZ = focus ? focus.z : baseZ / (1 + zoom);
     const k = 1 - Math.pow(focus ? 0.0001 : 0.001, dt);
     this.camX += (targetX - this.camX) * k;
     this.camZ += (targetZ - this.camZ) * k;

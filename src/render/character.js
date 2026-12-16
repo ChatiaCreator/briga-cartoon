@@ -309,7 +309,8 @@ export class Character {
       // Tripo's Lula had broken waist weights; models rigged by Mixamo don't.
       if (id === 'lula' && !mixamo) repairLowerBodyWeights(this.mesh, id);
       // The outline is a sibling of the mesh so it shares the skeleton.
-      this.mesh.parent.add(makeOutline(this.mesh, 0.006));
+      this.outline = makeOutline(this.mesh, 0.006);
+      this.mesh.parent.add(this.outline);
     }
 
     const names = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head',
