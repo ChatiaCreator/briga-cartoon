@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico de golpes · Fight Friends</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px 4vw 60px;background:#0b0d19;color:#f7f5ff;max-width:1250px;font:15px system-ui}
+header,nav,section,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #343650;padding-bottom:15px}header img{width:108px}a{color:#ffda56;text-decoration:none;font-weight:700}header a,aside button{margin-left:auto}
+h1{font-size:clamp(24px,4vw,40px);letter-spacing:-.045em;margin:22px 0 0}p,details,small{color:#bbbfd9;line-height:1.55}p{margin:6px 0 14px}button,select,input{border-radius:8px;padding:10px;background:#1d2035;border:1px solid #383e59;color:white;font:600 14px system-ui;cursor:pointer}
+#scan{background:#ffd451;color:#1c1329}button:hover,a:hover,select:hover{filter:brightness(1.25)}
+section button{text-align:left;flex:1;min-width:106px;background:linear-gradient(110deg,#21243e,#16192d);color:var(--tone);padding:13px}button strong{display:block;font-size:28px}button[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 -3px var(--tone)}
+.g3{--tone:#ff8c8c}.g2{--tone:#ffcb64}.g1{--tone:#9ab9ff}.g0{--tone:#69ddbc}
+details{font-size:14px;margin:15px 0}summary{cursor:pointer;color:#bdb8ff}nav{margin-top:22px}input{flex:1;min-width:130px}aside{margin:12px 0;font-size:14px}
+table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}th{color:#a8aecb;font-size:12px;text-transform:uppercase}td,th{padding:12px 8px;border-bottom:1px solid #2a2f49}tbody tr:hover{background:#181c30}td small{display:block}td:first-child{display:flex;align-items:center;gap:9px}td img{width:44px;height:44px;object-fit:cover;object-position:top;border-radius:9px;background:#29234c}td b{color:var(--tone)}td a{white-space:nowrap}
+@media(max-width:800px){body{font-size:14px}thead{display:none}tbody,tr,table{display:block}tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#171a2c;border-radius:12px;padding:14px;margin-bottom:10px}td{border:none;padding:0;align-self:center}section button{min-width:40%;padding:9px}section strong{font-size:21px}header img{width:74px}nav>*{flex:auto}td a{display:block;text-align:center;background:#282840;padding:9px;border-radius:8px}}
+</style>
+<header><img src="assets/ui/logo.webp" alt="Fight Friends"><a href="inspetor.html">Inspetor</a><button id="scan">Reanalisar tudo</button></header>
+<h1>Diagnóstico de golpes</h1>
+<p id="coverage" role="status">Carregando relatório…</p>
+<section id="cards" aria-label="Filtrar por prioridade"></section>
+<details><summary>Como interpretar os alertas</summary>
+<p>Cada linha representa um golpe, uma skin e uma variação. A prioridade vem do maior alerta da sequência. A coluna mostra a rotação local em relação ao repouso. A torção mede o giro do braço ou antebraço sobre o próprio eixo. O salto angular mede a mudança entre dois quadros consecutivos em 17 articulações.</p>
+<p>Os limites de triagem para alertas leves, moderados e graves são 61°, 80° e 105° para coluna e torção, e 35°, 60° e 90° para saltos. A classificação usa os valores antes do arredondamento. São pistas para inspeção visual. Um giro rápido pode ser intencional.</p>
+<p>O cálculo usa as poses isoladas do jogo, sem transições entre golpes, interação com o oponente ou análise da malha. Nos saltos, a altura é fixa. No Flash, confira a vista ajustada à direita. Para um salto angular, compare o quadro indicado com o anterior.</p></details>
+<nav><select id="who" aria-label="Lutador"><option value="">Todos os lutadores</option></select><select id="skin" aria-label="Skin"><option value="all">Todas as skins</option></select><select id="type" aria-label="Medição"><option value="">Todas as medições</option><option>Coluna</option><option>Torção</option><option>Salto angular</option></select><input id="search" type="search" aria-label="Buscar golpe" placeholder="Buscar golpe, código ou osso"></nav>
+<aside><span id="count"></span><button id="csv">Exportar CSV</button></aside>
+<table><thead><tr><th>Lutador</th><th>Golpe</th><th>Prioridade</th><th>Maior alerta</th><th>Quadros em alerta</th><th>Inspecionar</th></tr></thead><tbody id="body"></tbody></table>
+<script type="module" src="./src/diagnostico.js"></script>
+</html>

@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { Character, loadGLTF } from './render/character.js';
 import { fighterClips } from './render/view.js';
-import { poseFor, variantCount } from './render/poses.js';
+import { angles, duration, sample, names } from './pose-audit.js';
+import { variantCount } from './render/poses.js';
 import { prepareCartoon } from './render/cartoon.js';
 import { CHARACTERS, lookOf } from './sim/moves.js';
 import { createGame, hurtbox, attackBox } from './sim/game.js';
@@ -9,13 +10,6 @@ import { moveActive } from './sim/fighter.js';
 
 const $ = id => document.getElementById(id);
 const fighter = $('fighter'), skin = $('skin'), move = $('move'), variant = $('variant'), frame = $('frame');
-const names = {
-  lp:'Soco', hp:'Soco forte', nhp:'Soco forte de perto', lk:'Chute', hk:'Chute forte',
-  clp:'Soco agachado leve', chp:'Soco agachado forte', clk:'Chute agachado', chk:'Rasteira',
-  jlp:'Soco aéreo', jhp:'Soco aéreo forte', jlk:'Chute aéreo', jhk:'Chute aéreo forte',
-  fk:'Voadora', cw:'Estrela', throw:'Agarrão', cross:'Cruzado', upper:'Gancho', low:'Chute baixo',
-  taunt:'Provocação', over:'Golpe alto', dodge:'Esquiva', run:'Corrida', slide:'Deslizante'
-};
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(32,1,.04,50);
 const stage = $('stage'), renderer = new T.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -44,14 +38,8 @@ function outline(color) {
 }
 const defense=outline(0x64f9ff), attack=outline(0xff6475);
 function report(out) {
-  const spine=['Spine','Spine1','Spine2'].map(k=>{
-    const b=c.b[k];
-    return b.quaternion.angleTo(c.rest[c.bones.indexOf(b)][1])*180/Math.PI;
-  });
-  const twist=Math.max(...c.armTwist.map(({arm,restInv,u})=>{
-    const q=restInv.clone().multiply(arm.quaternion);
-    return 360/Math.PI*Math.atan2(Math.abs(q.x*u.x+q.y*u.y+q.z*u.z),Math.abs(q.w));
-  }));
+  const {spine,arms}=angles(c);
+  const twist=Math.max(...arms);
   const peak=Math.max(twist,...spine);
   out.style.color=peak>60.2?'#ffab82':'#d9f8ff';
   out.textContent='Coluna  '+spine.map(n=>Math.round(n)+'°').join(' · ')+'\nTorção do braço  '+Math.round(twist)+'°';
@@ -60,9 +48,7 @@ function draw() {
   if(!c) return;
   const sf=+frame.value, mv=move.value, m=CHARACTERS[fighter.value].moves[mv];
   const air=mv.startsWith('j');
-  const f=Object.assign(game.f[0],{x:0,y:air?550:0,vy:0,st:'attack',mv,sf,
-    chain:+variant.value,hpCount:+variant.value,grab:!!m.throw && sf>=m.startup});
-  const pose=poseFor(f,game,sf/60);
+  const pose=sample(game,mv,+variant.value,sf), f=game.f[0];
   const active=moveActive(f);
   $('phase').textContent=sf<m.startup?'Preparação':active?'Ativo':sf<m.startup+m.active?'Intervalo':m.throw?'Agarrão':'Recuperação';
   $('count').textContent=sf+' / '+frame.max;
@@ -107,7 +93,7 @@ function chooseMove(){
   variant.replaceChildren();
   for(let i=0;i<variantCount(fighter.value,move.value);i++) variant.add(new Option('Variação '+(i+1),i));
   variant.disabled=variant.length===1;
-  frame.max=Math.max(0,m.startup+(m.throw?m.throw.land+m.throw.after:m.active+m.recovery)-1);
+  frame.max=Math.max(0,duration(m)-1);
   frame.value=m.startup;
   draw();
 }
@@ -148,11 +134,12 @@ async function load(){
     $('msg').hidden=true;
   }catch(e){if(ticket===request)$('msg').textContent=e.message;console.error(e);}
 }
-function chooseFighter(){
+function chooseFighter(initial){
   const def=CHARACTERS[fighter.value],last=move.value;
   skin.replaceChildren(new Option('Original',''));
   for(const item of def.skins||[])skin.add(new Option(item.name,item.id));
   skin.disabled=skin.length===1;
+  if(initial===true && def.skins?.some(s=>s.id===query.get('skin')))skin.value=query.get('skin');
   move.replaceChildren();
   for(const [key,m] of Object.entries(def.moves))move.add(new Option((names[key]||m.name||m.throw?.name||key)+' · '+key,key));
   move.value=Object.hasOwn(def.moves,last)?last:'clp';
@@ -160,7 +147,8 @@ function chooseFighter(){
   chooseMove();
 }
 for(const [id,def] of Object.entries(CHARACTERS))fighter.add(new Option(def.name,id));
-fighter.value='flash';
+const query=new URLSearchParams(location.search);
+fighter.value=Object.hasOwn(CHARACTERS,query.get('id'))?query.get('id'):'flash';
 fighter.onchange=chooseFighter;
 skin.onchange=load;
 move.onchange=chooseMove;
@@ -201,4 +189,11 @@ canvas.onpointermove=e=>{
 };
 $('reset').onclick=()=>{angle=0;pitch=.08;$('zoom').value=100;draw()};
 new ResizeObserver(()=>{renderer.setSize(stage.clientWidth,stage.clientHeight);draw()}).observe(stage);
-chooseFighter();
+chooseFighter(true);
+if(Object.hasOwn(CHARACTERS[fighter.value].moves,query.get('mv'))){
+  move.value=query.get('mv');
+  chooseMove();
+  if([...variant.options].some(o=>o.value===query.get('v')))variant.value=query.get('v');
+  if(query.has('sf'))frame.value=query.get('sf');
+  $('bones').checked=true;
+}
