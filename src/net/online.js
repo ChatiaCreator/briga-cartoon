@@ -1,6 +1,29 @@
 // Online rooms over PeerJS (WebRTC data channel, direct between the two browsers).
 // The host creates a room code; the guest types it. The host plays on the left (P1).
 import { delayFor } from './rollback.js';
+import { TURN } from './turn-config.js';
+
+// How the two browsers find a way to each other. STUN: learns each side's public address (direct
+// connection). TURN: a relay for networks that block direct connections, asked from Metered
+// with the key in turn-config.js (PeerJS's own relay servers no longer exist).
+const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.relay.metered.ca:80' }];
+let iceCache = null;
+export const hasRelay = () => !!(TURN.app && TURN.apiKey);
+export async function iceServers() {
+  if (iceCache && Date.now() - iceCache.t < 10 * 60 * 1000) return iceCache.list;
+  let list = STUN, relay = false;
+  if (hasRelay()) {
+    try {
+      const url = `https://${TURN.app}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(TURN.apiKey)}`;
+      const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      const servers = r.ok ? await r.json() : null;
+      if (Array.isArray(servers) && servers.length) { list = [...STUN, ...servers]; relay = true; }
+    } catch { /* relay unavailable: direct connections only */ }
+  }
+  iceCache = { t: Date.now(), list, relay };
+  return list;
+}
+const relayOk = () => !!iceCache?.relay;
 
 const PREFIX = 'briga-cartoon-v1-';
 export const NET_VERSION = 36; // 36: Especial 4 do Gustavo (VOLEIO), KaZaA (P2P, teletransporte), HGL (GARANTIA, contragolpe) e Jorge (MARTELO PUNK). 35: Especial 4 do Trump (QUEBRA-GUARDA), Lula (rouba barra) e Hallsmonster. 34: Especial 4 do Flash, Hotmonster, Genildo e Davidson (ARMADURA). 33: CHUTE TORNADO do Anderson. 32: LATERAL do Arthur. 31: sem BATIDA NA PAREDE. 30: 4ª sequência (leva 3). 29: 4ª sequência (leva 2). 28: 4ª sequência (leva 1). 27: LEVANTAR ROLANDO. 26: CORRIDINHA, RASTEIRA DESLIZANTE, NA PAREDE. 25: GUITARRADA do Jorge. 24: Jorge. 23: especiais 2 e 3 de todos (Fase C, etapa 2). 22: especiais 2 e 3 (Fase C, etapa 1). 21: SUPER MÁXIMO de todos (Etapa 2). 20: barra de 3 níveis e SUPER MÁXIMO. 19: Arthur e KaZaA (roubo de vida). 18: pulinho, SOCO+ de perto, cancelar no super. 17: contra-ataque, 3ª sequência. 16: Gustavo. 15: Genildo's muay thai knee. 14: RASTEIRA, CHUTE BAIXO, PROVOCAR, Flash's hurricane kick, Genildo's flying knee. 13: Hallsmonster. 12: Lula's PICANHA without the run. 11: direction moves (CRUZADO, UPPER, overhead kick). 10: combo step-in, air combos, BOSS Trump, Casa Branca (9: AGARRÃO and the spinning sweep off)
@@ -50,9 +73,12 @@ export class OnlineSession {
     this.isHost = true;
     this.myChar = char;
     this.pickStage = pickStage;
-    const tryOpen = (attempt) => {
+    const tryOpen = async (attempt) => {
+      const Peer = this.Peer;
+      const ice = await iceServers();
+      if (this.closedByMe) return;
       const code = makeCode();
-      const peer = new this.Peer(PREFIX + code, { debug: 0 });
+      const peer = new Peer(PREFIX + code, { debug: 0, config: { iceServers: ice } });
       this.peer = peer;
       peer.on('open', () => this.h.status({ code, text: 'Sala criada! Mande o código para o seu amigo.' }));
       peer.on('connection', (conn) => {
@@ -70,17 +96,24 @@ export class OnlineSession {
   join(code, char) {
     this.isHost = false;
     this.myChar = char;
-    const peer = new this.Peer(undefined, { debug: 0 });
-    this.peer = peer;
-    peer.on('open', () => {
-      this.h.status({ text: 'Conectando à sala…' });
-      this.setup(peer.connect(PREFIX + code, { reliable: true, serialization: 'json' }));
+    const Peer = this.Peer;
+    iceServers().then((ice) => {
+      if (this.closedByMe) return;
+      const peer = new Peer(undefined, { debug: 0, config: { iceServers: ice } });
+      this.peer = peer;
+      peer.on('open', () => {
+        this.h.status({ text: 'Conectando à sala…' });
+        this.setup(peer.connect(PREFIX + code, { reliable: true, serialization: 'json' }));
     });
     peer.on('error', (e) => this.h.status({ error: ERRORS[e.type] || `Erro de conexão (${e.type || e.message}).` }));
     // WebRTC can hang forever on some networks; give feedback.
     this.joinTimer = setTimeout(() => {
-      if (!this.started) this.h.status({ error: 'Não foi possível conectar. A rede de um de vocês pode estar bloqueando conexões diretas.' });
-    }, 20000);
+      if (this.started) return;
+      this.h.status({ error: relayOk()
+        ? 'Não foi possível conectar, nem pela ponte. Tentem de novo; se continuar, testem outra rede (Wi-Fi).'
+        : 'Não foi possível conectar. A rede de um de vocês bloqueia conexões diretas e a ponte do online não está disponível. Tentem os dois no Wi-Fi.' });
+    }, 25000);
+    });
   }
 
   setup(conn) {

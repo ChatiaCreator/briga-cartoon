@@ -14,7 +14,7 @@ import { arcadeController } from './arcade-ui.js';
 import { Cpu } from './cpu.js';
 import { Training } from './training.js';
 import { Rollback } from './net/rollback.js';
-import { OnlineSession, normalizeCode } from './net/online.js';
+import { OnlineSession, normalizeCode, iceServers } from './net/online.js';
 import { Hud } from './ui.js';
 import { sfx, announce, unlockAudio, setMuted, isMuted, setVoice, isVoice, voiceOptions, setVoicePick, getVoicePick, loadRecordedVoices, clearVoices, loadSamples, setMusic } from './audio.js';
 
@@ -358,6 +358,7 @@ function netStatus(text, err = false) {
 
 function openOnline() {
   show('online');
+  iceServers(); // ask for the relay's access now, so creating or joining a room doesn't wait
   netStatus('');
   $('roomCode').textContent = '';
   delete $('copyBtn').dataset.code;
