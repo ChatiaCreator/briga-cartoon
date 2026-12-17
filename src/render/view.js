@@ -96,7 +96,7 @@ export class GameView {
       fighters.push(new Character(i ? g1 : g0, { id, tint, extraClips: await fighterClips(id), size: looks[i].size, mixamo: looks[i].mixamo }));
     }
     if (stage === "garagem" && chars.includes("gustavo") && chars.includes("kazaa")) {
-      fighters.forEach((c,i) => { c.cartoon = prepareCartoon(c,chars[i]); });
+      fighters.forEach((c) => { c.cartoon = prepareCartoon(c); });
     }
     return new GameView(fighters, canImg, stage, props, guitar);
   }
@@ -224,7 +224,7 @@ export class GameView {
       poses.push(P);
       c.root.updateMatrixWorld(true);
       c.applyPose(P, dt);
-      c.cartoon?.(this.arena.cartoon, this.gear);
+      c.cartoon?.(this.arena.cartoon);
       const sh = this.shadows[i];
       sh.position.set(x, 0.012, 0);
       const k = Math.max(0.3, 1 - y / 2.5);

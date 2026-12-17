@@ -453,15 +453,12 @@ async function startMatch(mode, chars, opts = {}) {
   if (perf.noShadow) view.arena.sun.castShadow = false;
   view.arena.resize(innerWidth, innerHeight);
   $('ab').hidden = !view.chars[0].cartoon;
-  view.arena.cartoon = view.gear = !$('ab').hidden;
+  view.arena.cartoon = !$('ab').hidden;
   function labels() {
     $('look').textContent = view.arena.cartoon ? 'Cartoon ⇄' : 'Clássico ⇄';
-    $('gear').hidden = !view.arena.cartoon;
-    $('gear').textContent = view.gear ? 'Acessórios ✓' : 'Acessórios +';
   }
   labels();
   $('look').onclick = () => { view.arena.cartoon = !view.arena.cartoon; labels(); };
-  $('gear').onclick = () => { view.gear = !view.gear; labels(); };
   const game = createGame(chars);
   if (mode === 'train') game.training = true; // offline only: no clock, no knockouts
   const me = opts.me ?? 0;
