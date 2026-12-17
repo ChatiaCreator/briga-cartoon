@@ -299,9 +299,8 @@ function renderStyle() {
   const style = cartoon ? 'Cartoon' : 'Clássico';
   $('optStyle').querySelector('b').textContent = style;
   $('optStyle').classList.toggle('high', cartoon);
-  $('look').textContent = style + ' ⇄';
 }
-$('optStyle').onclick = $('look').onclick = () => {
+$('optStyle').onclick = () => {
   cartoon = !cartoon;
   if (match) match.view.arena.cartoon = cartoon;
   renderStyle();
@@ -468,7 +467,6 @@ async function startMatch(mode, chars, opts = {}) {
   if (perf.noShadow) view.arena.sun.castShadow = false;
   view.arena.resize(innerWidth, innerHeight);
   view.arena.cartoon = cartoon;
-  renderStyle();
   const game = createGame(chars);
   if (mode === 'train') game.training = true; // offline only: no clock, no knockouts
   const me = opts.me ?? 0;

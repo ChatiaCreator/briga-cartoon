@@ -14,6 +14,7 @@ function loadTex(url) {
   const t = new THREE.TextureLoader().load(url);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  t.userData.stageSurface = /_(floor|road)\./.test(url) ? 'floor' : 'back';
   return t;
 }
 

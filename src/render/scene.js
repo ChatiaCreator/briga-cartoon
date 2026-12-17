@@ -52,6 +52,12 @@ export class Arena {
     else if (stage === 'feira') buildFeira(this);
     else if (PAINTED[stage]) buildPainted(this, stage);
     else this.buildStreet(canImg);
+    if (new URLSearchParams(location.search).get('mapas') !== 'original') {
+      this.scene.traverse(({ material }) => {
+        const surface = material?.map?.userData?.stageSurface;
+        if (surface) sharpenStage(material, surface);
+      });
+    }
   }
 
   // The street at sunset: shops, neon signs, string lights, burning drums.
@@ -297,4 +303,30 @@ export class Arena {
     this.sun.position.set(this.camX - 4, 9, 7);
     this.sun.target.position.set(this.camX, 0, 0);
   }
+}
+
+// Only the original painted surfaces. Use a smaller boost on receding floors.
+// Bound the luma change at ink edges and in shadows to avoid bright outlines.
+function sharpenStage(material, surface) {
+  material.customProgramCacheKey = () => 'stage-detail-' + surface;
+  material.onBeforeCompile = shader => {
+    shader.uniforms.detailGain = { value: surface === 'floor' ? 0.44 : 0.69 };
+    shader.fragmentShader = 'uniform float detailGain;\n' + shader.fragmentShader.replace(
+      '#include <map_fragment>', `
+      #include <map_fragment>
+      vec2 texel = 1.0 / vec2(textureSize(map, 0));
+      vec2 dx = vec2(max(texel.x, fwidth(vMapUv.x)), 0.0);
+      vec2 dy = vec2(0.0, max(texel.y, fwidth(vMapUv.y)));
+      vec3 mean = 0.25 * (texture2D(map, vMapUv + dx).rgb
+                       + texture2D(map, vMapUv - dx).rgb
+                       + texture2D(map, vMapUv + dy).rgb
+                       + texture2D(map, vMapUv - dy).rgb);
+      vec3 luma = vec3(0.2126, 0.7152, 0.0722);
+      float y0 = dot(sampledDiffuseColor.rgb, luma);
+      float edge = y0 - dot(mean, luma);
+      float gain = detailGain * (1.0 - smoothstep(0.12, 0.38, abs(edge)));
+      float delta = clamp(edge * gain / (y0 + 0.025), -0.17, 0.18);
+      diffuseColor.rgb = min(vec3(1.0), diffuseColor.rgb * (1.0 + delta));
+    `);
+  };
 }

@@ -12,6 +12,7 @@ function loadTex(url, repeat = null) {
   const t = new THREE.TextureLoader().load(url);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  t.userData.stageSurface = /_(floor|road)\./.test(url) ? 'floor' : 'back';
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
   return t;
 }
