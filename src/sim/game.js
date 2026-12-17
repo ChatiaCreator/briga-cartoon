@@ -23,6 +23,8 @@ export function createGame(chars) {
     frame: 0, phase: 'intro', phaseF: 0, round: 1, timer: ROUND_SECONDS, timerF: 0,
     hitstop: 0, wins: [0, 0], roundWinner: -1, matchWinner: -1,
     f: [createFighter(0, chars[0], -START_X), createFighter(1, chars[1], START_X)],
+    // Rollback snapshots carry the counters, so replays replace predicted stats.
+    records: [0,1].map(() => ({ combo:0, specials:0, perfect:false, finish:false, damaged:false })),
     proj: [], nextProjId: 1, events: [],
   };
   g.events.push({ t: 'round', round: 1 });
@@ -60,6 +62,17 @@ export function step(g, inputs) {
   stepProjectiles(g);
 
   resolveHits(g);
+  if (live && !g.training) {
+    for (const f of g.f) if (f.hp < f.maxHp) g.records[f.id].damaged = true;
+    for (const e of g.events) {
+      if (e.t === 'move' && CHARACTERS[g.f[e.f].char].moves[e.mv]?.rank >= 3) g.records[e.f].specials++;
+      if (e.t === 'hit') {
+        const r = g.records[e.by];
+        r.combo = Math.max(r.combo, e.combo || 0);
+        if (e.ko) r.finish = !!e.special;
+      }
+    }
+  }
   separate(g);
   updateFacing(a, b);
   updateFacing(b, a);
@@ -90,7 +103,10 @@ function timeOver(g) {
 
 function endRound(g) {
   const w = g.roundWinner;
-  if (w === 0 || w === 1) g.wins[w]++;
+  if (w === 0 || w === 1) {
+    g.wins[w]++;
+    if (!g.records[w].damaged && g.f[w].hp === g.f[w].maxHp) g.records[w].perfect = true;
+  }
   for (const f of g.f) {
     if (f.st === 'ko' || f.ko) continue;
     const winner = f.id === w;
@@ -112,6 +128,7 @@ export function resetPositions(g) {
 }
 
 function nextRound(g) {
+  for (const r of g.records) r.finish = r.damaged = false;
   g.round++;
   g.timer = ROUND_SECONDS; g.timerF = 0; g.roundWinner = -1;
   g.proj = [];
@@ -214,6 +231,7 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     }
     if (def.hp === 0) { def.ko = true; def.st = 'fall'; def.sf = 0; def.vy = 110; def.vx = 35 * away; def.y = 1; }
     g.hitstop = 5;
+    if (def.ko && move.rank >= 3) g.records[att.id].finish = true;
     g.events.push({ t: 'block', x, y, f: def.id });
     return;
   }
@@ -283,7 +301,7 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     if (move.cuff) g.events.push({ t: 'cuff', f: def.id, x: def.x });
   }
   g.hitstop = (def.ko ? 20 : big ? 13 : move.rank >= 2 ? 9 : 7) + (counter ? 4 : 0);
-  g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, big, juggle: juggled, counter });
+  g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, special: move.rank >= 3, big, juggle: juggled, counter });
 }
 
 function separate(g) {

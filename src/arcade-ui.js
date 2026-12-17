@@ -57,6 +57,7 @@ export function arcadeController({ stages, portraitOf, show, startMatch, openSel
   }
 
   function board() {
+    $('arcXp').replaceChildren();
     clearInterval(ticker);
     const index = Math.min(run.index, LENGTH - 1);
     const { id, stage } = run.fights[index];
@@ -129,7 +130,7 @@ export function arcadeController({ stages, portraitOf, show, startMatch, openSel
     save();
     bestCombo = roundPoints = 0;
     const { chars, opts } = fightOptions(run);
-    startMatch('cpu', chars, { ...opts, arcade: run.index + 1 });
+    startMatch('cpu', chars, { ...opts, difficulty: run.level, arcade: run.index + 1 });
   };
 
   return { selection, begin, board, observe };

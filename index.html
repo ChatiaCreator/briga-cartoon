@@ -98,8 +98,33 @@
   <div id="rotate" class="hidden">📱↻ Gire o celular para jogar deitado</div>
 
   <!-- Screens -->
+  <dialog id="profile" aria-labelledby="profileTitle">
+    <header><h2 id="profileTitle">Meu perfil</h2><button id="pfClose">Voltar</button></header>
+    <div class="identity">
+      <img id="pfFace" alt="">
+      <div><strong id="pfName"></strong><div id="pfRank"></div><div id="pfBar"></div></div>
+      <button id="pfEdit">Editar</button>
+    </div>
+    <form id="pfForm" hidden>
+      <label>Nome<input id="pfInput" maxlength="20" required autocomplete="off"></label>
+      <label>Avatar<select id="pfAvatar"></select></label>
+      <button>Salvar</button>
+    </form>
+    <div class="pfHead"><h3>Estatísticas</h3><select id="pfFilter" aria-label="Filtrar por lutador"><option value="">Todos os lutadores</option></select></div>
+    <div id="pfStats"></div>
+    <p id="pfFav"></p>
+    <details><summary>Como ganhar XP</summary>
+      <p>Termine uma luta (+20), vença (+50), ganhe um round sem sofrer dano (+100), finalize a vitória com especial (+30) ou faça um combo de 10 ou mais (+25).</p>
+      <p>Vitórias no Difícil ou Insano dão mais 50 XP. Vencer online rende mais 80. Derrote o chefão (+200) e conclua o Arcade (+500). Cada bônus vale uma vez por luta.</p>
+      <p>No versus local, só o jogador 1 pontua. Treino e lutas interrompidas não contam. O nível máximo é 100.</p>
+    </details>
+    <footer><button id="pfExport">Exportar perfil</button><button id="pfLoad">Importar perfil</button>
+    <input id="pfFile" type="file" accept=".json,application/json" hidden></footer>
+    <small id="pfStatus" role="status"></small>
+  </dialog>
   <div id="menu" class="screen artmenu">
     <div class="menu-tools">
+      <button id="profileBtn" aria-label="Meu perfil"><img id="pfIcon" alt=""><span>Perfil<small id="pfLevel"></small></span></button>
       <button class="iconbtn" id="mute" aria-label="Som ligado" title="Som"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19h8l11-9v28l-11-9H8z" class="solid"/><path class="on" d="M32 17c3 4 3 10 0 14M37 12c6 7 6 17 0 24"/><path class="off" d="M33 18l10 12M43 18L33 30"/></svg></button>
       <button class="iconbtn hidden" id="fullBtn" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18V8h10M30 8h10v10M40 30v10H30M18 40H8V30"/></svg></button>
     </div>
@@ -215,6 +240,7 @@
       </div>
       <ol id="arcRoute" aria-label="Caminho até o título"></ol>
       <div class="arc-score"><span id="arcScore"></span><span id="arcBonus"></span><span id="arcBest"></span></div>
+      <div class="xpResult" id="arcXp"></div>
       <div class="arc-actions">
         <button id="arcMenu" class="sbtn back"><span>Menu</span></button>
         <button id="arcNext" class="sbtn fight"><span></span></button>
@@ -325,6 +351,7 @@
     <div class="pbox">
       <img class="plogo" src="assets/ui/logo.webp" alt="">
       <h2 class="pplate"><span class="pico" aria-hidden="true">❚❚</span><span id="pauseTitle">Pausa</span></h2>
+      <div class="xpResult" id="drawXp"></div>
       <p class="status" id="pauseMsg"></p>
       <div class="pbtns">
         <button id="resumeBtn" class="sbtn fight"><span>Continuar</span></button>
@@ -338,6 +365,7 @@
     <div class="stage">
       <h2 class="ptitle">Vitória!</h2>
       <div class="ov winframe" style="--x:560;--y:296;--w:506;--h:310"><img id="winImg" alt=""><b id="winName"></b></div>
+      <div class="xpResult" id="winXp"></div>
       <button id="winRematch" class="ov hit gold" style="--x:392;--y:712;--w:468;--h:128">Revanche</button>
       <button id="winMenu" class="ov hit silver" style="--x:852;--y:722;--w:374;--h:114">Menu</button>
       <p class="ov status" id="winMsg" style="--x:330;--y:852;--w:1010;--h:52"></p>

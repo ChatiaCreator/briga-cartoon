@@ -1,3 +1,4 @@
+import { setupProfile } from './profile-ui.js';
 // Menus, match lifecycle and the main loop (fixed 60 Hz simulation, render every frame).
 import * as THREE from 'three';
 import { createRenderer } from './render/scene.js';
@@ -709,6 +710,7 @@ function handleEvents(events) {
         hud.flash(text, 0, true);
         announce(w === 2 ? 'Empate!' : `${CHARACTERS[g.f[w].char].name} venceu!`, w === 2 ? 'empate' : `venceu-${g.f[w].char}`, { wait: 4000 });
         if (w === 0 || w === 1) announce('', `perdeu-${g.f[1 - w].char}`, { wait: 9000 }); // the loser's line, after the winner's
+        if (!m.ended) m.reward = profile.finish(m);
         m.ended = true;
         setTimeout(() => { if (match === m) openEndMenu(text); }, 2600);
         break;
@@ -730,9 +732,11 @@ function endMsg(text) {
 }
 
 function openEndMenu(text) {
+  const reward = match.reward;
   if (match.opts.arcade) {
     endMatch();
     arcade.board();
+    profile.summary('arcXp',reward);
     return;
   }
   const w = match.game.matchWinner;
@@ -743,9 +747,11 @@ function openEndMenu(text) {
     $('winName').textContent = CHARACTERS[c].name.toUpperCase();
     $('winMsg').textContent = '';
     $('winRematch').disabled = false;
+    profile.summary('winXp',reward);
     $('victory').classList.remove('hidden');
     return;
   }
+  profile.summary('drawXp',reward);
   $('pauseTitle').textContent = text;
   $('pauseMsg').textContent = '';
   $('resumeBtn').classList.add('hidden');
@@ -755,6 +761,7 @@ function openEndMenu(text) {
 }
 
 function openPause() {
+  $('drawXp').replaceChildren();
   if (!match || match.ended) return;
   $('pauseTitle').textContent = match.mode === 'online' ? 'Menu (a luta continua!)' : 'Pausa';
   $('pauseMsg').textContent = '';
@@ -960,4 +967,5 @@ window.__game = {
   openEndMenu, // tests
 };
 
+const profile = setupProfile(portraitOf);
 boot();

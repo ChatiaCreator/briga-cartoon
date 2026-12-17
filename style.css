@@ -867,3 +867,49 @@ button.mbtn.m-cyan { --c1: #50ebff; --c2: #0097b7; --glow: #00bdff80; }
 /* Keep labels inside the select buttons with system fonts as well. */
 [data-mode="arcade"] button.movesbtn > span { font-size: calc(var(--u) * 1.18); white-space: nowrap; }
 [data-go="cpu"] .mt b { font-size: calc(var(--u) * 2.46); }
+
+/* Local player profile */
+#profileBtn{display:flex;align-items:center;gap:.55em;background:linear-gradient(150deg,#542d97,#150a35);color:white;border:2px solid #ffd33f;border-radius:10px;padding:0 .75em 0 0;font:bold clamp(11px,1.5vw,18px)/1 system-ui;overflow:hidden;text-align:left}
+#pfIcon{width:clamp(30px,4vw,54px);height:clamp(30px,4vw,54px);object-fit:cover;object-position:top}
+#pfLevel{display:block;color:#ffe456;font-size:.73em;margin-top:.25em}
+#profile{color:white;background:radial-gradient(ellipse at top right,#59218e,transparent 62%),#130c32;border:3px solid #ffcf29;border-radius:20px;width:min(660px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;padding:clamp(12px,3vw,26px);font:600 14px/1.35 system-ui;box-shadow:0 10px 60px #0009;touch-action:pan-y}
+#profile::backdrop{background:#0c0325cf;backdrop-filter:blur(6px)}
+#profile :is(header,.pfHead,footer,.identity,form:not([hidden])){display:flex;align-items:center;justify-content:space-between;gap:10px}
+#profile :is(button,input,select){font:700 14px system-ui;padding:8px 12px;border:1px solid #9470dd;color:white;background:#33235d;box-shadow:none}
+#profile :is(button:hover,button:focus-visible,form button,#pfClose){color:#1e0d37;background:#ffda37;border-color:#ffee86}
+#profile h2{font:normal 30px 'Luckiest Guy',var(--font);margin:0}
+#profile h3{margin:0;font-size:18px}
+.identity{margin:16px 0;background:linear-gradient(110deg,#6021a0,#201347);padding:12px;border-radius:14px;border:1px solid #a878ff}
+#pfFace{width:clamp(56px,14vw,105px);aspect-ratio:1;object-fit:cover;object-position:top;border-radius:14px;background:#23124d;border:2px solid #ffdf37}
+.identity>div{flex:1;min-width:0}
+#pfName{font-size:clamp(17px,4vw,25px);overflow-wrap:anywhere}
+#pfRank,.xpResult strong{color:#ffe450}
+#profile progress,.xpResult progress{display:block;width:100%;height:10px;accent-color:#75fa89;margin:.4em 0}
+#pfForm{flex-wrap:wrap;margin-bottom:14px}
+#pfForm input{max-width:160px;user-select:text}
+#pfStats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px;text-align:center}
+#pfStats div{border-radius:10px;background:#ffffff10;padding:10px 2px}
+#pfStats b{display:block;font-size:23px}
+#pfStats span,#pfStatus,#pfFav{font-size:12px;color:#dbcaff}
+#profile summary{cursor:pointer;color:#ffde56}
+#profile footer{justify-content:flex-start;margin:16px 0 10px;flex-wrap:wrap}
+.xpResult:empty{display:none}
+.xpResult{display:grid;gap:.3em;background:#170d39f5;color:white;padding:.65em;border:2px solid #ffc52c;border-radius:10px;text-align:center;font:700 14px/1.23 system-ui}
+.xpResult strong{font-size:1.28em}
+.xpResult span{font-size:.9em;color:#e1d6ff}
+#arcXp{grid-template-columns:auto auto 1fr auto;align-items:center;font-size:.86em}
+#arcXp span{grid-column:1/-1}
+#drawXp{max-width:350px}
+@media(min-aspect-ratio:5/4){
+ #winXp{position:absolute;right:3%;top:31%;width:30%;font-size:1.46cqw}
+}
+@media(max-width:540px){
+ #pfStats{grid-template-columns:repeat(2,1fr)}
+ #profile :is(button,select){padding:7px;font-size:12px}
+ #profile .identity{padding:7px;gap:6px}
+ #profileBtn{font-size:11px}
+ #arcXp{font-size:1.1em;grid-template-columns:1fr 1fr}
+}
+#profile footer{justify-content:flex-start}
+#arcade .arc-board:has(#arcXp:not(:empty)){gap:.65em}
+#arcXp span{font-size:1.05em}
