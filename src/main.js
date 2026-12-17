@@ -280,10 +280,11 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------- Options (sound, announcer, vibration), remembered in this browser ----------
+let cartoon = true;
 let quality = 'auto'; // 'auto' (adapts to the device) or 'alta' (always full resolution and shadows)
 const PREFS_KEY = 'fightfriends-prefs';
 function savePrefs() {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ muted: isMuted(), voice: isVoice(), vibe: isVibration(), voicePick: getVoicePick(), quality })); } catch { /* storage blocked */ }
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ muted: isMuted(), voice: isVoice(), vibe: isVibration(), voicePick: getVoicePick(), quality, cartoon })); } catch { /* storage blocked */ }
 }
 try {
   const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
@@ -291,9 +292,23 @@ try {
   if (typeof p.voice === 'boolean') setVoice(p.voice);
   if (typeof p.vibe === 'boolean') setVibration(p.vibe);
   if (Number.isInteger(p.voicePick)) setVoicePick(p.voicePick);
+  cartoon = p.cartoon !== false;
   if (p.quality === 'alta') quality = 'alta';
 } catch { /* storage blocked */ }
+function renderStyle() {
+  const style = cartoon ? 'Cartoon' : 'Clássico';
+  $('optStyle').querySelector('b').textContent = style;
+  $('optStyle').classList.toggle('high', cartoon);
+  $('look').textContent = style + ' ⇄';
+}
+$('optStyle').onclick = $('look').onclick = () => {
+  cartoon = !cartoon;
+  if (match) match.view.arena.cartoon = cartoon;
+  renderStyle();
+  savePrefs();
+};
 function renderOptions() {
+  renderStyle();
   const set = (id, on, yes, no) => {
     $(id).classList.toggle('off', !on);
     $(id).querySelector('b').textContent = on ? yes : no;
@@ -452,13 +467,8 @@ async function startMatch(mode, chars, opts = {}) {
   bar.done();
   if (perf.noShadow) view.arena.sun.castShadow = false;
   view.arena.resize(innerWidth, innerHeight);
-  $('ab').hidden = !view.chars[0].cartoon;
-  view.arena.cartoon = !$('ab').hidden;
-  function labels() {
-    $('look').textContent = view.arena.cartoon ? 'Cartoon ⇄' : 'Clássico ⇄';
-  }
-  labels();
-  $('look').onclick = () => { view.arena.cartoon = !view.arena.cartoon; labels(); };
+  view.arena.cartoon = cartoon;
+  renderStyle();
   const game = createGame(chars);
   if (mode === 'train') game.training = true; // offline only: no clock, no knockouts
   const me = opts.me ?? 0;

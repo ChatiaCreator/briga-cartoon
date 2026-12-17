@@ -95,9 +95,7 @@ export class GameView {
       const id = chars[i];
       fighters.push(new Character(i ? g1 : g0, { id, tint, extraClips: await fighterClips(id), size: looks[i].size, mixamo: looks[i].mixamo }));
     }
-    if (stage === "garagem" && chars.includes("gustavo") && chars.includes("kazaa")) {
-      fighters.forEach((c) => { c.cartoon = prepareCartoon(c); });
-    }
+    fighters.forEach(c => { c.cartoon = prepareCartoon(c); });
     return new GameView(fighters, canImg, stage, props, guitar);
   }
 
