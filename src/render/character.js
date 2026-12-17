@@ -560,15 +560,18 @@ export class Character {
 
   // Pistol grip: right hand with the fingers forward, thumb up and palm inward; the left hand
   // wraps around it from the side. Directions are in model space (+Z forward, +Y up).
-  gripPistol() {
+  gripPistol(weight = 1) {
     const mq = this.model.getWorldQuaternion(new THREE.Quaternion());
     for (const side of ['Right', 'Left']) {
       const R = this.handRest[side];
       if (!R) continue;
       const f = side === 'Right' ? GRIP_R : GRIP_L;
       const D = basisQ(f, _UP).multiply(basisQ(R.f, R.t).invert());
-      setWorldQuaternion(this.b[side + 'Hand'], mq.clone().multiply(D).multiply(R.q));
-      this.curlFingers(side);
+      const hand = this.b[side + 'Hand'];
+      const target = mq.clone().multiply(D).multiply(R.q);
+      const blended = hand.getWorldQuaternion(new THREE.Quaternion()).slerp(target, weight);
+      setWorldQuaternion(hand, blended);
+      this.curlFingers(side, weight);
     }
   }
 
@@ -730,7 +733,17 @@ export class Character {
     this.tilt.rotation.set(P.body[0], P.body[1], P.body[2]);
     this.tilt.position.set(0, pivot + (P.body[3] || 0), 0);
     this.model.position.set(0, -pivot, 0);
-    if (P.clip) this.playClipAt(P.clip, P.clipTime, P);
+    if (P.transition) {
+      const { source, weight } = P.transition;
+      this.playClipAt(source.clip, source.clipTime, source);
+      const from = this.transitionRotations ||= this.bones.map(() => new THREE.Quaternion());
+      this.bones.forEach((bone, i) => from[i].copy(bone.quaternion));
+      const hips = this.b.Hips.position.clone();
+      this.resetPose();
+      this.playClipAt(P.clip, P.clipTime, P);
+      this.bones.forEach((bone, i) => bone.quaternion.slerp(from[i], 1 - weight));
+      this.b.Hips.position.lerp(hips, 1 - weight);
+    } else if (P.clip) this.playClipAt(P.clip, P.clipTime, P);
     // Layered clip: the upper body (spine, arms, head) from another clip on top of the legs of
     // the main one (e.g. a punch thrown from a crouch). P.upper = [clip, time].
     if (P.clip && P.upper) this.playUpper(P.upper[0], P.upper[1]);
@@ -810,6 +823,17 @@ export class Character {
         this.mw(sr.x + rh[0], sr.y + rh[1], sr.z + rh[2]), this.mdir(-0.5, -1, -0.6));
     }
 
+    // The standing guard solves its arm targets after the clip blend.
+    // Ease into those targets from the takedown, including the wrists.
+    if (P.transition && P.armsIK) {
+      for (const name of ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand']) {
+        const bone = this.b[name];
+        const start = this.transitionRotations[this.bones.indexOf(bone)];
+        bone.quaternion.slerp(start, 1 - P.transition.weight);
+      }
+      this.root.updateMatrixWorld(true);
+    }
+
     if (P.sip > 0) {
       const hand = this.b.RightHand;
       const wristRotation = hand.getWorldQuaternion(new THREE.Quaternion());
@@ -819,8 +843,9 @@ export class Character {
       const target = hand.getWorldPosition(new THREE.Vector3()).lerp(canCenter, P.sip);
       twoBoneIK(this.b.RightArm, this.b.RightForeArm, hand, target, this.mdir(-0.5, -1, -0.6));
       setWorldQuaternion(hand, wristRotation);
+      this.limitArmTwist();
     }
-    if (P.grip) this.gripPistol();
+    if (P.grip) this.gripPistol(Number(P.grip));
     // Closed fists for procedural guards (the clip's own fingers are left open).
     if (P.fists) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
     // The "L" hand (Lula's FAZ O L!): thumb and index straight, the other fingers closed. The

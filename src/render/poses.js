@@ -496,10 +496,41 @@ function segment(t, starts, len, total, k, clip, lead = 8) {
   const time = clipTimeAt([from, starts[k], starts[k] + len, to], [k === 0 ? s0 : lerp(s0, a0, 0.5), a0, a1, last ? r1 : lerp(a1, r1, 0.5)], t);
   return { ...CLIP, clip: name, clipTime: time, lockXZ: true, key: `max:${k}`, blend: 0.08 };
 }
+// Between throws, bring the hands back to the next wind-up before the next segment starts.
+function repeatedThrow(t, shots, total, clip) {
+  const lead = 4;
+  const active = 2;
+  const index = segmentOf(t, shots, lead);
+  const [name, start, release, follow, end] = clip;
+  const repeatStart = lerp(start, release, 0.72);
+  const next = shots[index + 1];
+  const first = index === 0;
+  const throwFrame = shots[index];
+  const windupFrame = first ? 0 : throwFrame - lead;
+  const recoveryEnd = next === undefined ? total : next - lead;
+  const pose = { ...CLIP, clip: name, lockXZ: true, key: 'max:throw', blend: 0.08 };
+  if (t < throwFrame) {
+    pose.clipTime = lerp(first ? start : repeatStart, release, (t - windupFrame) / (throwFrame - windupFrame));
+  } else if (t < throwFrame + active) {
+    pose.clipTime = lerp(release, follow, (t - throwFrame) / active);
+  } else {
+    const progress = clamp01((t - throwFrame - active) / Math.max(1, recoveryEnd - throwFrame - active));
+    pose.clipTime = lerp(follow, next === undefined ? end : repeatStart, progress);
+  }
+  return pose;
+}
 function segmentOf(t, starts, lead = 8) {
   let k = 0;
   for (let i = 1; i < starts.length; i++) if (t >= starts[i] - lead) k = i;
   return k;
+}
+
+// Carry the outgoing clip into the first five frames of the next movement.
+function enterClip(pose, frame, start, previous) {
+  const progress = (frame - start + 1) / 5;
+  if (progress >= 1) return pose;
+  const source = previous(start - 1);
+  return { ...pose, transition: { source, weight: ease(progress) } };
 }
 
 // SUPER MÁXIMO of each fighter.
@@ -518,8 +549,8 @@ function maxPose(f, m) {
   if (f.char === 'hallsmonster') {
     // CAIXA DE BOMBONS: the Fireball push once per bonbon, a new one in hand each time.
     const shots = m.burst.frames;
-    const s = segmentOf(t, shots);
-    const P = segment(t, shots, 2, total, s, ['Fireball', 0.9, 2.05, 2.15, 3.0]);
+    const s = segmentOf(t, shots, 4);
+    const P = repeatedThrow(t, shots, total, ['Fireball', 0.9, 2.05, 2.15, 3.0]);
     return { ...P, hand: t < shots[s] ? 'chocolate' : null };
   }
   if (f.char === 'gustavo') {
@@ -531,7 +562,7 @@ function maxPose(f, m) {
       return { ...P, hand: s === 0 && P.clipTime < 0.95 ? 'bola' : null };
     }
     const time = t < shots[2] ? k(0.0, 0.36, (t - shots[2] + 14) / 14) : k(0.36, 0.67, (t - shots[2]) / 12);
-    return { ...CLIP, clip: 'Flying_Bicycle_Kick', clipTime: time, lockXZ: true, key: 'max:2', blend: 0.08 };
+    return enterClip({ ...CLIP, clip: 'Flying_Bicycle_Kick', clipTime: time, lockXZ: true, key: 'max:2', blend: 0.08 }, t, shots[2] - 14, sf => maxPose({ ...f, sf }, m));
   }
   if (f.char === 'hotmonster') {
     // TEMPESTADE DE RAÇÃO: the rain clip, arms up for the whole storm.
@@ -543,8 +574,8 @@ function maxPose(f, m) {
   if (f.char === 'hgl') {
     // OFICINA COMPLETA: the baseball pitch once per tool (the screwdriver in hand first).
     const shots = m.burst.frames;
-    const s = segmentOf(t, shots);
-    const P = segment(t, shots, 2, total, s, ['pitch_baseball', 1.0, 1.84, 1.9, 2.6]);
+    const s = segmentOf(t, shots, 4);
+    const P = repeatedThrow(t, shots, total, ['pitch_baseball', 1.0, 1.84, 1.9, 2.6]);
     return { ...P, hand: s === 0 && t < shots[0] ? 'screwdriver' : null };
   }
   // A move played later on its own frame data: frames from `from` on, as if it started there.
@@ -556,14 +587,14 @@ function maxPose(f, m) {
       const time = t < 14 ? k(0, 4.2, t / 14) : k(4.2, 7.0, (t - 14) / (armadaFrom - 14));
       return { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true, hand: t >= 4 && t < armadaFrom - 2 ? 'phone' : null, blend: 0.12 };
     }
-    return { ...later('special', armadaFrom, 18, m.recovery), key: 'max:armada', blend: 0.1 };
+    return enterClip({ ...later('special', armadaFrom, 18, m.recovery), key: 'max:armada', blend: 0.1 }, t, armadaFrom, sf => maxPose({ ...f, sf }, m));
   }
   if (f.char === 'davidson') {
     // NUVEM DE FUMAÇA: crouches into the smoke (not drawn while gone, see view.js), then the CHAPA
     // out of the second cloud behind the opponent.
     const [, back] = m.vanish;
     if (t < back) return { ...CLIP, clip: 'Crouch_Idle', clipTime: 0.5, lockXZ: true, blend: 0.1 };
-    return { ...later('special', back, m.startup - back, m.recovery), key: 'max:chapa', blend: 0.02 };
+    return enterClip({ ...later('special', back, m.startup - back, m.recovery), key: 'max:chapa', blend: 0.02 }, t, back, sf => maxPose({ ...f, sf }, m));
   }
   if (f.char === 'trump') {
     // MURO NA FRONTEIRA: points up at the sky, then laughs while the wall comes down.
@@ -579,7 +610,7 @@ function maxPose(f, m) {
     const smashAt = m.startup + m.active + 16;
     if (t < smashAt - 14) return { ...CLIP, clip: 'Guitar_Playing', clipTime: 0.3 + (t / 60) * 1.2, lockXZ: true, hand: 'guitarra', blend: 0.12 };
     const time = t < smashAt ? k(0.5, 1.0, (t - smashAt + 14) / 14) : k(1.0, 2.1, (t - smashAt) / Math.max(1, total - smashAt));
-    return { ...CLIP, clip: 'Magic_Attack_2H', clipTime: time, lockXZ: true, hand: t < smashAt ? 'guitarra' : null, key: 'max:smash', blend: 0.1 };
+    return enterClip({ ...CLIP, clip: 'Magic_Attack_2H', clipTime: time, lockXZ: true, hand: t < smashAt ? 'guitarra' : null, key: 'max:smash', blend: 0.1 }, t, smashAt - 14, sf => maxPose({ ...f, sf }, m));
   }
   if (f.char === 'lula') {
     // FAZ O L GIGANTE: the FAZ O L! gesture on the max's timing, held longer to the camera.
@@ -608,7 +639,7 @@ function specialPose(f, m) {
     else if (last !== shots[shots.length - 1]) time = k(AIM, KICK, (t - last) / (shots[shots.indexOf(last) + 1] - last));
     else time = k(AIM, 0.95, (t - last) / Math.max(1, total - last));
     const holding = t < total - 6;
-    return { ...CLIP, clip: 'Pistol_Fire', clipTime: time, lockXZ: true, hand: holding ? 'gun' : null, grip: holding, blend: 0.12 };
+    return { ...CLIP, clip: 'Pistol_Fire', clipTime: time, lockXZ: true, hand: holding ? 'gun' : null, grip: clamp01((total - 1 - t) / 6), blend: 0.12 };
   }
   if (f.char === 'anderon' && f.mv === 'special') return attackPose(f, m, 0); // ARMADA
   if (f.char === 'hgl' && f.mv === 'special') return attackPose(f, m, 0); // CARRINHO
@@ -672,14 +703,17 @@ function specialPose(f, m) {
     // Mixamo "Talking On A Cell Phone": hand up to the ear, a bit of the talk, then lowers it.
     const k = (a, b, x) => a + (b - a) * clamp01(x);
     const time = t < 24 ? k(0, 4.2, t / 24) : t < 104 ? k(4.2, 7.6, (t - 24) / 80) : k(8.0, 10.0, (t - 104) / 16); // 8-10 s = 34.5-36.5 s of the original (see tools/optimize SPLICE)
-    return { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true,
+    const pose = { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true,
       hand: t >= 4 && t < 115 ? 'phone' : null, blend: 0.12 };
+    // The source animation jumps to the end of the phone call at 8 seconds.
+    if (t < 104) return pose;
+    return enterClip(pose, t, 104, sf => specialPose({ ...f, sf }, m));
   }
   if (f.char === 'hotmonster' && f.mv === 'special') {
     // Wind up with the bag behind, then throw it overhand.
-    const W = withP(STANCE, { rh: [0.02, 0.21, -0.29], lh: [0, 0.03, 0.08],
+    const W = withP(STANCE, { rh: [-0.13, 0.21, -0.18], lh: [0, 0.03, 0.08],
       spine: [-0.2, -0.42, 0.12], hip: [0, -0.05, -0.05], hipRot: [0, -0.24, 0] });
-    const S = withP(STANCE, { rh: [-0.06, 0.18, 0.35], lh: [-0.02, -0.08, -0.1],
+    const S = withP(STANCE, { rh: [-0.06, 0.18, 0.35], lh: [-0.05, -0.01, 0.03],
       spine: [0.31, 0.46, -0.08], hip: [0, -0.03, 0.08], hipRot: [0, 0.26, 0] });
     const follow = withP(S, { rh: [0, -0.17, -0.09], spine: [0.09, 0.12, 0] });
     const at = m.projectile.at;
@@ -808,7 +842,12 @@ function grabberPose(f, m, G) {
   else {
     const r = clamp01((k - t.land) / t.after);
     // Back up from the floor after a takedown.
-    if (G.stand && r > 0.35) return { ...KNEEL, clip: 'Crouch_To_Stand', clipTime: 0.6 + 0.65 * ease((r - 0.35) / 0.65), blend: 0.12, key: 'grabstand' };
+    if (G.stand && r > 0.35) {
+      const start = m.startup + t.land + Math.floor(t.after * 0.35) + 1;
+      const pose = { ...KNEEL, clip: 'Crouch_To_Stand', clipTime: 0.6 + 0.65 * ease((r - 0.35) / 0.65),
+        blend: 0.12, key: 'grabstand' };
+      return enterClip(pose, f.sf, start, sf => grabberPose({ ...f, sf }, m, G));
+    }
     time = lerp(G.hit, G.end, r);
   }
   return { ...CLIP, clip: G.clip, clipTime: time, lockXZ: true, blend: 0.06 };
@@ -1044,7 +1083,7 @@ function rawPose(f, g, T) {
           : { ...CLIP, clip: 'Pistol_Kneeling_Idle', clipTime: 0.6 + (t - down) / 60 };
         const kick = t >= at ? Math.max(0, 1 - (t - at) / 8) : 0;
         const lean = 0.3 * ease(clamp01(t / down));
-        return { ...P, lockXZ: true, spine: [lean - 0.18 * kick, 0, 0], hand: holding ? 'gun' : null, grip: holding, key: 'sp3', blend: 0.08 };
+        return { ...P, lockXZ: true, spine: [lean - 0.18 * kick, 0, 0], hand: holding ? 'gun' : null, grip: clamp01((total - 1 - t) / 6), key: 'sp3', blend: 0.08 };
       }
       return attackPose(f, m, T);
     }
