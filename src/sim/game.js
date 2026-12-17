@@ -138,7 +138,7 @@ function nextRound(g) {
   g.events.push({ t: 'round', round: g.round });
 }
 
-function hurtbox(f) {
+export function hurtbox(f) {
   if (f.st === 'down' || f.st === 'rise' || f.st === 'roll' || f.st === 'ko' || f.st === 'thrown') return null;
   // Knocked into the air: only hittable while juggle hits are left.
   if (f.st === 'fall' && f.jug <= 0) return null;
@@ -149,7 +149,7 @@ function hurtbox(f) {
   return [f.x - 260, f.y + lift, f.x + 260, f.y + h];
 }
 
-function attackBox(f) {
+export function attackBox(f) {
   const m = getMove(f);
   if (!m || !m.box) return null;
   const [x0, y0, x1, y1] = m.box;

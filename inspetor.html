@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fight Friends · Inspetor de golpes</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0d19;color:#f7f5ff;font:15px system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:15px 3vw}header,nav,footer,.bar,.switches{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid #323248;padding-bottom:10px}header img{width:96px}h1{font-size:clamp(18px,2vw,26px);letter-spacing:-.04em;margin:0}a{color:#ffda56;margin-left:auto;text-decoration:none;font-weight:bold}
+nav{margin:14px 0}nav label{flex:1;min-width:110px;color:#bebcdb;font-size:12px;font-weight:bold}nav label:nth-child(3){flex:2;min-width:205px}
+button,select{color:inherit;font:600 14px system-ui;background:#22243c;border:1px solid #494966;border-radius:9px;padding:9px;cursor:pointer}
+nav select{display:block;width:100%;margin-top:5px;color:white}button:hover{border-color:#ffda56}
+#stage{position:relative;height:clamp(310px,52vh,680px);background:radial-gradient(ellipse at center,#353754,#161829 83%);border-radius:15px;overflow:hidden;border:1px solid #34354b}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.pane{position:absolute;top:0;bottom:0;padding:14px;width:50%;pointer-events:none;display:flex;flex-direction:column;align-items:start;justify-content:space-between}
+#right{left:50%;border-left:1px solid #525470}.pane b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#d1cdff}#right b{color:#70ecd4}
+output{font:600 12px/1.65 system-ui;color:#eeedff;background:#0f1023dc;border-radius:8px;padding:6px 10px;white-space:pre-line}
+#msg{position:absolute;top:43%;text-align:center;width:100%;background:#18182e;padding:10px}
+.bar{margin:12px 0;gap:7px}#play{background:#ffd64e;color:#150f22;min-width:82px}
+input{accent-color:#ffd64e;cursor:pointer}#frame{flex:1;min-width:90px}#count{font:700 14px monospace}
+#phase{color:#ffdb55;min-width:100px}.switches{color:#d5d2ea;font-size:14px}.switches label{display:flex;gap:6px;align-items:center}
+footer{justify-content:space-between;color:#abaac6;font-size:13px;border-top:1px solid #34354b;margin-top:14px;padding-top:12px}
+#note{color:#e0deed;margin:10px 0 0;font-size:13px}em{color:#ff9975;font-style:normal}
+@media(max-width:680px){main{padding:8px}header img{width:64px}nav{gap:6px;margin:8px 0}nav label:nth-child(3){min-width:57%}nav label{min-width:32%}#stage{height:41dvh;min-height:248px}.pane{padding:6px}output{font-size:10px;padding:3px 5px}.pane b{font-size:10px}.bar{gap:4px}#frame{order:-1;flex:1 0 95%}button,select{font-size:12px;padding:7px}.switches{gap:8px;font-size:12px}#phase{min-width:0}footer{font-size:12px}}
+</style>
+<main>
+<header><img src="assets/ui/logo.webp" alt="Fight Friends"><h1>Inspetor de golpes</h1><a href="./">Jogar</a></header>
+<nav>
+<label>Lutador<select id="fighter"></select></label><label>Skin<select id="skin"></select></label>
+<label>Golpe<select id="move"></select></label><label>Variação<select id="variant"></select></label>
+</nav>
+<div id="stage">
+<div class="pane"><b>Original</b><output id="before"></output></div>
+<div class="pane" id="right"><b id="title">Ajuste piloto</b><output id="after"></output></div>
+<div id="msg">Carregando modelos…</div>
+</div>
+<div class="bar">
+<button id="play">Reproduzir</button><button id="prev" aria-label="Quadro anterior">◀</button><button id="next" aria-label="Próximo quadro">▶</button>
+<select id="speed" aria-label="Velocidade"><option value=".1">0,1×</option><option value=".25" selected>0,25×</option><option value=".5">0,5×</option><option value="1">1×</option></select>
+<input type="range" id="frame" min="0" value="0" aria-label="Quadro"><span id="count"></span><span id="phase"></span>
+</div>
+<div class="switches">
+<label><input type="checkbox" id="bones">Esqueleto</label>
+<label><input type="checkbox" id="boxes">Áreas de colisão</label>
+<label><input type="checkbox" id="toon" checked>Cartoon</label>
+<label>Zoom<input type="range" id="zoom" min="55" max="205" value="100"></label>
+<button id="reset">Câmera inicial</button>
+</div>
+<p id="note"></p>
+<footer><span>Arraste para girar • ← → quadro a quadro • Espaço para reproduzir</span><span>Ângulos locais em relação ao repouso. <em>Alerta acima de 60°.</em></span></footer>
+</main>
+<script type="module" src="./src/inspector.js"></script>
+</html>

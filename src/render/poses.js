@@ -449,7 +449,9 @@ function attackPose(f, m, t) {
     else if (f.sf >= S + A) k = 1 - ease(clamp01((f.sf - S - A) / R));
     if (opts?.crouchUpper) {
       // Legs in the crouch, upper body from the punch clip; head kept up on the opponent.
-      return { ...CLIP, clip: 'Crouch_Idle', clipTime: 0.5, upper: [clip, time], spine: [0.16 * k, 0, 0], head: [-0.25, 0, 0], blend: 0.05 };
+      return { ...CLIP, clip: 'Crouch_Idle', clipTime: 0.5, upper: [clip, time],
+        balancePunch: f.char === 'flash' && f.mv === 'clp', punchExtension: k,
+        spine: [0.16 * k, 0, 0], head: [-0.25, 0, 0], blend: 0.05 };
     }
     if (opts?.airUpper) {
       return { ...CLIP, clip: 'Jumping', clipTime: jumpTime(f), ...AIRCLIP, upper: [clip, time], spine: [0.1 * k, 0, 0],
@@ -1136,3 +1138,10 @@ function rawPose(f, g, T) {
 
 
 
+
+// Same variant order as attackPose, for the standalone pose inspector.
+export function variantCount(id, mv) {
+  const set = CLIP_ATTACKS[id] || CLIP_ATTACKS.flash;
+  const key = mv === 'nhp' && !set.nhp ? 'hp' : mv;
+  return Math.max(1, ['', '2', '3', '4'].filter(s => set[key+s]).length);
+}

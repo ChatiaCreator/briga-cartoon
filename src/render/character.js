@@ -286,6 +286,7 @@ function repairLowerBodyWeights(mesh, id) {
 export class Character {
   // size: drawn bigger or smaller than HEIGHT (a model that came out shorter), visual only.
   constructor(gltf, { id, tint = null, extraClips = [], size = 1, mixamo = false } = {}) {
+    this.flashSport = id === 'flash' && mixamo;
     this.root = new THREE.Group();
     this.tilt = new THREE.Group();
     this.root.add(this.tilt);
@@ -516,6 +517,31 @@ export class Character {
     // Spine = inv(hips now) * hips in the upper clip * Spine in the upper clip.
     const hq = sample(this.b.Hips), sq = sample(this.b.Spine);
     if (hq && sq) this.b.Spine.quaternion.copy(this.b.Hips.quaternion.clone().invert().multiply(hq).multiply(sq));
+  }
+
+  // Keep the chest orientation of the punch, but share its rotation relative
+  // to the bind pose across the three joints instead of bending at the waist.
+  balancePunch(extension) {
+    const spine = [this.b.Spine, this.b.Spine1, this.b.Spine2];
+    const bind = spine.map(b => this.rest[this.bones.indexOf(b)][1]);
+    const product = qs => qs.reduce((q, next) => q.multiply(next), new THREE.Quaternion());
+    const delta = product(spine.map(b => b.quaternion)).multiply(product(bind).invert());
+    const neutral = new THREE.Quaternion(), parent = new THREE.Quaternion();
+    for (let i = 0; i < spine.length; i++) {
+      neutral.multiply(bind[i]);
+      const desired = new THREE.Quaternion().slerp(delta, (i + 1) / 3).multiply(neutral);
+      spine[i].quaternion.copy(parent.invert()).multiply(desired);
+      parent.copy(desired);
+    }
+    // The Sport rig carries the punching shoulder higher. Aim the existing
+    // right arm down during extension, retaining its length and elbow bend.
+    if (this.flashSport && extension > 0) {
+      const hand = this.handWorld('Right');
+      const target = hand.clone();
+      target.y -= extension * 0.135;
+      aim(this.b.RightArm, hand, target);
+    }
+    this.limitArmTwist();
   }
 
   hasClip(name) { return !!this.clips[name]; }
@@ -762,6 +788,7 @@ export class Character {
     for (const n of ['Spine', 'Spine1', 'Spine2']) this.rotateModelSpace(this.b[n], sp / 3, sy / 3, sr / 3);
     this.rotateModelSpace(this.b.Head, P.head[0], P.head[1], 0);
 
+    if (P.balancePunch) this.balancePunch(P.punchExtension);
     if (P.clip && !P.armsIK) {
       // Arms come from the clip.
     } else {
