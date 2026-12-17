@@ -450,7 +450,7 @@ function attackPose(f, m, t) {
     if (opts?.crouchUpper) {
       // Legs in the crouch, upper body from the punch clip; head kept up on the opponent.
       return { ...CLIP, clip: 'Crouch_Idle', clipTime: 0.5, upper: [clip, time],
-        balancePunch: f.char === 'flash' && f.mv === 'clp', punchExtension: k,
+        balancePunch: f.mv === 'clp' && (clip === 'Punching' || f.char === 'flash'), punchExtension: k,
         spine: [0.16 * k, 0, 0], head: [-0.25, 0, 0], blend: 0.05 };
     }
     if (opts?.airUpper) {

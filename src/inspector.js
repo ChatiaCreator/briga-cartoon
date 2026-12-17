@@ -52,7 +52,7 @@ function draw() {
   const active=moveActive(f);
   $('phase').textContent=sf<m.startup?'Preparação':active?'Ativo':sf<m.startup+m.active?'Intervalo':m.throw?'Agarrão':'Recuperação';
   $('count').textContent=sf+' / '+frame.max;
-  $('title').textContent=pose.balancePunch?'Ajuste piloto':'Vista lateral';
+  $('title').textContent=pose.balancePunch?'Com ajuste':'Vista lateral';
   $('note').textContent=(pose.upper?.[0] || pose.clip || 'Pose procedural')+'  •  '+
     (pose.balancePunch?'Comparação sincronizada. ':'Pose isolada, sem ajuste. ')+
     ($('boxes').checked?'Ciano = vulnerável. Vermelho = ataque corpo a corpo ativo. ':'')+
