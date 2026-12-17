@@ -7,12 +7,19 @@ import { TURN } from './turn-config.js';
 // connection). TURN: a relay for networks that block direct connections, asked from Metered
 // with the key in turn-config.js (PeerJS's own relay servers no longer exist).
 const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.relay.metered.ca:80' }];
+// Metered's relay, by every way in: UDP and TCP on port 80, 443, and TLS on 443 (looks like any
+// secure website, so it gets through almost any network).
+const METERED_TURN = ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:80?transport=tcp',
+  'turn:global.relay.metered.ca:443', 'turns:global.relay.metered.ca:443?transport=tcp'];
 let iceCache = null;
-export const hasRelay = () => !!(TURN.app && TURN.apiKey);
+export const hasRelay = () => !!((TURN.username && TURN.credential) || (TURN.app && TURN.apiKey));
 export async function iceServers() {
   if (iceCache && Date.now() - iceCache.t < 10 * 60 * 1000) return iceCache.list;
   let list = STUN, relay = false;
-  if (hasRelay()) {
+  if (TURN.username && TURN.credential) {
+    list = [...STUN, { urls: METERED_TURN, username: TURN.username, credential: TURN.credential }];
+    relay = true;
+  } else if (TURN.app && TURN.apiKey) {
     try {
       const url = `https://${TURN.app}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(TURN.apiKey)}`;
       const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
@@ -23,6 +30,8 @@ export async function iceServers() {
   iceCache = { t: Date.now(), list, relay };
   return list;
 }
+// Automated tests: window.__relayOnly forces every match through the relay.
+const peerConfig = (ice) => ({ iceServers: ice, ...(globalThis.__relayOnly ? { iceTransportPolicy: 'relay' } : {}) });
 const relayOk = () => !!iceCache?.relay;
 
 const PREFIX = 'briga-cartoon-v1-';
@@ -78,7 +87,7 @@ export class OnlineSession {
       const ice = await iceServers();
       if (this.closedByMe) return;
       const code = makeCode();
-      const peer = new Peer(PREFIX + code, { debug: 0, config: { iceServers: ice } });
+      const peer = new Peer(PREFIX + code, { debug: 0, config: peerConfig(ice) });
       this.peer = peer;
       peer.on('open', () => this.h.status({ code, text: 'Sala criada! Mande o código para o seu amigo.' }));
       peer.on('connection', (conn) => {
@@ -99,7 +108,7 @@ export class OnlineSession {
     const Peer = this.Peer;
     iceServers().then((ice) => {
       if (this.closedByMe) return;
-      const peer = new Peer(undefined, { debug: 0, config: { iceServers: ice } });
+      const peer = new Peer(undefined, { debug: 0, config: peerConfig(ice) });
       this.peer = peer;
       peer.on('open', () => {
         this.h.status({ text: 'Conectando à sala…' });
