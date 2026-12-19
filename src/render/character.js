@@ -121,6 +121,14 @@ function twoBoneIK(upper, mid, end, target, pole) {
 }
 
 const _UP = new THREE.Vector3(0, 1, 0);
+// Hand poses: the fingers never follow the clips (their finger keys were made for other hands and
+// crumple the AI-made models' fingers). Fist by default; these clips get relaxed open hands
+// (taunts, gestures, falls, throws, capoeira). A pose can force one with P.hands = 'fist' |
+// 'open' | 'clip' (the clip's own fingers, limited).
+const OPEN_HANDS = new RegExp('^(?:mixamo:)?(?:Talking_On|Taunt_|MO_(?!fist_pump|charge|shield|beast)|Salute|Bencao|Magic_|'
+  + 'Knocked|Flying_Back_Death|Sweep_Fall|Getting_Up|Kip_Up|Shoulder_Throw|MA_Judo|MA_Wrestling|'
+  + 'RK_(?!Biceps|BigFront|RoundHouse|Dumbbell)|Capoeira|Ginga|Au_To|Armada|Meia_Lua|Queshada|Martelo|Chapa|Pontera|'
+  + 'Chapeu|Running_Slide|UAL_Roll|Jumping$|Idle$|angry|laugh|fold_arms|dance|make_a_call|sing|defeat|fall|press-up)');
 // Pose transitions keep the old motion going for a moment (see Character.applyPose).
 const IDQ = new THREE.Quaternion();
 const INERTIA_DECAY = 0.72;     // speed kept from one 1/60 s to the next
@@ -361,7 +369,7 @@ export class Character {
     }
     this.fingerBones = this.bones.filter((o) => /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(o.name));
     this.fingerRest = new Map(this.fingerBones.map((b) => [b, b.quaternion.clone()])); // straight fingers
-    if (id === 'flash' || id === 'kazaa') this.buildGuardHands(id);
+    if (this.fingerBones.length) this.buildGuardHands(id);
     // Upper arm -> forearm and forearm -> hand (in that order): rest rotation and the bone's own
     // axis (towards the next joint), for limitArmTwist.
     this.armTwist = [];
@@ -905,10 +913,21 @@ export class Character {
       this.limitArmTwist();
     }
     if (P.grip) this.gripPistol(Number(P.grip));
-    // Closed fists for procedural guards (the clip's own fingers are left open).
-    if (this.guardHands && !P.hand) {
-      this.shapeHands(P.fists);
+    // Hand poses (see OPEN_HANDS). Held props, the pistol grip and Lula's "L" shape their own hands.
+    if (P.lHand) {
+      // The "L" hand (Lula's FAZ O L!): thumb and index straight, the other fingers closed.
+      for (const [bone, q] of this.fingerRest) bone.quaternion.copy(q);
+      this.root.updateMatrixWorld(true);
+      this.curlFingers('Left', 1.4, /Middle|Ring|Pinky/); this.curlFingers('Right', 1.4, /Middle|Ring|Pinky/);
+    } else if (this.guardHands?.size && !P.hand && !P.grip) {
+      const mode = P.hands || (P.fists ? 'fist' : OPEN_HANDS.test(P.clip || '') ? 'open' : 'fist');
+      if (mode === 'open') {
+        for (const [bone, q] of this.fingerRest) bone.quaternion.copy(q);
+        this.root.updateMatrixWorld(true);
+        this.curlFingers('Left', 0.3); this.curlFingers('Right', 0.3);
+      } else this.shapeHands(mode === 'fist');
       if (P.fists) {
+        // Procedural guards: keep the wrists nearly straight behind the fists.
         for (const hand of [this.b.LeftHand, this.b.RightHand]) {
           const rest = this.rest[this.bones.indexOf(hand)][1];
           const bend = rest.angleTo(hand.quaternion);
@@ -916,14 +935,7 @@ export class Character {
           if (bend > maxBend) hand.quaternion.slerp(rest, 1 - maxBend / bend);
         }
       }
-    } else if (P.fists) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
-    // The "L" hand (Lula's FAZ O L!): thumb and index straight, the other fingers closed. The
-    // clip's own finger keys were made for another skeleton and crumple the fingers.
-    if (P.lHand) {
-      for (const [bone, q] of this.fingerRest) bone.quaternion.copy(q);
-      this.root.updateMatrixWorld(true);
-      this.curlFingers('Left', 1.4, /Middle|Ring|Pinky/); this.curlFingers('Right', 1.4, /Middle|Ring|Pinky/);
-    }
+    } else if (P.fists && !P.hand) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
 
     if (!P.clip || P.legsIK) {
       const lf = P.lf, rf = P.rf;
