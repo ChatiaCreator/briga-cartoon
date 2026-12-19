@@ -175,7 +175,7 @@ Os ossos do Mixamo têm os mesmos nomes dos ossos dos modelos, mas ficam virados
 4. Ligue a animação (o nome do arquivo, sem `.fbx`) ao golpe ou estado em `src/render/poses.js`.
 5. Gere os arquivos leves do jogo: `cd tools/optimize && npm install && node build.mjs`. Só entram as animações que o código usa.
 
-Um lutador novo segue o mesmo caminho: o `.glb` vai para `tools/models_src/`, entra na lista `FIGHTERS` de `tools/optimize/build.mjs` e em `src/sim/moves.js`.
+Um lutador novo segue o [padrão de personagens](tools/personagem/README.md) e precisa passar no verificador. O `.glb` vai para `tools/models_src/`, entra na lista `FIGHTERS` de `tools/optimize/build.mjs` e em `src/sim/moves.js`.
 
 ## Blender
 
