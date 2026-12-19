@@ -34,6 +34,10 @@ export function* cases(id){
 export function inspect(c,g,item){
   const {mv,v,frames}=item;
   const previous=joints.map(k=>c.b[k].quaternion.clone());
+  const digits = c.fingerBones.filter(b => /[123]$/.test(b.name));
+  const lastDigit = digits.map(b => b.quaternion.clone());
+  let fingers = null;
+  let fingerAlerts = 0;
   let peak={grade:0,sf:0,deg:0}, flagged=0;
   for(let sf=0;sf<frames;sf++){
     const pose=sample(g,mv,v,sf);
@@ -56,9 +60,28 @@ export function inspect(c,g,item){
       if(sf)check('Salto angular',k,q.angleTo(previous[i])*180/Math.PI);
       previous[i].copy(q);
     });
+    let fingerAlert = false;
+    digits.forEach((bone, i) => {
+      const rotation = bone.quaternion;
+      const bend = rotation.angleTo(c.fingerRest.get(bone)) * 180 / Math.PI;
+      const jump = sf ? rotation.angleTo(lastDigit[i]) * 180 / Math.PI : 0;
+      if (!Number.isFinite(bend + jump)) throw Error('Rotação inválida em ' + bone.name);
+      lastDigit[i].copy(rotation);
+      const bendGrade = bend >= 140 ? 3 : bend >= 120 ? 2 : bend >= 105 ? 1 : 0;
+      const sudden = severity(jump, true) > bendGrade;
+      const grade = sudden ? severity(jump, true) : bendGrade;
+      const deg = sudden ? jump : bend;
+      if (grade) fingerAlert = true;
+      if (!fingers || grade > fingers.grade || (grade === fingers.grade && deg > fingers.deg)) {
+        fingers = { grade, deg, sf, kind: sudden ? 'Salto dos dedos' : 'Rotação dos dedos',
+          bone: bone.name.replace(/^mixamorig:?/, ''), clip: pose.upper?.[0] || pose.clip || 'Procedural' };
+      }
+    });
+    if (fingerAlert) fingerAlerts++;
     if(alert)flagged++;
   }
-  return {...item,...peak,deg:+peak.deg.toFixed(2),flagged};
+  if (fingers) fingers = { ...fingers, deg: +fingers.deg.toFixed(2), flagged: fingerAlerts };
+  return {...item,fingers,...peak,deg:+peak.deg.toFixed(2),flagged};
 }
 
 export const names = {

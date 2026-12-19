@@ -5,7 +5,7 @@ import { CHARACTERS } from '../src/sim/moves.js';
 import { poseFor, variantCount } from '../src/render/poses.js';
 import { moveActive } from '../src/sim/fighter.js';
 
-test('Balance the affected jab and preserve both Flash variants', () => {
+test('Balance crouching jabs and layered aerial punches', () => {
   for (const [id, def] of Object.entries(CHARACTERS)) {
     const g = createGame([id,id]);
     g.phase = 'fight';
@@ -13,7 +13,7 @@ test('Balance the affected jab and preserve both Flash variants', () => {
       for (let chain=0; chain<variantCount(id,mv); chain++) {
         const f = {...g.f[0],st:'attack',mv,chain,sf:m.startup};
         const pose = poseFor(f,g,0);
-        assert.equal(Boolean(pose.balancePunch), mv==='clp' && (id==='flash' || (id!=='genildo' && chain===0)), id+' '+mv);
+        assert.equal(Boolean(pose.balancePunch), (mv==='clp' && (id==='flash' || (id!=='genildo' && chain===0))) || (['jlp','jhp'].includes(mv) && Boolean(pose.upper)), id+' '+mv);
       }
     }
   }

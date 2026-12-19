@@ -157,7 +157,8 @@ function makeOutline(mesh, thickness) {
 let REF_REST = null;
 export function setReferenceRig(root) {
   REF_REST = new Map();
-  root.traverse((o) => { if (o.isBone) REF_REST.set(o.name, o.quaternion.clone()); });
+  // anims.glb has no skin, so GLTFLoader imports its reference joints as plain nodes.
+  root.traverse((o) => { if (o.isBone || o.name.startsWith('mixamorig')) REF_REST.set(o.name, o.quaternion.clone()); });
 }
 
 // The models carry a "neutral_bone" outside the body hierarchy. Vertices weighted to it stay
@@ -360,6 +361,7 @@ export class Character {
     }
     this.fingerBones = this.bones.filter((o) => /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(o.name));
     this.fingerRest = new Map(this.fingerBones.map((b) => [b, b.quaternion.clone()])); // straight fingers
+    if (id === 'flash' || id === 'kazaa') this.buildGuardHands(id);
     // Upper arm -> forearm and forearm -> hand (in that order): rest rotation and the bone's own
     // axis (towards the next joint), for limitArmTwist.
     this.armTwist = [];
@@ -439,7 +441,14 @@ export class Character {
     if (!clip) return false;
     const t = Math.min(Math.max(time, 0), clip.duration);
     for (const { bone, interp } of clip.samplers) {
-      bone.quaternion.fromArray(interp.evaluate(t));
+      // Across the spin kick's pivot, interpolate the left thigh and ankle between its stable keys.
+      if (name === 'MA_Tkd_Jump_Spinning_Kick' && (bone === this.b.LeftFoot || bone === this.b.LeftUpLeg) && t > 2.08 && t < 2.29) {
+        bone.quaternion.fromArray(interp.evaluate(2.08));
+        _q1.fromArray(interp.evaluate(2.29));
+        bone.quaternion.slerp(_q1, (t - 2.08) / (2.29 - 2.08));
+      } else {
+        bone.quaternion.fromArray(interp.evaluate(t));
+      }
       const r = this.retarget?.get(bone);
       if (r) bone.quaternion.premultiply(r.ip).multiply(r.o);
     }
@@ -545,6 +554,40 @@ export class Character {
   }
 
   hasClip(name) { return !!this.clips[name]; }
+
+  // Build a complete fist from the bind pose. Clip fingers may already be bent.
+  buildGuardHands(id) {
+    this.guardHands = new Map();
+    const limits = [88, 100, 76];
+    const thumbLimits = [62, 55, 55];
+    for (const bone of this.fingerBones) {
+      const [, side, digit, joint] = bone.name.match(/(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)([1-4])/);
+      const hand = this.handRest[side];
+      const next = bone.children.find(child => child.isBone);
+      if (!hand || !next || joint === '4') continue;
+      const palm = hand.palmLocal.clone().applyQuaternion(this.b[side + 'Hand'].getWorldQuaternion(new THREE.Quaternion()));
+      const direction = next.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize();
+      const thumb = digit === 'Thumb';
+      const across = new THREE.Vector3().crossVectors(palm, direction).normalize();
+      const opposition = id === 'kazaa' ? 0.45 : 1;
+      const target = thumb ? palm.addScaledVector(across, side === 'Right' ? opposition : -opposition) : palm;
+      const axis = direction.cross(target).normalize().applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert());
+      const thumbBend = id === 'kazaa' ? [44, 28, 18] : [42, 35, 28];
+      const bend = (thumb ? thumbBend : [70, 88, 55])[joint - 1];
+      const rotation = bone.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis, bend * Math.PI / 180));
+      const limit = (thumb ? thumbLimits : limits)[joint - 1] * Math.PI / 180;
+      this.guardHands.set(bone, { rotation, limit });
+    }
+  }
+
+  shapeHands(fists) {
+    for (const [bone, { rotation, limit }] of this.guardHands) {
+      if (fists) bone.quaternion.copy(rotation);
+      const rest = this.fingerRest.get(bone);
+      const angle = rest.angleTo(bone.quaternion);
+      if (angle > limit) bone.quaternion.slerp(rest, 1 - limit / angle);
+    }
+  }
 
   // Close the hands: finger rotations taken from a clip where the fighter makes fists.
   makeFists(clipName = 'box_01', time = 1.5) {
@@ -723,6 +766,21 @@ export class Character {
         sp.copy(o.position);
       }
     }
+    if (this.guardHands) {
+      // Bound per-frame motion after inertial blending, including interrupted punches.
+      for (const [bone, { limit }] of this.guardHands) {
+        const i = objs.indexOf(bone);
+        if (i < 0) continue;
+        const rest = this.fingerRest.get(bone);
+        const angle = rest.angleTo(bone.quaternion);
+        if (!P.hand && angle > limit) bone.quaternion.slerp(rest, 1 - limit / angle);
+        const prev = this.last[i][0];
+        const delta = prev.angleTo(bone.quaternion);
+        const step = Math.max(0, dt) * 10 * Math.PI;
+        if (delta > step) bone.quaternion.slerp(prev, 1 - step / delta);
+        this.shown[i][0].copy(bone.quaternion);
+      }
+    }
     this.root.updateMatrixWorld(true);
   }
 
@@ -834,6 +892,7 @@ export class Character {
       this.root.updateMatrixWorld(true);
     }
 
+    if (P.balanceGuardArms) this.limitArmTwist();
     if (P.sip > 0) {
       const hand = this.b.RightHand;
       const wristRotation = hand.getWorldQuaternion(new THREE.Quaternion());
@@ -847,7 +906,17 @@ export class Character {
     }
     if (P.grip) this.gripPistol(Number(P.grip));
     // Closed fists for procedural guards (the clip's own fingers are left open).
-    if (P.fists) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
+    if (this.guardHands && !P.hand) {
+      this.shapeHands(P.fists);
+      if (P.fists) {
+        for (const hand of [this.b.LeftHand, this.b.RightHand]) {
+          const rest = this.rest[this.bones.indexOf(hand)][1];
+          const bend = rest.angleTo(hand.quaternion);
+          const maxBend = Math.PI / 6;
+          if (bend > maxBend) hand.quaternion.slerp(rest, 1 - maxBend / bend);
+        }
+      }
+    } else if (P.fists) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
     // The "L" hand (Lula's FAZ O L!): thumb and index straight, the other fingers closed. The
     // clip's own finger keys were made for another skeleton and crumple the fingers.
     if (P.lHand) {

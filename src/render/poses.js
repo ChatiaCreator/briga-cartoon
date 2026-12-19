@@ -455,11 +455,13 @@ function attackPose(f, m, t) {
     }
     if (opts?.airUpper) {
       return { ...CLIP, clip: 'Jumping', clipTime: jumpTime(f), ...AIRCLIP, upper: [clip, time], spine: [0.1 * k, 0, 0],
-        body: flipBody(f), blend: 0.06 };
+        balancePunch: f.mv === 'jlp' || f.mv === 'jhp', body: flipBody(f), blend: 0.06 };
     }
     if (opts?.crouchKick) {
       const ck = opts.crouchKick;
-      const P = { ...KNEEL, clipTime: 0.5, legsIK: true, lf: [0, 0.02 * k, ck.reach * k], rf: [0, 0, 0], toe: [0.5 * k, 0],
+      // Spread knee extension over the wind-up instead of snapping straight halfway.
+      if (f.mv === 'clk' && f.sf < S) k = f.sf / S;
+      const P = { ...KNEEL, balanceGuardArms: f.mv === 'clk', clipTime: 0.5, legsIK: true, lf: [0, 0.02 * k, ck.reach * k], rf: [0, 0, 0], toe: [0.5 * k, 0],
         hip: [0, -0.01 * k, ck.lean * k], spine: [-0.14 + 0.12 * k, 0.25 * k, 0], blend: 0.05 };
       if (ck.spin) {
         const p = clamp01((f.sf - m.startup * 0.3) / (m.startup * 0.7 + m.active));
@@ -502,7 +504,7 @@ function repeatedThrow(t, shots, total, clip) {
   const active = 2;
   const index = segmentOf(t, shots, lead);
   const [name, start, release, follow, end] = clip;
-  const repeatStart = lerp(start, release, 0.72);
+  const repeatStart = lerp(start, release, 0.88);
   const next = shots[index + 1];
   const first = index === 0;
   const throwFrame = shots[index];
@@ -544,7 +546,9 @@ function maxPose(f, m) {
     const s = segmentOf(t, starts);
     if (f.char === 'flash') return { ...CLIP, clip: 'run', clipTime: ((t / 60) * 2.4) % 1.25, spine: [0.34, -0.3, 0], alpha: 0.6, key: `max:${s}` };
     const clips = [CLIP_ATTACKS.arthur.super, MA.jumpSpin, CLIP_ATTACKS.arthur.super];
-    return segment(t, starts, m.win, total, s, clips[s]);
+    const pose = segment(t, starts, m.win, total, s, clips[s]);
+    if (s === 0) return pose;
+    return enterClip(pose, t, starts[s] - 8, sf => maxPose({ ...f, sf }, m));
   }
   if (f.char === 'hallsmonster') {
     // CAIXA DE BOMBONS: the Fireball push once per bonbon, a new one in hand each time.
@@ -670,8 +674,10 @@ function specialPose(f, m) {
     const total = m.startup + m.active + m.recovery;
     const starts = m.hits.map((h) => m.startup + h);
     const s = segmentOf(t, starts);
-    const clips = [['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6], ['Chapa_2', 0.2, 0.55, 0.65, 1.2], MA.jumpSpin];
-    return segment(t, starts, m.win, total, s, clips[s]);
+    const clips = [['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6], ['Chapa_2', 0.2, 0.55, 0.65, 1.05], MA.jumpSpin];
+    const pose = segment(t, starts, m.win, total, s, clips[s]);
+    if (s === 0) return pose;
+    return enterClip(pose, t, starts[s] - 8, sf => specialPose({ ...f, sf }, m));
   }
   // Arthur (ELÁSTICO, VOADORA!) and KaZaA (TELA AZUL, BUG NO SISTEMA!): plain clips.
   if (f.char === 'arthur' || f.char === 'kazaa') return attackPose(f, m, 0);
@@ -818,7 +824,11 @@ const THROWER = { ...CLIP, clip: 'Shoulder_Throw_Aggressor', anchorClip: 'Should
 const THROWN = { ...CLIP, clip: 'Shoulder_Throw_Victim', anchorClip: 'Shoulder_Throw_Aggressor', anchorAt: THROW_GRAB, clipRot: THROW_ROT };
 // Sim frame of the throw -> clip time: reach 1.5 -> 1.9 s, then 1.6x speed (slam at 3.5 s).
 function throwClipTime(sf, m) {
-  if (sf < m.startup) return 1.5 + 0.4 * (sf / m.startup);
+  if (sf < m.startup) {
+    // Ease the wrist into the grip, matching the paired clip at contact.
+    const progress = sf / m.startup;
+    return lerp(1.5, THROW_GRAB, progress + 0.6 * Math.max(0, progress - 0.4) ** 2 * (1 - progress));
+  }
   return THROW_GRAB + ((sf - m.startup) / 60) * 1.6;
 }
 

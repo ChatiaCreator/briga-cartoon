@@ -17,8 +17,11 @@ function skins(){
 }
 function render(){
   const q=norm($('search').value.trim());
-  const match=rows.filter(r=>(!$('who').value || r.id===$('who').value) &&
-    ($('skin').value==='all'||r.skin===$('skin').value) && (!$('type').value||r.kind===$('type').value)
+  const fingerMode = $('type').value === 'Dedos';
+  const data = fingerMode ? rows.filter(r => r.fingers).map(r => ({ ...r, ...r.fingers }))
+    .sort((a,b) => b.grade - a.grade || b.deg - a.deg) : rows;
+  const match=data.filter(r=>(!$('who').value || r.id===$('who').value) &&
+    ($('skin').value==='all'||r.skin===$('skin').value) && (fingerMode||!$('type').value||r.kind===$('type').value)
     && norm([name(r),r.mv,r.bone,r.clip].join(' ')).includes(q));
   $('cards').replaceChildren(...[3,2,1,0].map(i=>{
     const b=document.createElement('button');
@@ -58,7 +61,8 @@ function populate(data){
   render();
 }
 $('who').onchange=()=>{skins();render()};
-$('skin').onchange=$('type').onchange=$('search').oninput=render;
+$('skin').onchange=$('search').oninput=render;
+$('type').onchange=()=>{grade=-1;render()};
 $('csv').onclick=()=>{
   const table=[['Lutador','Skin','Golpe','Código','Variação','Prioridade','Medição','Osso','Graus','Quadro','Alertas','Quadros','Clipe','Link'],
     ...visible.map(r=>[CHARACTERS[r.id].name,skinName(r),name(r),r.mv,r.v+1,grades[r.grade],r.kind,r.bone,String(r.deg).replace('.',','),r.sf,r.flagged,r.frames,r.clip,new URL(link(r),location.href).href])];

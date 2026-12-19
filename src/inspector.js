@@ -49,12 +49,13 @@ function draw() {
   const sf=+frame.value, mv=move.value, m=CHARACTERS[fighter.value].moves[mv];
   const air=mv.startsWith('j');
   const pose=sample(game,mv,+variant.value,sf), f=game.f[0];
+  const adjusted = pose.balancePunch || pose.balanceGuardArms;
   const active=moveActive(f);
   $('phase').textContent=sf<m.startup?'Preparação':active?'Ativo':sf<m.startup+m.active?'Intervalo':m.throw?'Agarrão':'Recuperação';
   $('count').textContent=sf+' / '+frame.max;
-  $('title').textContent=pose.balancePunch?'Com ajuste':'Vista lateral';
+  $('title').textContent=adjusted?'Com ajuste':'Vista lateral';
   $('note').textContent=(pose.upper?.[0] || pose.clip || 'Pose procedural')+'  •  '+
-    (pose.balancePunch?'Comparação sincronizada. ':'Pose isolada, sem ajuste. ')+
+    (adjusted?'Comparação sincronizada. ':'Pose isolada, sem ajuste. ')+
     ($('boxes').checked?'Ciano = vulnerável. Vermelho = ataque corpo a corpo ativo. ':'')+
     (m.throw?'Apenas o atacante. ':!m.box?'Sem caixa de ataque direta. ':'')+
     (air?'Salto em altura de referência. ':'')+'Sem deslocamento da luta ou projéteis.';
@@ -70,10 +71,10 @@ function draw() {
   rig.visible=$('bones').checked;
   renderer.setScissorTest(true);
   for(let i=0;i<2;i++){
-    const a=angle+(i&&!pose.balancePunch ? -.42:0);
+    const a=angle+(i&&!adjusted ? -.42:0);
     camera.position.set(.14+r*Math.sin(a),targetY+distance*Math.sin(pitch),r*Math.cos(a));
     camera.lookAt(.14,targetY,0);
-    c.solvePose(i?pose:{...pose,balancePunch:false});
+    c.solvePose(i?pose:{...pose,balancePunch:false,balanceGuardArms:false});
     c.cartoon($('toon').checked);
     c.root.updateMatrixWorld(true);
     report($(i?'after':'before'));
