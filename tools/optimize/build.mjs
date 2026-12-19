@@ -60,7 +60,7 @@ function copyAccessor(acc, arr = null) {
     .setNormalized(acc.getNormalized());
 }
 // Only clips the game actually names in its code are kept.
-const code = ['poses.js', 'character.js', 'view.js'].map((f) => fs.readFileSync(path.join(ROOT, 'src/render', f), 'utf8')).join('\n')
+const code = ['golpes.js', 'poses.js', 'character.js', 'view.js'].map((f) => fs.readFileSync(path.join(ROOT, 'src/render', f), 'utf8')).join('\n')
   + fs.readFileSync(path.join(ROOT, 'src/main.js'), 'utf8');
 const used = (name) => code.includes(`'${name}'`) || code.includes(`"${name}"`);
 // Long clips cut down to the parts the game plays: windows [from, to] (s) laid end to end with

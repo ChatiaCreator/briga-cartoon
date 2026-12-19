@@ -151,7 +151,8 @@ src/sim/                  simulação determinística (só números inteiros, se
   game.js                 rounds, timer, acertos, defesa, empurrões
 src/render/
   character.js            carrega o GLB, contorno cartoon, IK de braços e pernas
-  poses.js                qual animação cada estado/golpe usa, e em que trecho
+  golpes.js               biblioteca de golpes: a animação e os tempos de cada um, e quem usa
+  poses.js                qual pose cada estado do lutador mostra
   scene.js, effects.js    arena, câmera, explosões "POW!", ração, lata, aura
 src/net/                  rollback (online, igual jogos de luta profissionais) e salas PeerJS
 src/cpu.js                inteligência do computador
@@ -172,7 +173,7 @@ Os ossos do Mixamo têm os mesmos nomes dos ossos dos modelos, mas ficam virados
 1. Baixe no Mixamo como **FBX Binary**, **Without Skin**, 30 fps.
 2. Coloque o arquivo em `tools/mixamo/in/`.
 3. Com o servidor local rodando (`python3 -m http.server 8765`), rode `node tools/mixamo/convert.cjs`. Ele precisa do Playwright.
-4. Ligue a animação (o nome do arquivo, sem `.fbx`) ao golpe ou estado em `src/render/poses.js`.
+4. Ligue a animação (o nome do arquivo, sem `.fbx`) a um golpe da [biblioteca](tools/golpes/README.md), em `src/render/golpes.js`, ou a um estado em `src/render/poses.js`.
 5. Gere os arquivos leves do jogo: `cd tools/optimize && npm install && node build.mjs`. Só entram as animações que o código usa.
 
 Um lutador novo segue o [padrão de personagens](tools/personagem/README.md) e precisa passar no verificador. O `.glb` vai para `tools/models_src/`, entra na lista `FIGHTERS` de `tools/optimize/build.mjs` e em `src/sim/moves.js`.

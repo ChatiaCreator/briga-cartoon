@@ -3,6 +3,7 @@
 // Everything else is procedural (IK targets in model units, see character.js).
 import { CHARACTERS } from '../sim/moves.js';
 import { ROLL_FRAMES } from '../sim/fighter.js';
+import { GOLPES_DE, golpesDe, tocar } from './golpes.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const lerpArr = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
@@ -66,7 +67,6 @@ const ATTACKS = {
   jhk: { base: AIR, W: { rf: [0, 0.1, 0] }, S: { rf: [0.04, 0.02, 0.62], lf: [0, 0.05, -0.05], spine: [-0.2, 0.5, 0], body: [0.2, 0, 0, 0, 0] } },
 };
 
-// Clip-driven attacks: [clip, startupFrom, activeAt, activeTo, recoveryTo], per character.
 const AIRCLIP = { lockXZ: true, clampUp: true };
 // Air punches: the legs stay in the jump (Mixamo "Jumping", same timing as the 'air' pose so
 // nothing jumps) and the upper body throws a real punch from a punch clip (layered).
@@ -84,317 +84,8 @@ function jumpTime(f) {
 function flipBody(f) {
   return [f.flip || 0, 0, 0, 0, 0.9];
 }
-// [clip, startupFrom, activeAt, activeTo, recoveryTo, yaw, rampYaw, opts]: the clip time at
-// the start of the move, at the hit, at the end of the hit and at the end of the recovery. yaw
-// turns the clip (radians, negative = towards the camera, mirrored for the fighter facing left).
-// Both fighters use the Mixamo moves (converted with tools/mixamo/convert.cjs).
-const TRAVEL = { lockXZ: true };   // the game moves the fighter; the clip's own travel is removed
-const CROUCH_UPPER = { crouchUpper: true };
-// Crouching kick and sweep: the crouch's own legs, the front foot shot out along the floor by
-// leg IK (reach, model units); the sweep also turns the body a full circle on the floor.
-const LOW = { crouchKick: { reach: 0.27, lean: -0.04 } };
-const SWEEP = { crouchKick: { reach: 0.3, lean: -0.08, spin: Math.PI * 2 } };
-const LOW_FAR = { crouchKick: { reach: 0.31, lean: -0.07 } };
-const MIXAMO_ATTACKS = {
-  // Jab string from "Quad Punch": pressing LP again chains to the next of its four punches.
-  lp: ['Quad_Punch', 0.36, 0.5, 0.56, 0.66],
-  lp2: ['Quad_Punch', 0.58, 0.7, 0.75, 0.86],
-  lp3: ['Quad_Punch', 0.8, 0.92, 0.98, 1.06],
-  lp4: ['Quad_Punch', 1.04, 1.2, 1.26, 1.5],
-  hp: ['Boxing', 0.2, 0.6, 0.72, 1.6],                        // lunging straight
-  lk: ['Martelo_2', 0.22, 0.45, 0.58, 1.25],                  // capoeira "martelo"
-  hk: ['Inside_Crescent_Kick', 0.95, 1.32, 1.45, 2.3],        // hop and spinning crescent
-  fk: ['Kicking', 0.45, 1.18, 1.36, 1.75, 0, false, TRAVEL],  // VOADORA: run-up jumping kick
-  cw: ['Martelo_Do_Chau_Sem_Mao', 0.3, 1.12, 1.3, 2.1, 0, false, TRAVEL], // ESTRELA
-  // Rising punch out of the crouch.
-  chp: ['box_02', 1.0, 1.75, 1.95, 2.35],
-  // Crouching moves. Punches: the legs stay in the crouch (Mixamo "Crouch Idle") and the upper
-  // body plays a real punch (layered). Kick and sweep: the low slide of "Running Slide", held in
-  // place; the sweep also spins the body a full turn on the floor.
-  clp: ['Punching', 0.2, 0.4, 0.46, 0.7, 0, false, CROUCH_UPPER],
-  clp2: ['Quad_Punch', 0.58, 0.7, 0.75, 0.86, 0, false, CROUCH_UPPER],
-  clk: ['Crouch_Idle', 0.5, 0.5, 0.5, 0.5, 0, false, LOW],
-  chk: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL], // RASTEIRA (Mixamo "Leg Sweep")
-  low: ['Mma_Low_Kick', 0.3, 0.56, 0.64, 1.1, 0, false, TRAVEL],      // CHUTE BAIXO (Mixamo "Mma Kick")
-  // ESQUIVA: the deep duck from Mixamo "Dodging" (the game slides the fighter back).
-  dodge: ['Dodging', 0.05, 0.55, 0.55, 0.75, 0, false, TRAVEL],
-  // RASTEIRA DESLIZANTE (out of the CORRIDINHA): feet first along the floor (Mixamo "Running Slide").
-  slide: ['Running_Slide', 0.05, 0.3, 0.75, 1.3, 0, false, TRAVEL],
-  // Air kicks: only the airborne part, with the clip's own travel and height taken out.
-  jlk: ['Kicking', 0.95, 1.2, 1.32, 1.42, 0, false, AIRCLIP],
-  jhk: ['Inside_Crescent_Kick', 1.12, 1.32, 1.45, 1.58, 0, false, AIRCLIP],
-  // Air punches: a jab and a long straight thrown from the jump.
-  jlp: ['Punching', 0.2, 0.4, 0.46, 0.7, 0, false, AIR_UPPER],
-  jhp: ['Boxing', 0.2, 0.6, 0.72, 1.0, 0, false, AIR_UPPER],
-  // Direction moves: CRUZADO (the punch of the boxing guard, with a step in), UPPER (out of
-  // "Elbow Uppercut Combo"), CHUTE POR CIMA (axe kick).
-  cross: ['Boxing_Guard_A', 0.15, 0.4, 0.5, 0.9, 0, false, TRAVEL],
-  upper: ['Elbow_Uppercut_Combo', 1.0, 1.33, 1.43, 1.9, 0, false, TRAVEL],
-  over: ['MA_Tkd_Axe_Kick', 0.9, 1.3, 1.42, 1.65, 0, false, TRAVEL],
-};
-// Each fighter swaps a few moves for their own (Mixamo clips the player picked).
-const PEC = 'Punch_To_Elbow_Combo';
-// Kicks from the Motifect martial arts pack: [clip, startupFrom, activeAt, activeTo, recoveryTo].
-const MA = {
-  sideKick: ['MA_Tkd_Side_Kick', 0.5, 0.82, 0.92, 1.4, 0, false, TRAVEL],
-  roundHigh: ['MA_Tkd_Roundhouse_High', 0.7, 1.0, 1.08, 1.6, 0, false, TRAVEL],
-  backKick: ['MA_Tkd_Back_Kick', 0.8, 1.18, 1.26, 1.7, 0, false, TRAVEL],
-  axeKick: ['MA_Tkd_Axe_Kick', 0.9, 1.3, 1.42, 1.65, 0, false, TRAVEL],
-  spinHeel: ['MA_Tkd_Spinning_Heel_Kick', 1.4, 1.95, 2.05, 2.5, 0, false, TRAVEL],
-  frontHigh: ['MA_Tkd_Front_Kick_High', 0.3, 0.6, 0.68, 1.0, 0, false, TRAVEL],
-  teep: ['MA_Muay_Thai_Teep', 0.45, 0.85, 0.95, 1.5, 0, false, TRAVEL],
-  mtRound: ['MA_Muay_Thai_Roundhouse', 2.25, 2.6, 2.7, 3.3, 0, false, TRAVEL],
-  bodyKick: ['MA_Muay_Thai_Body_Kick', 0.6, 1.0, 1.08, 1.6, 0, false, TRAVEL],
-  jumpFront: ['MA_Tkd_Jump_Front_Kick', 0.9, 1.5, 1.62, 2.1, 0, false, TRAVEL],
-  jumpSpin: ['MA_Tkd_Jump_Spinning_Kick', 1.5, 2.25, 2.35, 2.8, 0, false, TRAVEL],
-};
-const FFA = 'Fist_Fight_A', FFA_M = 'Fist_Fight_A_Mirror', KJU = 'Knee_Jabs_To_Uppercut', UJ = 'Uppercut_Jab', EUC = 'Elbow_Uppercut_Combo';
-// Front kick: guard, knee up, leg straight out (foot highest at 1.15-1.25 s), back down.
-const FRONT_KICK = ['Front_Kick', 0.9, 1.2, 1.28, 1.6, 0, false, TRAVEL];
-const FRONT_KICK_MIRROR = ['Front_Kick_Mirror', 0.9, 1.2, 1.28, 1.6, 0, false, TRAVEL];
-// Uppercut out of the crouch, from Mixamo "Uppercut Jab".
-const UPPERCUT = [UJ, 0.5, 0.86, 0.95, 1.3, 0, false, TRAVEL];
-const CLIP_ATTACKS = {
-  hotmonster: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_HookHead_R_M', 0.08, 0.32, 0.38, 0.7, 0, false, TRAVEL],     // PATADA DO MONSTRO (Fight Animations pack)
-    sp2: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // MORDIDA DO MONSTRO
-    sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],    // PATADA RASTEIRA
-    tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // PATADA DO MONSTRO: rising uppercut
-    // Jab string mixes in the hooks from "Fist Fight A".
-    lp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
-    lp3: [FFA, 2.55, 2.7, 2.76, 2.95, 0, false, TRAVEL],
-    lk: [FFA, 3.38, 3.6, 3.72, 3.95, 0, false, TRAVEL],     // snap kick from "Fist Fight A"
-    hk: ['Martelo_2', 0.1, 0.45, 0.62, 1.3],
-    hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],    // long straight from "Uppercut Jab"
-    // SOCO+ again and again: straight, hook, hook with the other hand ("Fist Fight A" mirrored in Blender).
-    hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
-    chp: UPPERCUT,
-    tc: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL],  // FÚRIA DO MONSTRO: lunging haymaker
-    tc2: MA.spinHeel,
-    // TERREMOTO: the Motifect hammer fist from above ("gravity crush"), then the pounce ("beast pounce").
-    q1: ['MO_gravity_crush', 2.25, 2.98, 3.1, 3.6, 0, false, TRAVEL],
-    q2: ['MO_beast_pounce', 1.5, 2.5, 2.62, 3.1, 0, false, TRAVEL],
-  },
-  flash: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_SuperMan_Punch_R', 0.15, 0.45, 0.52, 0.85, 0, false, TRAVEL], // SUPERMAN (Fight Animations pack)
-    sp2: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // RAIO SUBINDO
-    sp3: ['Hurricane_Kick', 0.35, 0.6, 1.25, 1.83, 0, false, TRAVEL],  // CHUTE RELÂMPAGO (three hits while it spins)
-    tc3: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // RAIO: rising elbow
-    fk: ['Flying_Kick', 0.0, 0.42, 0.56, 1.1, 0, false, TRAVEL], // VOADORA: flying kick
-    // "Elbow Uppercut Combo": the elbow is his strong punch, the uppercut his crouching one.
-    hp: [EUC, 0.35, 0.7, 0.8, 1.05, 0, false, TRAVEL],
-    chp: [EUC, 1.0, 1.33, 1.43, 1.9, 0, false, TRAVEL],
-    tc: [EUC, 0.95, 1.33, 1.43, 1.9, 0, false, TRAVEL],   // UPPER RELÂMPAGO: the uppercut after the elbow
-    lk: MA.sideKick, hk: MA.roundHigh,
-    tc2: ['Hurricane_Kick', 0.35, 1.0, 1.25, 1.83, 0, false, TRAVEL], // hurricane kick (Mixamo)
-    q1: MA.backKick, q2: MA.jumpSpin,                                     // PIRUETA ELÉTRICA
-  },
-  hgl: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_Block_Idle', 0.0, 0.9, 0.9, 1.0, 0, false, TRAVEL],           // GARANTIA: the guard stance (Fight Animations pack)
-    sp4c: ['FA_90R_UpperCut', 0.2, 0.4, 0.48, 0.8, 0, false, TRAVEL],       // GARANTIA: the counter uppercut
-    sp2: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL], // MACACO HIDRÁULICO
-    sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // PNEU: rolls it off both hands
-    tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // PARAFUSADA: hook
-    hp: ['Illegal_Headbutt', 0.4, 0.84, 0.92, 1.4, 0, false, TRAVEL],    // headbutt
-    tc: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL],
-    // Front kick (Mixamo "Kicking"); kicking again throws it with the other leg (the same clip
-    // mirrored in Blender: tools/blender/mirror_anim.py).
-    lk: FRONT_KICK, lk2: FRONT_KICK_MIRROR,
-    hk: MA.mtRound, tc2: MA.axeKick,
-    jhk: ['Flying_Bicycle_Kick', 0.0, 0.3, 0.45, 0.66, 0, false, AIRCLIP], // bicycle kick in the air
-    special: ['Running_Slide', 0.05, 0.3, 0.75, 1.3, 0, false, TRAVEL],   // CARRINHO
-    dodge: ['Long_Right_Side_Step', 0.05, 0.4, 0.4, 0.8, 0, false, TRAVEL],
-    // REVISÃO COMPLETA: the cross of "Jab Cross" and the lunging straight of "Boxing", screwdriver in hand.
-    q1: ['G_Jab_Cross', 0.5, 0.71, 0.8, 1.1, 0, false, { ...TRAVEL, hand: 'screwdriver' }],
-    q2: ['Boxing', 0.2, 0.68, 0.78, 1.5, 0, false, { ...TRAVEL, hand: 'screwdriver' }],
-  },
-  davidson: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_BTwist_Kick', 0.2, 0.58, 0.74, 1.1, 0, false, TRAVEL],       // PARAFUSO (Fight Animations pack)
-    sp2: MA.spinHeel,                                                    // MEIA-LUA
-    sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],    // RASTEIRA
-    tc3: [EUC, 1.0, 1.33, 1.43, 1.9, 0, false, TRAVEL],              // BOLADÃO: rising uppercut
-    lk: ['Pontera', 0.2, 0.52, 0.68, 1.05, 0, false, TRAVEL],           // ponteira (front kick)
-    // SOCO+ again and again: straight, hook, hook with the other hand ("Fist Fight A" mirrored in Blender).
-    hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
-    hk: ['Chapa_Giratoria', 1.2, 1.76, 1.92, 2.3, 0, false, TRAVEL],    // chapa giratória
-    tc: ['Chapa_Giratoria', 1.0, 1.76, 1.92, 2.3, 0, false, TRAVEL],
-    tc2: MA.jumpSpin,
-    special: ['Chapa_Giratoria', 0.9, 1.76, 1.92, 2.3, 0, false, TRAVEL],
-    q1: ['Queshada_1', 1.75, 2.1, 2.2, 2.6, 0, false, TRAVEL],          // MALANDRAGEM: queixada
-    q2: ['Armada', 0.3, 1.22, 1.32, 1.63, 0, false, TRAVEL],            // then the armada
-  },
-  anderon: {
-    ...MIXAMO_ATTACKS,
-    sp2: MA.jumpFront,                                                   // JOELHADA VOADORA
-    sp3: ['Martelo_2', 0.1, 0.45, 0.62, 1.3, 0, false, TRAVEL],        // MARTELO
-    sp4: ['RK_RoundHouseKick', 7.0, 7.86, 7.96, 8.4, 0, false, TRAVEL], // CHUTE TORNADO (Rokoko mocap)
-    tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // SAIDEIRA: uppercut
-    // Mixamo "Punching" opens the jab string, then the hooks of "Punch To Elbow Combo".
-    lp: ['Punching', 0.2, 0.4, 0.46, 0.7],
-    lp2: [PEC, 0.85, 1.08, 1.14, 1.4, 0, false, TRAVEL],
-    lp3: [PEC, 1.6, 1.86, 1.92, 2.1, 0, false, TRAVEL],
-    lp4: [PEC, 2.1, 2.34, 2.4, 2.6, 0, false, TRAVEL],
-    hp: [PEC, 2.65, 2.94, 3.02, 3.4, 0, false, TRAVEL],     // elbow
-    hk: ['Armada', 0.55, 1.22, 1.32, 1.63, 0, false, TRAVEL], // capoeira "armada"
-    tc: ['Armada', 0.3, 1.22, 1.32, 1.63, 0, false, TRAVEL],
-    special: ['Armada', 0.25, 1.22, 1.32, 1.63, 0, false, TRAVEL],
-    tc2: MA.mtRound,
-    // RODA DE CAPOEIRA: meia-lua de frente, then meia-lua de compasso.
-    q1: ['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6, 0, false, TRAVEL],
-    q2: ['Meia_Lua_De_Compasso', 0.5, 1.18, 1.28, 1.73, 0, false, TRAVEL],
-  },
-  // Genildo (boxing and muay thai): Mixamo clips G_* (tools/mixamo/in), all with the feet on the
-  // floor. Times from the point where the fist or foot is furthest forward.
-  genildo: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_SpiningHookKick', 0.25, 0.7, 0.76, 1.1, 0, false, TRAVEL],  // GIRO DA VIATURA (Fight Animations pack)
-    sp2: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL], // ENQUADRO NO ALTO
-    tc3: UPPERCUT,                                                       // ABORDAGEM: uppercut
-    // SOCO again and again: jab, the cross of "Jab Cross", a hook to the head.
-    lp: ['G_Lead_Jab', 0.15, 0.33, 0.42, 0.85, 0, false, TRAVEL],
-    lp2: ['G_Jab_Cross', 0.5, 0.68, 0.76, 1.1, 0, false, TRAVEL],
-    lp3: ['G_Hook_Head', 0.25, 0.48, 0.56, 0.95, 0, false, TRAVEL],
-    lp4: ['G_Jab_Cross', 0.5, 0.68, 0.76, 1.1, 0, false, TRAVEL],
-    // SOCO+: right cross, then a hook (alternating).
-    hp: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],
-    hp2: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],
-    clp: ['G_Body_Jab_Cross', 0.2, 0.42, 0.5, 0.8, 0, false, CROUCH_UPPER],
-    lk: ['G_Roundhouse_Front', 0.6, 0.97, 1.07, 1.5, 0, false, TRAVEL],   // mid kick
-    hk: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],    // high roundhouse
-    chp: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],          // uppercut (launches)
-    tc: ['G_Elbow_Uppercut', 0.4, 0.68, 0.78, 1.3, 0, false, TRAVEL],     // ENQUADRO: rising elbow
-    tc2: ['G_Muay_Thai_Knee', 0.35, 0.7, 0.8, 1.4, 0, false, TRAVEL],     // muay thai knee (knocks down)
-    fk: MA.jumpFront,
-    // BACULEJO: a knee in the clinch ("Knee Jabs To Uppercut"), then the pistol brought down from
-    // above with the right hand (Motifect "magic sword slash").
-    q1: [KJU, 1.3, 1.68, 1.78, 2.05, 0, false, TRAVEL],
-    q2: ['MO_magic_sword_slash', 0.7, 1.6, 1.75, 2.3, 0, false, { ...TRAVEL, hand: 'gun', grip: true }],
-  },
-  hallsmonster: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_Tornado720_R', 0.1, 0.55, 1.0, 1.45, 0, false, TRAVEL],      // FURACÃO MENTOLADO (Fight Animations pack)
-    sp2: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],       // PIRULITO
-    sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // BALA DE GOMA
-    tc3: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],  // HEADSHOT: cross
-    hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
-    hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
-    tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // DOCE PANCADA: a big hook
-    tc2: MA.spinHeel,
-    special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // TRUFADA
-    // PIRULITADA: sword swings from Quaternius' UAL2 (CC0) with a giant lollipop: a forward slash,
-    // then the big blow from above of "Sword Heavy Combo".
-    q1: ['UAL2_Sword_Regular_A', 0.0, 0.25, 0.3, 0.43, -0.7, false, { ...TRAVEL, hand: 'pirulito' }],
-    q2: ['UAL2_Sword_Heavy_Combo', 2.0, 2.65, 2.8, 3.5, 0, false, { ...TRAVEL, hand: 'pirulito' }],
-  },
-  // Gustavo (footballer): kicks. Double front kick (Mixamo, both kicks), high roundhouse that
-  // launches, the strong front kick, and the spinning MMA kick as his special.
-  gustavo: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_FrontKick_Jump', 0.15, 0.57, 0.64, 0.9, 0, false, TRAVEL],    // VOLEIO (Fight Animations pack)
-    sp2: MA.jumpFront,                                                   // BICICLETA: jumping kick
-    sp3: ['Running_Slide', 0.05, 0.3, 0.75, 1.3, 0, false, TRAVEL],     // CANETA: the slide (through the legs)
-    tc3: ['Illegal_Headbutt', 0.4, 0.84, 0.92, 1.4, 0, false, TRAVEL],  // CABEÇADA: header
-    lk: ['G_Double_Front_Kick', 0.3, 0.62, 0.7, 1.4, 0, false, TRAVEL],
-    lk2: ['G_Double_Front_Kick', 0.72, 0.87, 0.95, 1.5, 0, false, TRAVEL],
-    tc: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],     // GOLAÇO
-    tc2: FRONT_KICK,                                                        // CHUTÃO
-    special: ['G_Mma_Roundhouse', 0.3, 0.73, 0.82, 1.5, 0, false, TRAVEL], // PEDALADA
-    q1: ['Chapa_2', 0.2, 0.55, 0.65, 1.2, 0, false, TRAVEL],                // TIRO DE META: chapa
-    q2: ['Goalkeeper_Drop_Kick', 1.3, 2.11, 2.2, 2.9, 0, false, TRAVEL],    // then the volley
-  },
-  // Arthur (kid footballer): kicks like Gustavo, but quicker; his super is the flying kick.
-  arthur: {
-    ...MIXAMO_ATTACKS,
-    sp2: ['Illegal_Headbutt', 0.2, 0.84, 0.92, 1.45, 0, false, TRAVEL], // CABECEIO
-    sp3: ['Leg_Sweep_360', 0.8, 1.25, 1.4, 1.95, 0, false, TRAVEL],     // CHUTE RASTEIRO
-    tc3: MA.frontHigh,                                                       // CHAPÉU: rising high kick
-    lk: ['G_Double_Front_Kick', 0.3, 0.62, 0.7, 1.4, 0, false, TRAVEL],
-    lk2: ['G_Double_Front_Kick', 0.72, 0.87, 0.95, 1.5, 0, false, TRAVEL],
-    tc: ['G_Roundhouse_Kick', 0.6, 1.03, 1.12, 1.7, 0, false, TRAVEL],     // TABELINHA
-    tc2: MA.teep,                                                           // LANÇAMENTO
-    special: MA.jumpSpin,                                                   // ELÁSTICO
-    super: ['Flying_Kick', 0.0, 0.42, 0.62, 1.1, 0, false, TRAVEL],        // VOADORA!
-    q1: MA.bodyKick,                                                        // TABELA: side-foot kick
-    q2: ['G_Mma_Roundhouse', 0.3, 0.73, 0.82, 1.5, 0, false, TRAVEL],       // CHUTE DE PRIMEIRA
-    sp4: ['RK_Throw_In', 5.9, 6.68, 6.75, 7.5, 0, false, TRAVEL],             // LATERAL (Rokoko mocap)
-  },
-  // KaZaA (the game's creator): a boxer; his super raises both hands and glitches the opponent.
-  kazaa: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_BackFist_R', 0.05, 0.26, 0.32, 0.7, 0, false, TRAVEL],        // P2P: the backfist once back (Fight Animations pack)
-    sp2: UPPERCUT,                                                       // OVERCLOCK
-    sp3: ['MO_point_at_opponent', 0.6, 1.3, 1.5, 2.4, 0, false, TRAVEL], // POP-UP
-    tc3: ['G_Uppercut', 0.3, 0.55, 0.65, 1.2, 0, false, TRAVEL],          // DEBUG: uppercut
-    hp: ['G_Cross_Punch', 0.75, 1.1, 1.2, 1.6, 0, false, TRAVEL],
-    hp2: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],
-    tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],                    // CTRL+ALT+DEL: a big hook
-    tc2: MA.roundHigh,                                                      // REINICIAR
-    special: [UJ, 1.5, 1.98, 2.06, 2.45, 0, false, TRAVEL],               // TELA AZUL: long lunging straight
-    super: ['Magic_Attack_2H', 0.3, 1.4, 1.5, 2.1, 0, false, TRAVEL],     // BUG NO SISTEMA!
-    // DOWNLOAD: both palms pushed out (Motifect "cast wind blast"), then the arm brought down from
-    // above ("cast lightning bolt").
-    q1: ['MO_cast_wind_blast', 2.2, 2.75, 2.9, 3.4, 0, false, TRAVEL],
-    q2: ['MO_cast_lightning_bolt', 1.2, 2.15, 2.3, 2.9, 0, false, TRAVEL],
-  },
-  // Jorge (rock and capoeira): the Mixamo capoeira pack. Times where the foot is highest.
-  jorge: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_AxeKick_Jump', 0.15, 0.73, 0.84, 1.05, 0, false, TRAVEL],      // MARTELO PUNK (Fight Animations pack)
-    lk: ['Bencao', 0.25, 0.55, 0.65, 1.3, 0, false, TRAVEL],                // BÊNÇÃO: push kick
-    hk: ['Queshada_1', 1.75, 2.05, 2.15, 2.6, 0, false, TRAVEL],            // QUEIXADA
-    tc: ['Meia_Lua_De_Compasso', 0.5, 1.18, 1.28, 1.73, 0, false, TRAVEL],  // MEIA-LUA DE COMPASSO (launches)
-    tc2: ['Chapeu_De_Couro', 0.4, 1.5, 1.6, 2.2, 0, false, TRAVEL],         // CHAPÉU DE COURO
-    tc3: ['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6, 0, false, TRAVEL],    // RABO DE ARRAIA
-    sp2: ['Flip_Kick_Back', 0.5, 0.95, 1.1, 1.9, 0, false, TRAVEL],         // AÚ BATIDO: kick into a back flip
-    sp3: ['Flip_Kick_Front', 0.4, 1.25, 1.45, 1.55, 0, false, TRAVEL],      // STAGE DIVE: front flip onto the opponent
-    // GUITARRADA and SOLO FINAL: sword swings from Quaternius' Universal Animation Library 2 (CC0),
-    // with the guitar held by the neck. The first swing turns the hips from -35 to +100 degrees: turned
-    // 40 degrees towards the camera all along.
-    gt1: ['UAL2_Sword_Regular_A', 0.0, 0.25, 0.3, 0.43, -0.7, false, { ...TRAVEL, hand: 'guitarra_bat' }],
-    gt2: ['UAL2_Sword_Regular_C', 0.0, 0.65, 0.72, 1.1, 0, false, { ...TRAVEL, hand: 'guitarra_bat' }],
-  },
-  lula: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_HookBody_R_M', 0.08, 0.3, 0.36, 0.65, 0, false, TRAVEL],     // FAZ O PIX (Fight Animations pack)
-    sp2: UPPERCUT,                                                       // PICANHA NO ALTO
-    sp3: ['MO_point_at_opponent', 0.6, 1.3, 1.5, 2.4, 0, false, TRAVEL], // DISCURSO
-    tc3: ['G_Hook_Punch', 0.85, 1.1, 1.2, 1.6, 0, false, TRAVEL],     // SOCO DO POVÃO: hook
-    hp: [UJ, 1.7, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // long straight, then the hooks
-    hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
-    tc: [FFA, 2.45, 2.7, 2.76, 3.05, 0, false, TRAVEL],    // COMPANHEIRADA: a big hook
-    tc2: MA.mtRound,
-    hk: ['RK_BigFrontKick', 3.55, 3.98, 4.08, 4.5, 0, false, TRAVEL], // big push kick (Rokoko mocap)
-    special: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL], // PICANHA: heavy straight with a step in
-    super: ['Faz_o_L', 0.0, 0.6, 0.7, 1.8, 0, false, { ...TRAVEL, lHand: true }], // FAZ O L! (made in Blender)
-    q1: ['G_Body_Jab_Cross', 0.3, 0.7, 0.8, 1.1, 0, false, TRAVEL],        // PALANQUE: punch to the body
-    q2: ['G_Uppercut', 0.3, 0.59, 0.7, 1.2, 0, false, TRAVEL],             // then the fist up high
-  },
-  trump: {
-    ...MIXAMO_ATTACKS,
-    sp4: ['FA_BackFist_180', 0.1, 0.37, 0.43, 0.75, 0, false, TRAVEL],      // DECRETO (Fight Animations pack)
-    sp2: UPPERCUT,                                                       // VETO
-    sp3: ['Fireball', 0.9, 2.05, 2.15, 3.0, 0, false, TRAVEL],          // TACADA DE GOLFE: a two-handed swing
-    tc3: ['G_Hook_Head', 0.25, 0.48, 0.56, 0.95, 0, false, TRAVEL],     // TARIFA EXTRA: hook to the head
-    // Straight cross from Quaternius' "Universal Animation Library" (CC0, converted from its
-    // Unreal-style rig: tools/mixamo/convert.html, map "ual"); arm out 0.27-0.53 s.
-    hp: ['UAL_Punch_Cross', 0.1, 0.27, 0.36, 0.85, 0, false, TRAVEL],
-    // SOCO+ again and again: straight, hook, hook with the other hand ("Fist Fight A" mirrored in Blender).
-    hp2: [FFA, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL], hp3: [FFA_M, 1.35, 1.55, 1.62, 1.85, 0, false, TRAVEL],
-    tc: ['Boxing', 0.2, 0.6, 0.72, 1.5, 0, false, TRAVEL],      // ACORDO FECHADO: lunging haymaker
-    tc2: MA.mtRound,
-    hk: ['RK_BigFrontKick', 3.55, 3.98, 4.08, 4.5, 0, false, TRAVEL], // big push kick (Rokoko mocap)
-    special: [UJ, 1.5, 1.98, 2.06, 2.45, 0, false, TRAVEL],   // TARIFAÇO: long lunging straight
-    super: ['laugh_01', 1.6, 2.33, 2.45, 4.0, 0, false, TRAVEL], // laughs, points (arm out at 2.33 s), laughs
-    // NEGOCIAÇÃO: the stiff-armed shove of Motifect "charge forward shoulder", then the backhand of
-    // "shield bash".
-    q1: ['MO_charge_forward_shoulder', 0.5, 1.1, 1.3, 1.8, 0, false, TRAVEL],
-    q2: ['MO_shield_bash', 0.85, 1.2, 1.35, 1.9, 0, false, TRAVEL],
-  },
-};
+// Which clip each move plays, and when its blow lands: the move library (golpes.js).
+const CLIP_ATTACKS = Object.fromEntries(Object.keys(GOLPES_DE).map((id) => [id, golpesDe(id)]));
 
 // Clip time for sim frame x of a move: passes exactly through the move's keys (clip at the
 // start, at the first and last active frame, at the end of the recovery), so the hit lands on
@@ -433,10 +124,10 @@ function clipTimeAt(xs, ys, x) {
 
 function attackPose(f, m, t) {
   const set = CLIP_ATTACKS[f.char] || CLIP_ATTACKS.flash;
-  // Chained repeats of the same move cycle through its variants (lp, lp2, lp3…).
+  // Chained repeats of the same move cycle through its sequence in the library.
   // The close SOCO+ (nhp) plays the fighter's own strong punch, faster (its frame data is shorter).
   const mv = f.mv === 'nhp' && !set.nhp ? 'hp' : f.mv;
-  const variants = [set[mv], set[mv + '2'], set[mv + '3'], set[mv + '4']].filter(Boolean);
+  const variants = set[mv] || [];
   // The strong punch alternates every time it is thrown (counted by view.js), not only in chains.
   const pick = mv === 'hp' && f.hpCount != null ? f.hpCount : f.chain;
   const ca = variants[pick % Math.max(1, variants.length)];
@@ -545,7 +236,8 @@ function maxPose(f, m) {
     const starts = m.hits.map((h) => m.startup + h);
     const s = segmentOf(t, starts);
     if (f.char === 'flash') return { ...CLIP, clip: 'run', clipTime: ((t / 60) * 2.4) % 1.25, spine: [0.34, -0.3, 0], alpha: 0.6, key: `max:${s}` };
-    const clips = [CLIP_ATTACKS.arthur.super, MA.jumpSpin, CLIP_ATTACKS.arthur.super];
+    const [voadora] = CLIP_ATTACKS.arthur.super;
+    const clips = [voadora, tocar('chute_giratorio_saltando'), voadora];
     const pose = segment(t, starts, m.win, total, s, clips[s]);
     if (s === 0) return pose;
     return enterClip(pose, t, starts[s] - 8, sf => maxPose({ ...f, sf }, m));
@@ -674,7 +366,7 @@ function specialPose(f, m) {
     const total = m.startup + m.active + m.recovery;
     const starts = m.hits.map((h) => m.startup + h);
     const s = segmentOf(t, starts);
-    const clips = [['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6], ['Chapa_2', 0.2, 0.55, 0.65, 1.05], MA.jumpSpin];
+    const clips = [['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6], ['Chapa_2', 0.2, 0.55, 0.65, 1.05], tocar('chute_giratorio_saltando')];
     const pose = segment(t, starts, m.win, total, s, clips[s]);
     if (s === 0) return pose;
     return enterClip(pose, t, starts[s] - 8, sf => specialPose({ ...f, sf }, m));
@@ -838,7 +530,7 @@ function throwClipTime(sf, m) {
 // pulse: doubles over again at each blow; fall: frames before the slam they start falling).
 const GRABS = {
   flash: { clip: 'MA_Wrestling_Single_Leg_Takedown', reach: [0.6, 0.95], hit: 2.1, end: 3.4, held: ['hit_to_body_02', 0.15, 0.7], fall: 24 },
-  genildo: { clip: KJU, reach: [0.6, 1.04], hit: 3.58, end: 4.15, held: ['hit_to_stomach', 0.1, 0.4], pulse: true },
+  genildo: { clip: 'Knee_Jabs_To_Uppercut', reach: [0.6, 1.04], hit: 3.58, end: 4.15, held: ['hit_to_stomach', 0.1, 0.4], pulse: true },
   anderon: { clip: 'MA_Wrestling_Double_Leg_Takedown', reach: [0.3, 0.55], hit: 0.95, end: 0.95, stand: true, held: ['hit_to_body_02', 0.15, 0.45], fall: 26 },
   hgl: { clip: 'Illegal_Headbutt', reach: [0.2, 0.55], hit: 0.88, end: 1.45, held: ['hit_to_body_01', 0.1, 0.35] },
   davidson: { clip: 'MA_Judo_Hip_Throw', reach: [0.6, 1.0], hit: 2.4, end: 3.3, held: ['hit_to_body_02', 0.15, 0.7], fall: 30 },
@@ -1192,5 +884,5 @@ function rawPose(f, g, T) {
 export function variantCount(id, mv) {
   const set = CLIP_ATTACKS[id] || CLIP_ATTACKS.flash;
   const key = mv === 'nhp' && !set.nhp ? 'hp' : mv;
-  return Math.max(1, ['', '2', '3', '4'].filter(s => set[key+s]).length);
+  return Math.max(1, set[key]?.length || 0);
 }

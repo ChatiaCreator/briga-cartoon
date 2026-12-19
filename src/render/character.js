@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 export const HEIGHT = 1.8; // metres on screen
+// Clips authored too low, even on the reference rig: raised this much (model units).
+const CLIP_LIFT = { Crouch_Idle: 0.028, Crouch_To_Stand: 0.02 };
 const IN_PLACE = new Set(['run', 'Short_Step_Forward', 'Step_Backward']);
 
 const loader = new GLTFLoader();
@@ -163,8 +165,10 @@ function makeOutline(mesh, thickness) {
 // Other models with the same bone names but differently rolled bones get their clips
 // corrected on the fly (see Character.retarget).
 let REF_REST = null;
+let REF_HIPS = 0; // its standing hips height
 export function setReferenceRig(root) {
   REF_REST = new Map();
+  REF_HIPS = boneByName(root, 'Hips')?.position.y || 0;
   // anims.glb has no skin, so GLTFLoader imports its reference joints as plain nodes.
   root.traverse((o) => { if (o.isBone || o.name.startsWith('mixamorig')) REF_REST.set(o.name, o.quaternion.clone()); });
 }
@@ -430,7 +434,7 @@ export class Character {
         };
       }
     }
-    this.clips[clip.name] = { duration: clip.duration, samplers, hips };
+    this.clips[clip.name] = { duration: clip.duration, samplers, hips, lift: CLIP_LIFT[clip.name] || 0 };
   }
 
   resetPose() {
@@ -465,8 +469,14 @@ export class Character {
       const v = h.interp.evaluate(t);
       const k = clip.duration > 0 ? t / clip.duration : 0;
       const rest = this.rest[this.bones.indexOf(this.b.Hips)][0];
+      // The clip's hips height is for the reference rig's legs: adjusted to this model's, so the
+      // feet stay on the floor (shorter legs used to float, longer ones to sink). Fully standing,
+      // less and less as the hips go down: a body lying on the floor does not rest on its legs.
+      const stand = REF_HIPS > 0 ? Math.min(1, Math.max(0, v[1] / REF_HIPS)) : 0;
+      // opts.hipsOf: thrown over the shoulder, the body follows the thrower's legs, not its own.
+      const y = clip.lift + v[1] + ((opts?.hipsOf ?? rest.y) - REF_HIPS) * stand * stand;
       // Keep the clip's sway around the rest spot, minus its overall drift.
-      this.b.Hips.position.set(rest.x + (v[0] - h.x0 - h.dx * k), v[1], rest.z + (v[2] - h.z0 - h.dz * k));
+      this.b.Hips.position.set(rest.x + (v[0] - h.x0 - h.dx * k), y, rest.z + (v[2] - h.z0 - h.dz * k));
       if (opts?.lockXZ) { this.b.Hips.position.x = rest.x; this.b.Hips.position.z = rest.z; }
       // Paired clips (throws): positions relative to a point of another clip (the thrower's
       // hips at the grab), so two characters standing at the same spot line up as authored.
@@ -478,7 +488,7 @@ export class Character {
           this.b.Hips.position.z = rest.z + (v[2] - a[2]);
         }
       }
-      if (opts?.clampUp) this.b.Hips.position.y = Math.min(v[1], rest.y);
+      if (opts?.clampUp) this.b.Hips.position.y = Math.min(y, rest.y);
       // opts.hipDy: lowers (or raises) the clip's hips (model units), for clips whose standing
       // height came out off (Quaternius' UAL Roll stands about 0.24 too high).
       if (opts?.hipDy) this.b.Hips.position.y += opts.hipDy;
@@ -560,6 +570,9 @@ export class Character {
     }
     this.limitArmTwist();
   }
+
+  // Standing hips height (the units of the hips bone), see playClipAt.
+  get hipsHeight() { return this.rest[this.bones.indexOf(this.b.Hips)][0].y; }
 
   hasClip(name) { return !!this.clips[name]; }
 

@@ -221,6 +221,7 @@ export class GameView {
       const P = poseFor(view, g, this.T + i * 0.37);
       poses.push(P);
       c.root.updateMatrixWorld(true);
+      if (thrown) P.hipsOf = this.chars[1 - i].hipsHeight;
       c.applyPose(P, dt);
       c.cartoon?.(this.arena.cartoon);
       const sh = this.shadows[i];
