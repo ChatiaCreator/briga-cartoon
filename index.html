@@ -162,6 +162,7 @@
       <h2 class="sel-title"><span id="selTitle">Escolha os lutadores</span></h2>
       <section class="picker p1" data-p="0">
         <button type="button" class="ptag" data-pick="0" aria-pressed="true"><b>P1</b><span id="selLabel0">Você</span></button>
+        <button type="button" class="devbtn" title="Trocar quem usa o controle e o teclado"><span><i id="dev0"></i> ⇄</span></button>
         <div class="pglow" aria-hidden="true"></div>
         <img class="pick-image" alt="">
         <b class="pname"><span></span></b>
@@ -171,6 +172,7 @@
       </section>
       <section class="picker p2" data-p="1">
         <button type="button" class="ptag" data-pick="1" aria-pressed="false"><b>P2</b><span id="selLabel1">Computador</span></button>
+        <button type="button" class="devbtn" title="Trocar quem usa o controle e o teclado"><span><i id="dev1"></i> ⇄</span></button>
         <div class="pglow" aria-hidden="true"></div>
         <img class="pick-image" alt="">
         <b class="pname"><span></span></b>
@@ -303,6 +305,9 @@
           <tr><td>LB</td><td>Atalho do especial</td></tr>
           <tr><td>LT / RT</td><td>VOADORA / ESTRELA</td></tr>
           <tr><td>Back / Select</td><td>PROVOCAR</td></tr>
+          <tr><td>Start</td><td>Pausar</td></tr>
+          <tr><td>Nos menus</td><td>Direcional escolhe, A confirma, B volta</td></tr>
+          <tr><td>2 jogadores</td><td>Dois controles, ou um no controle e outro no teclado. Troque em ⇄ na escolha de lutador ou na pausa</td></tr>
         </table>
       </div>
       <div class="ov panel" style="--x:872;--y:578;--w:664;--h:192">
@@ -356,6 +361,7 @@
       <div class="pbtns">
         <button id="resumeBtn" class="sbtn fight"><span>Continuar</span></button>
         <button id="rematchBtn" class="sbtn fight hidden"><span>Revanche</span></button>
+        <button id="pauseDevs" class="devbtn hidden" title="Trocar quem usa o controle e o teclado"><span><i id="pauseDev0"></i> ⇄ <i id="pauseDev1"></i></span></button>
         <button id="quitBtn" class="sbtn back"><span>Sair para o menu</span></button>
       </div>
     </div>

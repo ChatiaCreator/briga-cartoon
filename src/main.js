@@ -9,7 +9,8 @@ import { poseFor } from './render/poses.js';
 import { createGame, step, checksum } from './sim/game.js';
 import { createFighter } from './sim/fighter.js';
 import { CHARACTERS, lookOf } from './sim/moves.js';
-import { readInput, attachKeyboard } from './input.js';
+import { readInput, attachKeyboard, swapControls, localDevices } from './input.js';
+import { createPadNav } from './padnav.js';
 import { arcadeController } from './arcade-ui.js';
 import { Cpu } from './cpu.js';
 import { Training } from './training.js';
@@ -115,11 +116,18 @@ function openSelect(mode) {
   $('selTitle').textContent = solo ? 'Escolha seu lutador' : 'Escolha os lutadores';
   $('fightTxt').textContent = mode === 'arcade' ? 'INICIAR' : solo ? 'CONTINUAR ▶' : mode === 'train' ? 'TREINAR!' : 'LUTAR!';
   $('stageHint').classList.toggle('hidden', mode !== 'online');
+  renderDevices();
   renderCards();
   renderStages();
   for (const c of sel.chars) prefetch(CHARACTERS[c].model); // start downloading the picked fighters
   show('select');
 }
+
+// Two players on the same computer: who has the controller and who has the keyboard.
+function renderDevices() {
+  localDevices().forEach((name, p) => { $(`dev${p}`).textContent = name; $(`pauseDev${p}`).textContent = `P${p + 1}: ${name}`; });
+}
+for (const b of document.querySelectorAll('.devbtn')) b.onclick = () => { swapControls(); renderDevices(); sfx('click'); };
 
 function portraitOf(id) {
   return PORTRAIT_FILES[id] || portraits[id];
@@ -756,6 +764,7 @@ function openEndMenu(text) {
   $('pauseTitle').textContent = text;
   $('pauseMsg').textContent = '';
   $('resumeBtn').classList.add('hidden');
+  $('pauseDevs').classList.add('hidden');
   $('rematchBtn').classList.remove('hidden');
   $('rematchBtn').disabled = false;
   $('pause').classList.remove('hidden');
@@ -768,6 +777,8 @@ function openPause() {
   $('pauseMsg').textContent = '';
   $('resumeBtn').classList.remove('hidden');
   $('rematchBtn').classList.add('hidden');
+  $('pauseDevs').classList.toggle('hidden', match.mode !== 'local');
+  renderDevices();
   $('pause').classList.remove('hidden');
   if (match.mode !== 'online') match.paused = true;
 }
@@ -810,6 +821,24 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('blur', () => { if (match && match.mode !== 'online') openPause(); });
 
+// ---------- Controller in the menus ----------
+const padNav = createPadNav({
+  fighting: () => !!match,
+  onStart(scope) {
+    if (scope?.id === 'select') $('fightBtn').click();
+    else if (scope?.id === 'pause') { if (match && !match.ended) closePause(); }
+    else if (!scope) openPause();
+  },
+  // Both fighters picked: the highlight goes to LUTAR!
+  afterPress: (el) => (el.classList.contains('card') && sel.active === 0 ? $('fightBtn') : null),
+  onPads({ left }) {
+    renderDevices();
+    if (!left || !match || match.ended || match.mode === 'online') return;
+    openPause();
+    $('pauseMsg').textContent = 'O controle desligou. Ligue de novo e aperte um botão, ou continue no teclado.';
+  },
+});
+
 // ---------- Main loop ----------
 function resize() {
   if (!renderer) return;
@@ -846,6 +875,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   watchPerformance(dt);
+  padNav.update(now);
   if (match) {
     const m = match;
     if (!m.paused && !m.hold) {
