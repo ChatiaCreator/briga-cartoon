@@ -28,7 +28,7 @@ const ANIMS_ONLY = process.argv.includes('--anims-only');
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
 // Fighters whose mesh comes from another file (hotmonster.glb stays: it is the reference rig
 // and carries its own clips; its Mixamo-rigged body is hotmonster_mixamo.glb).
-const MODEL_FILE = { hotmonster: 'hotmonster_mixamo', anderon: 'anderon_mixamo', davidson: 'davidson_mixamo', hgl: 'hgl_mixamo', flash: 'flash_mixamo', gustavo: 'gustavo_mixamo', trump: 'trump_mixamo', lula: 'lula_mixamo', arthur: 'arthur_mixamo', kazaa: 'kazaa_mixamo', jorge: 'jorge_mixamo', genildo: 'genildo3_mixamo', flash_sport: 'flash_sport_mixamo', genildo_mal: 'genildo_mal_mixamo', flash4: 'flash4_mixamo', genildo_bope: 'genildo_bope_mixamo' };
+const MODEL_FILE = { hotmonster: 'hotmonster2_mixamo', anderon: 'anderon2_mixamo', davidson: 'davidson_mixamo', hgl: 'hgl_mixamo', flash: 'flash_mixamo', gustavo: 'gustavo_mixamo', trump: 'trump_mixamo', lula: 'lula_mixamo', arthur: 'arthur_mixamo', kazaa: 'kazaa2_mixamo', jorge: 'jorge2_mixamo', genildo: 'genildo3_mixamo', flash_sport: 'flash_sport_mixamo', genildo_mal: 'genildo_mal_mixamo', flash4: 'flash4_mixamo', genildo_bope: 'genildo_bope_mixamo' };
 for (const name of ANIMS_ONLY ? [] : ONLY ? [ONLY] : FIGHTERS) {
   const doc = await io.read(path.join(SRC, `${MODEL_FILE[name] || name}.glb`));
   for (const a of doc.getRoot().listAnimations()) a.dispose();

@@ -17,6 +17,10 @@ Todo lutador novo segue este caminho e só entra no jogo depois de passar no ver
    node tools/personagem/preparar.mjs <arquivo.fbx> <nome>
    ```
    O resultado vai para `tools/models_src/<nome>_mixamo.glb`. Um arquivo que já existe só é trocado com `--trocar`.
+   - Se a Mixamo não achar os 5 dedos (acontece quando eles estão juntos), o preparador localiza os que faltam na malha e
+     cria os ossos e os pesos. O polegar precisa ter vindo da Mixamo.
+   - Para refazer o rig de um lutador que já está no jogo, use `--malha=<modelo atual.glb>`: pele, normais e textura ficam
+     como estão, e da Mixamo entram só os ossos e os pesos. A malha enviada tem de ser a mesma.
 6. **Ver no jogo.** Fotos do modelo fazendo 10 golpes, com o código de render do próprio jogo:
    ```
    node tools/personagem/fotos.mjs tools/models_src/<nome>_mixamo.glb fotos.png
@@ -50,6 +54,8 @@ acertar sem encostar.
 
 - Nos pesos da Mixamo, só o pulso, o ombro e a virilha ganham com correção. Suavizar o quadril ou o cotovelo piora.
 - O FBX da Mixamo pode chegar com material metálico e transparente: personagem escuro e com recortes pretos.
+- Marcador do pulso na parte mais fina do braço. Dois centímetros para dentro da palma e a mão dobra no lugar errado.
+- Soldar os vértices e refazer as normais deixa lascas pretas no contorno do desenho: prefira `--malha`.
 - Depois de mudar `verificar.mjs`, rode `node --test tools/personagem/verificar.test.mjs`: ele estraga o boneco mestre de
   11 jeitos e confere se cada defeito é acusado.
 

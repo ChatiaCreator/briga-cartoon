@@ -590,10 +590,10 @@ export class Character {
       const direction = next.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize();
       const thumb = digit === 'Thumb';
       const across = new THREE.Vector3().crossVectors(palm, direction).normalize();
-      const opposition = id === 'kazaa' ? 0.45 : 1;
+      const opposition = 1;
       const target = thumb ? palm.addScaledVector(across, side === 'Right' ? opposition : -opposition) : palm;
       const axis = direction.cross(target).normalize().applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert());
-      const thumbBend = id === 'kazaa' ? [44, 28, 18] : [42, 35, 28];
+      const thumbBend = [42, 35, 28];
       const bend = (thumb ? thumbBend : [70, 88, 55])[joint - 1];
       const rotation = bone.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis, bend * Math.PI / 180));
       const limit = (thumb ? thumbLimits : limits)[joint - 1] * Math.PI / 180;
