@@ -1,9 +1,12 @@
 // Training mode (offline): a dummy to practise combos on. No clock, nobody is knocked out,
 // life refills once a combo is over, optional infinite super, and a panel with the numbers
-// of the last combo (hits and damage) and the best one.
+// of the last combo (hits and damage) and the best one. Optional collision boxes over the
+// fighters, and the frame data of player 1's last move: startup, active, recovery and the
+// frame advantage once both sides are free again after it hit or was blocked.
 import { UP, DOWN, LEFT, RIGHT } from './sim/bits.js';
 import { resetPositions } from './sim/game.js';
-import { METER_CAP } from './sim/fighter.js';
+import { METER_CAP, getMove } from './sim/fighter.js';
+import { names } from './pose-audit.js';
 
 // What the dummy (player 2) does.
 const DUMMY = [
@@ -18,8 +21,11 @@ const FREE = new Set(['idle', 'walk', 'crouch', 'air', 'jumpsquat', 'land']);
 const REFILL_AFTER = 40; // frames free before the life bar fills back up
 
 export class Training {
-  constructor(cpu) {
+  constructor(cpu, view = null) {
     this.cpu = cpu;
+    this.view = view;
+    this.boxes = false;
+    this.move = null; this.last = ''; this.wait = null;
     this.dummy = 0;
     this.infSuper = true;
     this.hits = 0; this.dmg = 0; this.best = 0; this.bestDmg = 0;
@@ -30,6 +36,7 @@ export class Training {
     document.getElementById('trainDummy').onclick = () => this.nextDummy();
     document.getElementById('trainSuper').onclick = () => this.toggleSuper();
     document.getElementById('trainReset').onclick = () => { this.resetReq = true; };
+    document.getElementById('trainBoxes').onclick = () => this.toggleBoxes();
     this.render();
     this.show(true);
   }
@@ -37,12 +44,14 @@ export class Training {
   show(v) { this.el.classList.toggle('hidden', !v); }
   nextDummy() { this.dummy = (this.dummy + 1) % DUMMY.length; this.render(); }
   toggleSuper() { this.infSuper = !this.infSuper; this.render(); }
+  toggleBoxes() { this.boxes = !this.boxes; this.view?.setBoxes(this.boxes); this.render(); }
 
-  // Keys 1, 2 and 3 (number row) work the panel's buttons.
+  // Keys 1 to 4 (number row) work the panel's buttons.
   key(code) {
     if (code === 'Digit1') this.nextDummy();
     else if (code === 'Digit2') this.toggleSuper();
     else if (code === 'Digit3') this.resetReq = true;
+    else if (code === 'Digit4') this.toggleBoxes();
     else return false;
     return true;
   }
@@ -87,10 +96,52 @@ export class Training {
       if (this.free[i] >= REFILL_AFTER && f.hp < f.maxHp) f.hp = f.maxHp;
     });
     if (this.infSuper) g.f[0].meter = METER_CAP;
+    this.frameData(g);
+  }
+
+  // Player 1's last move: its frame data, then (after it hit or was blocked) the advantage:
+  // how many frames before the dummy player 1 can act again. Positive = player 1 is first.
+  frameData(g) {
+    const [me, dummy] = g.f;
+    if (me.st === 'attack' && (me.mv !== this.move?.mv || me.sf < this.move.sf)) {
+      const m = getMove(me);
+      this.move = { mv: me.mv, sf: me.sf, contact: null, name: m.name || m.throw?.name || names[me.mv] || me.mv, startup: m.startup, active: m.active ?? '–', recovery: m.recovery ?? '–' };
+      this.wait = null;
+      this.showMove('');
+    } else if (this.move && me.st === 'attack') this.move.sf = me.sf;
+    for (const ev of g.events) {
+      if (!this.move || this.move.contact) continue;
+      if ((ev.t === 'hit' && ev.by === 0) || (ev.t === 'block' && ev.f === 1)) {
+        this.move.contact = ev.t;
+        this.wait = { n: 0, me: null, dummy: null };
+      }
+    }
+    if (this.wait) {
+      const w = this.wait;
+      w.n++;
+      if (w.me === null && FREE.has(me.st)) w.me = w.n;
+      if (w.dummy === null && FREE.has(dummy.st)) w.dummy = w.n;
+      if (w.me !== null && w.dummy !== null) {
+        const adv = w.dummy - w.me;
+        this.showMove(`${this.move.contact === 'hit' ? 'no acerto' : 'na defesa'} ${adv > 0 ? '+' : ''}${adv}`);
+        this.wait = null;
+      } else if (w.n > 240) { this.showMove(this.move.contact === 'hit' ? 'no acerto: derruba' : ''); this.wait = null; }
+    } else if (this.move && !this.move.contact && me.st !== 'attack' && !this.move.done) {
+      this.move.done = true;
+      this.showMove('errou');
+    }
+  }
+
+  showMove(result) {
+    const m = this.move;
+    this.last = `${m.name}: início ${m.startup} • ativo ${m.active} • recuperação ${m.recovery}${result ? ' • ' + result : ''}`;
+    this.render();
   }
 
   render() {
-    this.stats.textContent = `Combo: ${this.hits} ${this.hits === 1 ? 'acerto' : 'acertos'} • ${this.dmg} de dano   |   Recorde: ${this.best} (${this.bestDmg})`;
+    this.stats.textContent = `Combo: ${this.hits} ${this.hits === 1 ? 'acerto' : 'acertos'} • ${this.dmg} de dano   |   Recorde: ${this.best} (${this.bestDmg})`
+      + (this.last ? `\n${this.last}` : '');
+    document.getElementById('trainBoxes').textContent = `Caixas: ${this.boxes ? 'Sim' : 'Não'}`;
     document.getElementById('trainDummy').textContent = `Boneco: ${DUMMY[this.dummy][1]}`;
     document.getElementById('trainSuper').textContent = `Super infinito: ${this.infSuper ? 'Sim' : 'Não'}`;
   }

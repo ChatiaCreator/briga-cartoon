@@ -7,6 +7,9 @@ import { Arena } from './scene.js';
 import { Effects, Aura, Trail } from './effects.js';
 import { shadowTexture, loadImage } from './textures.js';
 import { CHARACTERS, lookOf } from '../sim/moves.js';
+import { hurtbox, attackBox } from '../sim/game.js';
+import { moveActive } from '../sim/fighter.js';
+import { projectileBox } from '../sim/projectile.js';
 
 const FACE_ANGLE = 1.15; // radians: side-on, turned a little towards the camera
 const TRAIL_COLORS = { hotmonster: 0xff7a1a, flash: 0xffe14a, genildo: 0x3da5ff, anderon: 0xff3d6e, hgl: 0xff9a2e, davidson: 0x5fd35f, trump: 0xff3b3b, lula: 0x2fd35a, hallsmonster: 0xb8742a, gustavo: 0x2fbf3a, arthur: 0xffd400, kazaa: 0x39ff6a, jorge: 0xff5a1a };
@@ -172,9 +175,42 @@ export class GameView {
     }
   }
 
+  // Training: the sim's collision boxes drawn over the fighters (cyan = can be hit, red = an
+  // active attack, yellow = projectiles). Boxes are in sim units (1/1000 of a world unit).
+  setBoxes(on) {
+    this.boxesOn = on;
+    if (on && !this.boxes) {
+      const make = (color) => {
+        const o = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(
+          [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => new THREE.Vector3(x, y, 0))),
+          new THREE.LineBasicMaterial({ color, transparent: true, depthTest: false }));
+        o.renderOrder = 20; o.visible = false; o.frustumCulled = false;
+        this.scene.add(o);
+        return o;
+      };
+      this.boxes = { hurt: [make(0x64f9ff), make(0x64f9ff)], hit: [make(0xff4060), make(0xff4060)], proj: [0, 1, 2, 3].map(() => make(0xffe14a)) };
+    }
+    if (this.boxes && !on) for (const o of [...this.boxes.hurt, ...this.boxes.hit, ...this.boxes.proj]) o.visible = false;
+  }
+
+  drawBoxes(g) {
+    const put = (o, b) => {
+      o.visible = !!b;
+      if (!b) return;
+      o.position.set(b[0] / 1000, b[1] / 1000, 0);
+      o.scale.set(Math.max(1, b[2] - b[0]) / 1000, Math.max(1, b[3] - b[1]) / 1000, 1);
+    };
+    g.f.forEach((f, i) => {
+      put(this.boxes.hurt[i], hurtbox(f));
+      put(this.boxes.hit[i], f.st === 'attack' && moveActive(f) ? attackBox(f) : null);
+    });
+    this.boxes.proj.forEach((o, k) => put(o, g.proj[k] ? projectileBox(g.proj[k]) : null));
+  }
+
   render(renderer, g, dt, frac = 1) {
     this.T += dt;
     this.lastState = g;
+    if (this.boxesOn) this.drawBoxes(g);
     // Only interpolate from the frame right before this one (not across round resets).
     const prev = this.prev && this.prev.frame === g.frame - 1 ? this.prev : null;
     const lk = prev ? frac : 1;

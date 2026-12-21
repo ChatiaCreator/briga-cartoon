@@ -485,7 +485,7 @@ async function startMatch(mode, chars, opts = {}) {
   match = {
     mode, chars, opts, game, view, me, paused: false, ended: false, acc: 0,
     cpu: mode === 'cpu' ? new Cpu(1, opts.cpuLevel ?? 0.6, opts.finalBoss) : null,
-    training: mode === 'train' ? new Training(new Cpu(1, 0.5)) : null,
+    training: mode === 'train' ? new Training(new Cpu(1, 0.5), view) : null,
     lock: null, frame: 0, stall: 0, hold: true,
   };
   if (opts.arcade) tags[1] = opts.finalBoss ? 'CHEFÃO' : 'FASE ' + opts.arcade;
