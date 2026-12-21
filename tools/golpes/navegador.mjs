@@ -12,6 +12,9 @@ export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '../
 const TIPO = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json',
   '.wasm': 'application/wasm', '.png': 'image/png', '.glb': 'model/gltf-binary' };
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// Windows desenha com Direct3D; Linux e Mac (sem placa de vídeo, como na nuvem) com SwiftShader.
+export const CHROME_GL = process.platform === 'win32' ? ['--use-angle=d3d11']
+  : ['--use-gl=angle', '--use-angle=swiftshader', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])];
 
 export function noNavegador(codigo, dados = {}, { arquivos = {}, limite = 180000 } = {}) {
   const pagina = `<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
@@ -53,7 +56,7 @@ try {
       });
     });
     srv.listen(0, '127.0.0.1', () => {
-      chrome = spawn(CHROME, ['--headless=new', '--use-angle=d3d11', '--enable-unsafe-swiftshader', '--no-first-run', '--mute-audio',
+      chrome = spawn(CHROME, ['--headless=new', ...CHROME_GL, '--enable-unsafe-swiftshader', '--no-first-run', '--mute-audio',
         `--user-data-dir=${perfil}`, `http://127.0.0.1:${srv.address().port}/pagina.html`], { stdio: 'ignore' });
       chrome.on('error', (e) => fim(rejeitar, e));
     });

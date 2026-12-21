@@ -3,6 +3,7 @@
 // Pose: { id: lutador dono do golpe, mv: golpe, v: variação, fr: quadro, st: estado sem golpe, txt: legenda,
 //         bone: osso em close, d: distância, cam: ângulo, own: outro modelo do site }. Chrome em outro lugar: variável CHROME.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import { CHROME_GL } from '../golpes/navegador.mjs';
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PADRAO = JSON.stringify([{ id: 'genildo', txt: 'guarda' }, { id: 'genildo', mv: 'lp', txt: 'soco fraco' }, { id: 'genildo', mv: 'hp', txt: 'soco forte' },
   { id: 'genildo', mv: 'tc2', txt: 'joelhada' }, { id: 'flash', mv: 'lk', txt: 'chute fraco' }, { id: 'flash', mv: 'hk', txt: 'chute forte' },
@@ -38,5 +39,5 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  if(q.method==='POST'){const b=[];q.on('data',x=>b.push(x));q.on('end',()=>{r.end();const d=Buffer.concat(b); if(u==='/log')console.log(d.toString()); else if(u==='/png'){if(d.length)fs.writeFileSync(out,d); console.log('png',d.length); ch.kill(); srv.close(); setTimeout(()=>{try{fs.rmSync(prof,{recursive:true,force:true})}catch{};process.exit()},800);}});return;}
  if(u==='/folha.html'){r.setHeader('content-type','text/html');return r.end(page);} const f=u==='/mestre.glb'?glb:path.join(repo,u);
  fs.readFile(f,(e,d)=>{if(e){r.statusCode=404;return r.end();} r.setHeader('content-type',mime[path.extname(f)]||'application/octet-stream');r.end(d);});});
-srv.listen(0,'127.0.0.1',()=>{ch=spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--use-angle=d3d11','--enable-unsafe-swiftshader','--no-first-run','--mute-audio','--user-data-dir='+prof,`http://127.0.0.1:${srv.address().port}/folha.html`],{stdio:'ignore'});});
+srv.listen(0,'127.0.0.1',()=>{ch=spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',...CHROME_GL,'--enable-unsafe-swiftshader','--no-first-run','--mute-audio','--user-data-dir='+prof,`http://127.0.0.1:${srv.address().port}/folha.html`],{stdio:'ignore'});});
 setTimeout(()=>{console.log('TEMPO ESGOTADO');ch?.kill();process.exit(1)},100000);
