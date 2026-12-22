@@ -10,6 +10,7 @@ import { createGame, step, checksum } from './sim/game.js';
 import { createFighter } from './sim/fighter.js';
 import { CHARACTERS, lookOf } from './sim/moves.js';
 import { readInput, attachKeyboard, swapControls, localDevices } from './input.js';
+import { MAX_NAMES, SUPER_NAMES } from './nomes.js';
 import { createPadNav } from './padnav.js';
 import { arcadeController } from './arcade-ui.js';
 import { Cpu } from './cpu.js';
@@ -26,8 +27,6 @@ const hud = new Hud();
 attachKeyboard();
 const touch = initTouch({ onPause: () => openPause() });
 // SUPER MÁXIMO (SUPER + SOCO+ with the three levels full): name and announcer line of each fighter.
-const MAX_NAMES = { hotmonster: 'TEMPESTADE DE RAÇÃO!', flash: 'GARRA ENERGY MÁXIMO!', lula: 'FAZ O L GIGANTE!', hallsmonster: 'CAIXA DE BOMBONS!', gustavo: 'CHUTE A GOL!', arthur: 'HAT-TRICK!',
-  genildo: 'OPERAÇÃO POLICIAL!', anderon: 'LIGAÇÃO DE VÍDEO!', hgl: 'OFICINA COMPLETA!', davidson: 'NUVEM DE FUMAÇA!', trump: 'MURO NA FRONTEIRA!', kazaa: 'TELA AZUL DA MORTE!', jorge: 'SHOW DE ROCK!' };
 const MAX_LINES = { hotmonster: 'Tempestade de ração!', flash: 'Garra Energy máximo!', lula: 'Faz o L gigante!', hallsmonster: 'Caixa de bombons!', gustavo: 'Chute a gol!', arthur: 'Hat-trick!',
   genildo: 'Operação policial!', anderon: 'Ligação de vídeo!', hgl: 'Oficina completa!', davidson: 'Nuvem de fumaça!', trump: 'Muro na fronteira!', kazaa: 'Tela azul da morte!', jorge: 'Show de rock!' };
 const MAX_DESCR = {
@@ -45,7 +44,6 @@ const MAX_DESCR = {
   kazaa: 'a tela trava em azul e o adversário dá erro cinco vezes; cada erro rouba vida',
   jorge: 'um paredão de caixas de som sobe atrás dele e quatro acordes soltam uma onda gigante pela arena; no fim ele quebra a guitarra no chão',
 };
-const SUPER_NAMES = { hotmonster: 'CHUVA DE RAÇÃO!', flash: 'GARRA ENERGY!', genildo: 'TOLERÂNCIA ZERO!', anderon: 'LIGANDO PRA CASADA!', hgl: 'CHAVE DE FENDA!', davidson: 'BASEADO GIGANTE!', trump: 'VOCÊ ESTÁ DEMITIDO!', lula: 'FAZ O L!', hallsmonster: 'CHOCOLATE DA CACAU SHOW!', gustavo: 'BICUDA!', arthur: 'VOADORA!', kazaa: 'BUG NO SISTEMA!', jorge: 'MOSH PIT!' };
 const canFull = !!document.documentElement.requestFullscreen;
 if (canFull) {
   $('fullBtn').classList.remove('hidden');

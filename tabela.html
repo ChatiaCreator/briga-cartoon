@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fight Friends · Tabela de golpes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0d19;color:#f7f5ff;font:14px system-ui,sans-serif}
+main{max-width:1600px;margin:auto;padding:14px 2vw}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #323248;padding-bottom:10px}
+header img{width:96px}h1{font-size:clamp(18px,2vw,26px);letter-spacing:-.04em;margin:0}
+header a{color:#ffda56;text-decoration:none}header a:first-of-type{margin-left:auto}
+#fighters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#fighters button{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:4px 2px 5px;background:#1a1c30;border:2px solid #34354b;border-radius:10px;color:#d8d6ee;font:700 11px system-ui;cursor:pointer}
+#fighters button img{width:62px;height:62px;object-fit:cover;object-position:top;border-radius:7px;background:#25273f}
+#fighters button:hover{border-color:#8f86c8}#fighters button[aria-pressed=true]{border-color:#ffd64e;color:#fff;background:#2a2340}
+.info{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}.info h2{margin:0;font-size:22px}
+.info span{color:#bebcdb}select{color:#fff;font:600 14px system-ui;background:#22243c;border:1px solid #494966;border-radius:8px;padding:6px 8px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,40%);gap:14px;align-items:start}
+.viewer{position:sticky;top:8px}.viewer iframe{width:100%;height:min(84vh,760px);border:1px solid #34354b;border-radius:14px;background:#0b0d19}
+.viewer p{margin:6px 2px 0;color:#bebcdb;font-size:13px}.viewer b{color:#ffda56}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;z-index:1;background:#15172a;color:#bebcdb;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:7px 6px;border-bottom:1px solid #3a3b55}
+td{padding:6px;border-bottom:1px solid #23243a;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#1b1d33}tbody tr.on td{background:#2c2546}
+tr.grupo td{cursor:default;background:#11121f!important;color:#ffda56;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding-top:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.n{text-align:right}
+.nome b{display:block;font-size:13.5px}.nome small{color:#a9a7c8;font-size:12px}
+td.anim{color:#cfcdea;font-size:12px}.anim small{display:block;color:#8d8bab}.anim i{color:#8d8bab}
+.bom{color:#7cf0a0;font-weight:700}.meio{color:#ffd76a;font-weight:700}.ruim{color:#ff8f7a;font-weight:700}.cai{color:#c6a6ff;font-weight:700}
+.alt{white-space:nowrap}.ef span{display:inline-block;margin:0 3px 3px 0;padding:1px 6px;border-radius:9px;background:#24263f;color:#d8d6ee;font-size:11.5px}
+details{margin:12px 0;color:#d5d2ea;background:#13152a;border:1px solid #2c2d45;border-radius:10px;padding:8px 12px}
+summary{cursor:pointer;color:#ffda56;font-weight:700}details p{margin:6px 0;line-height:1.5}
+#loading{padding:30px;text-align:center;color:#bebcdb}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}.viewer{position:static;order:-1}.viewer iframe{height:62vh}td.ef,th.ef,td.anim,th.anim{display:none}}
+</style>
+<main>
+<header><img src="assets/ui/logo.webp" alt="Fight Friends"><h1>Tabela de golpes</h1><a href="./inspetor.html">Inspetor</a><a href="./diagnostico.html">Diagnóstico</a><a href="./">Jogar</a></header>
+<nav id="fighters" aria-label="Lutadores"></nav>
+<div class="info"><h2 id="who"></h2><span id="stats"></span><label>Visual <select id="skin"></select></label></div>
+<details>
+<summary>Como ler a tabela</summary>
+<p><b>Início, ativo e recuperação</b> são quadros: o jogo roda a 60 por segundo. Início é quanto o golpe demora para poder acertar, ativo é quanto tempo ele acerta e recuperação é quanto o lutador fica parado depois.</p>
+<p><b>No acerto e na defesa</b> dizem quem se mexe primeiro depois do golpe. <span class="bom">+3</span> quer dizer que você age 3 quadros antes do adversário; <span class="ruim">−8</span> quer dizer que ele age 8 quadros antes de você e pode te castigar. Medido na própria luta, com o golpe encostando no primeiro quadro que dá. Golpes no ar foram medidos caindo de 70 cm. Em golpe à distância (tiro, ração e afins) vale a distância mais curta em que ele acerta: de mais longe a vantagem cresce.</p>
+<p><b>Altura:</b> meio se defende de qualquer jeito, baixo só agachado e alto só em pé.</p>
+<p>Clique num golpe para vê-lo ao lado, quadro a quadro, com as áreas de colisão: ciano é onde o lutador pode apanhar, vermelho é onde o golpe acerta.</p>
+</details>
+<div class="wrap">
+<div><p id="loading">Medindo os golpes…</p><table hidden>
+<thead><tr><th>Golpe</th><th class="anim">Animação</th><th class="n">Dano</th><th class="n">Início</th><th class="n">Ativo</th><th class="n">Recup.</th><th class="n">No acerto</th><th class="n">Na defesa</th><th>Altura</th><th class="ef">Efeitos</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div class="viewer"><iframe id="view" title="Visualizador do golpe"></iframe><p id="viewing"></p></div>
+</div>
+</main>
+<script type="module" src="./src/tabela-ui.js"></script>
+</html>

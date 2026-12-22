@@ -191,10 +191,24 @@ canvas.onpointermove=e=>{
 $('reset').onclick=()=>{angle=0;pitch=.08;$('zoom').value=100;draw()};
 new ResizeObserver(()=>{renderer.setSize(stage.clientWidth,stage.clientHeight);draw()}).observe(stage);
 chooseFighter(true);
+// Dentro da tabela de golpes (tabela.html): áreas de colisão ligadas, e a tabela troca o golpe por mensagem.
+if(query.has('embed')){
+  document.body.classList.add('embed');
+  $('boxes').checked=true;
+  addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==parent||!e.data?.tabela)return;
+    const {id,skin:look,mv}=e.data;
+    if(!Object.hasOwn(CHARACTERS,id))return;
+    if(fighter.value!==id){fighter.value=id;chooseFighter();}
+    if(skin.value!==(look||'')&&[...skin.options].some(o=>o.value===(look||''))){skin.value=look||'';load();}
+    if(Object.hasOwn(CHARACTERS[id].moves,mv)&&move.value!==mv){move.value=mv;chooseMove();}
+  });
+  parent.postMessage({inspetorPronto:true},location.origin);
+}
 if(Object.hasOwn(CHARACTERS[fighter.value].moves,query.get('mv'))){
   move.value=query.get('mv');
   chooseMove();
   if([...variant.options].some(o=>o.value===query.get('v')))variant.value=query.get('v');
   if(query.has('sf'))frame.value=query.get('sf');
-  $('bones').checked=true;
+  $('bones').checked=!query.has('embed');
 }
