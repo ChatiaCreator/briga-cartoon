@@ -17,9 +17,6 @@ export const PAINTED = {
     light: [0xffffff, 0xd8c8a0, 0xfff4e0], glows: [] },
   freicaneca: { back: { w: 29.67, h: 5.69, z: -2.31, x: 0 }, floor: { w: 36, d: 17, z: 2.5 }, sky: 0x2874b8,
     light: [0xffe4cc, 0x6a5a7a, 0xffc48a], glows: [[920, 210, 0.9], [1282, 210, 0.9], [1603, 210, 0.9]] },
-  // BASE Gaming: lan house at night, neon purple and the wall's little lamps.
-  base: { back: { w: 25.49, h: 4.99, z: -2.82, x: 0 }, floor: { w: 36, d: 17, z: 2.5 }, sky: 0x3e3f7f,
-    light: [0xe0d0ff, 0x4a3070, 0xd8b0ff], glows: [[125, 358, 0.7], [413, 358, 0.7], [1319, 358, 0.7], [1553, 358, 0.7], [2053, 358, 0.7]] },
 };
 // The backdrop is drawn further back and bigger by the same factor (seen from the game's camera,
 // CAM_Z in front, it covers the same view) so the whole painting fits the camera.

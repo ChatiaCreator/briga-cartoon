@@ -7,7 +7,7 @@ import { Cpu } from '../src/cpu.js';
 import { Habits, choose } from '../src/strategy.js';
 import { DOWN, RIGHT, HP, SUP } from '../src/sim/bits.js';
 
-const stages = ['petshop','marcozero','feira','boaviagem','laje','garagem','freicaneca','base','whitehouse'];
+const stages = ['petshop','marcozero','feira','boaviagem','laje','garagem','freicaneca','whitehouse'];
 const create = (player = 'flash') => tournament(player, 'sport', 0.6, stages, () => 0.3);
 
 test('Toda campanha tem oito rivais diferentes, sem espelho, com chefão no seu cenário', () => {
@@ -70,6 +70,8 @@ test('Retomar mantém fase, roupa, roteiro e créditos, sem duplicar a pontuaç�
   assert.equal(r.score, 18400);
   assert.equal(restore(JSON.stringify(r), stages), null);
   assert.equal(restore('invalid', stages), null);
+  const old = create(); old.fights[0].stage = 'base';
+  assert.equal(restore(JSON.stringify(old), stages).fights[0].stage, 'petshop');
   assert.equal(restore(JSON.stringify({...create(), index: -1}), stages), null);
 });
 

@@ -72,6 +72,8 @@ export function rank(score) {
 export function restore(data, stages) {
   try {
     const r = JSON.parse(data);
+    // A stage taken out of the game: that fight goes to another one instead of losing the campaign.
+    for (const f of r?.fights || []) if (f && !stages.includes(f.stage)) f.stage = stages.find((s) => s !== 'whitehouse');
     if (!r || !Object.hasOwn(CHARACTERS, r.player) || ![0.25,0.6,0.95,1.1].includes(r.level)
       || !Number.isInteger(r.index) || r.index < 0 || r.index >= LENGTH
       || !Number.isInteger(r.credits) || r.credits < 0 || r.credits > CREDITS
