@@ -656,8 +656,8 @@ export function poseFor(f, g, T) {
   else if (f.st === 'hit') key += ':' + f.hitKind + f.hitRank;
   else if (f.st === 'walk' || f.st === 'crouch') key += f.guard ? ':g' : '';
   else if (f.st === 'idle' && g && g.phase === 'intro') key = 'intro';
-  // Getting up from the intro push-ups takes a moment longer.
-  const blend = f.st === 'idle' && g && g.phase === 'fight' && g.phaseF < 30 ? 0.35 : BLEND[f.st];
+  const blend = f.st === 'idle' && f.char !== 'flash' && g && g.phase === 'fight' && g.phaseF < 30
+    ? 0.35 : BLEND[f.st];
   // One attack cancelled into another (combos): a slightly longer blend, so the limb that
   // was striking (a kicking leg up in the air) comes back instead of teleporting.
   const cancelBlend = f.st === 'attack' ? CANCEL_BLEND : 0;
@@ -701,9 +701,16 @@ function rawPose(f, g, T) {
         }
         // Jorge arrives playing a riff on his guitar.
         if (f.char === 'jorge') return { ...CLIP, clip: 'Guitar_Playing', clipTime: 0.2 + (secs % 4.5), lockXZ: true, hand: 'guitarra' };
+        // Finish the push-up before the round starts. Blend toward the crouch
+        // at the start of Crouch To Stand before straightening the legs.
+        if (f.char === 'flash' && g.phaseF >= 62) {
+          const rise = ease(clamp01((g.phaseF - 78) / 30));
+          return { ...CLIP, clip: 'Crouch_To_Stand', clipTime: lerp(0.42, 1.62, rise),
+            key: 'intro:flash-rise', blend: 0.32, lockXZ: true, fists: true, floor: 'plant', floorPull: 0.20 };
+        }
         const intro = INTROS[f.char];
         if (intro) return emotePose(intro, secs);
-        // Flash shows off with push-ups, then springs up into his stance.
+        // Flash shows off with a push-up.
         const cycle = (1 - Math.cos(secs * 2 * Math.PI / 1.8)) / 2;
         return { ...CLIP, clip: 'press-up', clipTime: 0.54 + 0.47 * cycle, plantHands: true, floor: 'plant' };
       }

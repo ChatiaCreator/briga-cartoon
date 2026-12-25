@@ -54,9 +54,8 @@ export function supportFeet(c, pose) {
   if (!pose.floor || !c.soles.length) return;
   c.root.updateMatrixWorld(true);
   const height = contactHeight(c, c.soles);
-  // During the rise from a push-up both legs swing through the ground.
   const planted = pose.floor === 'plant';
-  const pull = pose.plantHands ? 0.25 : 0.08;
+  const pull = pose.floorPull ?? (pose.plantHands ? 0.25 : 0.08);
   const correction = planted ? THREE.MathUtils.clamp(-height, -pull, 0.4) : THREE.MathUtils.clamp(-height, 0, 0.2);
   c.tilt.position.y += correction;
 }
