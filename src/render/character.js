@@ -350,6 +350,7 @@ export class Character {
     this.model.traverse((o) => { if (o.isBone) this.bones.push(o); });
     this.rest = this.bones.map((o) => [o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
     this.retarget = this.makeRetarget();
+    this.leftToe = boneByName(this.b.LeftFoot, 'LeftToeBase');
     this.ankles = [this.b.LeftFoot, this.b.RightFoot];
     this.footJoints = this.bones.filter(bone => /Foot$|ToeBase$/.test(bone.name)).map(bone => ({
       bone, rest: this.rest[this.bones.indexOf(bone)][1],
@@ -472,10 +473,20 @@ export class Character {
         interpolateKeys(bone, interp, t, 2.08, 2.29);
       } else if (name === 'MA_Tkd_Jump_Spinning_Kick' && bone === this.b.LeftFoot && t > 2.14 && t < 2.38) {
         interpolateKeys(bone, interp, t, 2.14, 2.38);
+      } else if (name === 'FA_BTwist_Kick' && bone === this.b.RightFoot && t > 0.50 && t < 0.69) {
+        interpolateKeys(bone, interp, t, 0.50, 0.69);
+      } else if (name === 'FA_BackFist_R' && bone === this.leftToe && t > 0.35 && t < 0.55) {
+        interpolateKeys(bone, interp, t, 0.35, 0.55);
       } else if (name === 'FA_SpiningHookKick' && bone === this.b.LeftFoot && t > 0.53 && t < 0.65) {
         interpolateKeys(bone, interp, t, 0.53, 0.65);
       } else {
         bone.quaternion.fromArray(interp.evaluate(t));
+      }
+      // Replace the inverted landing with the ankle orientation from the
+      // start of the landing. Ease in after contact so the kick is unchanged.
+      if (name === 'Flip_Kick_Back' && bone === this.b.RightFoot && t > 1.50) {
+        _q1.fromArray(interp.evaluate(1.50));
+        bone.quaternion.slerp(_q1, THREE.MathUtils.smoothstep(t, 1.50, 1.83));
       }
       const r = this.retarget?.get(bone);
       if (r) bone.quaternion.premultiply(r.ip).multiply(r.o);
