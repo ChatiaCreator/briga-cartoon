@@ -1,6 +1,6 @@
 // Roda um módulo no Chrome sem janela, com os arquivos do jogo servidos só nesta máquina, e devolve o que ele retornar.
 // `codigo` é o corpo de uma função async que recebe `dados`; `arquivos` liga um endereço a um arquivo de fora do site.
-// Chrome em outro lugar: variável CHROME.
+// Chrome em outro lugar: variável CHROME (na nuvem do Claude ele é achado sozinho).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TIPO = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json',
   '.wasm': 'application/wasm', '.png': 'image/png', '.glb': 'model/gltf-binary' };
-const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const NUVEM = '/opt/pw-browsers/chromium';
+const CHROME = process.env.CHROME || (fs.existsSync(NUVEM) ? NUVEM : 'C:/Program Files/Google/Chrome/Application/chrome.exe');
 // Windows desenha com Direct3D; Linux e Mac (sem placa de vídeo, como na nuvem) com SwiftShader.
 export const CHROME_GL = process.platform === 'win32' ? ['--use-angle=d3d11']
   : ['--use-gl=angle', '--use-angle=swiftshader', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])];

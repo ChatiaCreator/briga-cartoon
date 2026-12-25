@@ -1451,3 +1451,39 @@ test('IMPACTO: the freeze on a hit is the move\'s own', () => {
     assert.equal(g.hitstop, moves.CHARACTERS.trump.moves[mv].feel.stop);
   }
 });
+
+test('CONTATO: no hit box reaches past where the blow touches, and every ground blow still lands up close', async () => {
+  const { TOQUE } = await import('../src/sim/alcance.js');
+  const { semContato } = await import('../src/sim/contato.js');
+  for (const [id, c] of Object.entries(moves.CHARACTERS)) {
+    for (const [mv, m] of Object.entries(c.moves)) {
+      if (semContato(id, mv, m)) continue;
+      const t = TOQUE[id]?.[mv];
+      assert.ok(Number.isInteger(t), `${id}.${mv}: run node tools/golpes/contato.mjs --gravar`);
+      assert.ok(m.box[2] + 260 <= Math.max(640, t + 60), `${id}.${mv}`);
+      assert.ok(m.box[2] > m.box[0] && m.box[2] + 260 > 520, `${id}.${mv}`);
+    }
+  }
+});
+
+test('CONTATO: an opening blow glides in to touch, and stays put when it cannot get there', () => {
+  const at = (dist) => {
+    const g = createGame(['lula', 'flash']);
+    toFight(g); g.f[0].x = -dist / 2; g.f[1].x = dist / 2;
+    const x0 = g.f[0].x, hp = g.f[1].hp;
+    step(g, [DOWN | HK, 0]); run(g, 24, () => [DOWN, 0]);
+    return { moved: g.f[0].x - x0, hit: g.f[1].hp < hp };
+  };
+  const near = at(1160), far = at(2000);
+  assert.ok(near.hit && near.moved > 0, 'glides in and lands');
+  assert.ok(!far.hit && far.moved === 0, 'whiffs on the spot');
+});
+
+test('bodies found one inside the other slide apart instead of jumping', () => {
+  const g = createGame(['flash', 'lula']);
+  toFight(g); g.f[0].x = 0; g.f[1].x = 40;
+  let most = 0;
+  for (let i = 0; i < 20; i++) { const x = g.f.map((f) => f.x); step(g, [0, 0]); g.f.forEach((f, k) => { most = Math.max(most, Math.abs(f.x - x[k])); }); }
+  assert.ok(most <= 60, `moved ${most} mm in a frame`);
+  assert.ok(Math.abs(g.f[0].x - g.f[1].x) >= 520);
+});

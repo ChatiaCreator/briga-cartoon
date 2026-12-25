@@ -1,0 +1,166 @@
+// Mede cada golpe de chão de cada lutador CONTRA um adversário, com o jogo inteiro (regra e desenho).
+//   node tools/golpes/contato.mjs --gravar  mede onde o golpe encosta e grava src/sim/alcance.js
+//   node tools/golpes/contato.mjs [lutador ...] [--json]   confere: todo acerto precisa encostar (código de saída 1 se não)
+import fs from 'node:fs';
+import path from 'node:path';
+import { noNavegador, RAIZ } from './navegador.mjs';
+import { CHARACTERS } from '../../src/sim/moves.js';
+import { semContato } from '../../src/sim/contato.js';
+
+const SOBRA = 0.12; // metros entre o golpe e o corpo que ainda parecem contato
+
+const NA_PAGINA = `
+const T = await import('three');
+const { GameView } = await import('/src/render/view.js');
+const { variantCount } = await import('/src/render/poses.js');
+const { createGame, step } = await import('/src/sim/game.js');
+const { CHARACTERS } = await import('/src/sim/moves.js');
+const { semContato } = await import('/src/sim/contato.js');
+const id = dados.id, chars = [id, id === 'flash' ? 'hotmonster' : 'flash'];
+const V = await GameView.create(chars, 'feira', []);
+V.fx.hit = V.fx.block = () => {};
+const desenho = { render() {} };
+const GOLPE = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'LeftLeg', 'RightLeg', 'LeftForeArm', 'RightForeArm', 'Head'];
+const CORPO = [['Hips', 'Spine2', .17], ['Spine2', 'Head', .13], ['LeftUpLeg', 'LeftLeg', .1], ['LeftLeg', 'LeftFoot', .07], ['RightUpLeg', 'RightLeg', .1],
+  ['RightLeg', 'RightFoot', .07], ['LeftArm', 'LeftForeArm', .07], ['LeftForeArm', 'LeftHand', .06], ['RightArm', 'RightForeArm', .07], ['RightForeArm', 'RightHand', .06]];
+const em = (c, n) => c.b[n].getWorldPosition(new T.Vector3());
+const [ca, cv] = V.chars;
+// Folga (m) entre as partes que batem e o corpo do adversário, com ele puxado 'puxa' metros para perto.
+function folga(p, puxa = 0) {
+  let melhor = 9, parte = '';
+  for (const [n, q] of p.golpe) for (const [a, b, r] of p.corpo) {
+    const ax = a.x - puxa, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    const t = Math.max(0, Math.min(1, ((q.x - ax) * dx + (q.y - a.y) * dy + (q.z - a.z) * dz) / (dx * dx + dy * dy + dz * dz)));
+    const d = Math.hypot(q.x - ax - dx * t, q.y - a.y - dy * t, q.z - a.z - dz * t) - r - .06;
+    if (d < melhor) { melhor = d; parte = n; }
+  }
+  return [melhor, parte];
+}
+const pontos = () => ({ golpe: GOLPE.map((n) => [n, em(ca, n)]), corpo: CORPO.map(([a, b, r]) => [em(cv, a), em(cv, b), r]) });
+let g = createGame(chars);
+while (g.phase !== 'fight') step(g, [0, 0]);
+// Sem snapshot: a pose do quadro exato, a que fica parada na tela no acerto (view.js adianta o tempo entre dois quadros).
+const quadro = () => { step(g, [0, 0]); V.handleEvents(g.events); V.render(desenho, g, 1 / 60, 1); };
+function comeca(dist, mv, vez) {
+  const [f, o] = g.f, zero = { y: 0, st: 'idle', mv: '', sf: 0, vx: 0, vy: 0, pv: 0, inv: 0, combo: 0, ko: false, jug: 0, bounce: 0, hit: false, step: 0, stepPer: 0, stun: 0, buff: 0 };
+  Object.assign(f, zero, { x: Math.trunc(-dist / 2), facing: 1, hp: f.maxHp });
+  Object.assign(o, zero, { x: Math.trunc(-dist / 2) + dist, facing: -1, hp: o.maxHp });
+  g.hitstop = 0; g.proj = []; g.phase = 'fight'; g.timer = 5000;
+  for (let i = 0; i < 12; i++) quadro();
+  if (dados.gravar) Object.assign(f, { st: 'attack', mv, sf: 0, hit: false, chain: vez, step: 0 });
+  else { const { iniciar } = regra; iniciar(f, mv, g, o); f.chain = vez; }
+  V.hpCount = [vez + 1, 0];
+}
+const regra = dados.gravar ? null : await import('/src/sim/fighter.js');
+const saida = [];
+for (const [mv, m] of Object.entries(CHARACTERS[id].moves)) {
+  if (semContato(id, mv, m)) continue;
+  const vezes = Math.min(4, variantCount(id, mv));
+  if (dados.gravar) {
+    // Longe demais para acertar: só a pose. Distância em que cada quadro ativo encosta (a menor das versões do golpe).
+    const porVez = [];
+    for (let vez = 0; vez < vezes; vez++) {
+      comeca(4400, mv, vez);
+      const perfil = [];
+      const fim = m.startup + Math.min(m.active, m.hits ? m.win : 99);
+      while (g.f[0].st === 'attack' && g.f[0].sf < fim) {
+        quadro();
+        if (g.f[0].st !== 'attack' || g.f[0].sf < m.startup || g.f[0].mv !== mv) continue;
+        const p = pontos(), d = (g.f[1].x - g.f[0].x) / 1000;
+        let achou = null, menor = [9, 0];
+        for (let k = d - 2.6; k < d - .3; k += .02) { const [x] = folga(p, k); if (x <= .03) { achou = d - k; break; } if (x < menor[0]) menor = [x, d - k]; }
+        perfil.push([achou ? Math.round(achou * 1000) : 0, Math.round(menor[0] * 100), Math.round(menor[1] * 1000)]);
+      }
+      porVez.push(perfil);
+    }
+    saida.push({ id, mv, porVez });
+  } else {
+    const testa = (dist, vez) => {
+      comeca(dist, mv, vez);
+      const x0 = g.f[0].x;
+      let corpo = pontos().corpo; // do quadro anterior: no do acerto ele já está recuando
+      for (let i = 0; i < 150; i++) { quadro(); const p = pontos(); if (g.events.some((e) => e.t === 'hit' && e.f === 1)) { const [x, parte] = folga({ golpe: p.golpe, corpo }); return { dist, folga: +x.toFixed(3), parte, sf: g.f[0].sf }; } corpo = p.corpo; if (g.f[0].st !== 'attack') return null; }
+      return null;
+    };
+    for (let vez = 0; vez < vezes; vez++) {
+      let longe = null;
+      for (let d = 2400; d >= 560 && !longe; d -= 80) longe = testa(d, vez);
+      const meio = longe && testa(Math.round((longe.dist + 560) / 2), vez), perto = testa(560, vez);
+      const pior = [longe, meio, perto].filter(Boolean).sort((a, b) => b.folga - a.folga)[0];
+      saida.push({ id, mv, vez, nome: m.name || '', alcance: longe?.dist || 0, pior: pior || null });
+    }
+  }
+}
+return saida;
+`;
+
+const TABELA = path.join(RAIZ, 'src/sim/alcance.js');
+const args = process.argv.slice(2), gravar = args.includes('--gravar');
+const pedidos = gravar ? [] : args.filter((a) => !a.startsWith('--')); // a tabela é sempre gravada inteira
+const ids = pedidos.length ? pedidos : Object.keys(CHARACTERS);
+if (gravar) fs.writeFileSync(TABELA, 'export const TOQUE = {};\nexport const ADIANTA = {};\n'); // mede sem os ajustes anteriores
+async function medir() {
+  const r = [], fila = [...ids];
+  await Promise.all(Array.from({ length: 4 }, async () => { while (fila.length) r.push(...await noNavegador(NA_PAGINA, { id: fila.shift(), gravar })); }));
+  return r;
+}
+let r = await medir();
+
+if (gravar) {
+  // Primeiro quanto adiantar o desenho; depois, já adiantado, onde cada golpe encosta.
+  const adianta = adiantar(r);
+  fs.writeFileSync(TABELA, arquivo({}, adianta));
+  r = await medir();
+  fs.writeFileSync(TABELA, arquivo(tocar(r), adianta));
+}
+else {
+  const ruins = r.filter((x) => x.pior && x.pior.folga > SOBRA).sort((a, b) => b.pior.folga - a.pior.folga);
+  const nunca = r.filter((x) => !x.pior);
+  if (args.includes('--json')) console.log(JSON.stringify(r));
+  else {
+    for (const x of ruins) console.log(`ERRO  ${x.id}.${x.mv}#${x.vez} ${x.nome}: acerta a ${Math.round(x.pior.folga * 100)} cm do corpo (distância ${x.pior.dist} mm)`);
+    for (const x of nunca) console.log(`ERRO  ${x.id}.${x.mv}#${x.vez} ${x.nome}: não acerta nem de perto`);
+    console.log(`${r.length} golpes contra um adversário: ${ruins.length} acertam sem encostar, ${nunca.length} nunca acertam.`);
+  }
+  if (ruins.length || nunca.length) process.exitCode = 1;
+}
+
+// Quantos quadros adiantar o desenho (até 30% da preparação) para o membro estar esticado no acerto.
+function adiantar(lista) {
+  const t = {};
+  for (const { id, mv, porVez } of lista) {
+    const m = CHARACTERS[id].moves[mv];
+    const max = m.hits ? 0 : Math.min(6, Math.floor(m.startup * 0.3), m.active - 1);
+    const op = Array.from({ length: max + 1 }, (_, k) => menor(porVez, k)), melhor = Math.max(...op);
+    const k = op[0] >= melhor - 60 ? 0 : op.findIndex((d) => d >= melhor - 40);
+    if (k) (t[id] ??= {})[mv] = k;
+  }
+  return t;
+}
+
+// Distância em que o golpe encosta no quadro do acerto. Golpe que anda pode acertar em qualquer quadro ativo: vale a menor da
+// primeira metade.
+function tocar(lista) {
+  const t = {};
+  for (const { id, mv, porVez } of lista) {
+    const m = CHARACTERS[id].moves[mv], n = m.travel || m.dash ? Math.ceil(Math.min(m.active, 10) / 2) : 1;
+    (t[id] ??= {})[mv] = Math.min(...Array.from({ length: n }, (_, k) => menor(porVez, k)));
+  }
+  return t;
+}
+
+// A menor distância entre as versões do golpe no k-ésimo quadro ativo.
+function menor(porVez, k) {
+  return Math.min(...porVez.map((p) => { const [a, , b] = p[Math.min(k, p.length - 1)] || [0, 0, 0]; return a || b; }));
+}
+
+function arquivo(toque, adianta) {
+  const js = (t) => JSON.stringify(Object.fromEntries(Object.keys(CHARACTERS).filter((id) => t[id]).map((id) => [id, t[id]])), null, 1).replace(/\n {2,}/g, ' ').replace(/\n }/g, ' }');
+  return `// GERADO por tools/golpes/contato.mjs --gravar. Não edite à mão: rode de novo se mudar uma animação ou um golpe.
+// Distância (mm) entre os dois lutadores em que cada golpe encosta no adversário, no quadro do acerto.
+export const TOQUE = ${js(toque)};
+
+// Quadros que o desenho do golpe vai adiantado no acerto, para o braço ou a perna já estar esticado (só desenho).
+export const ADIANTA = ${js(adianta)};
+`;
+}

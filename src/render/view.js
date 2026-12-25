@@ -2,6 +2,7 @@ import { prepareCartoon } from './cartoon.js';
 // Draws a game state: fighters, projectiles, effects and camera. Read-only on the sim.
 import * as THREE from 'three';
 import { Character, loadGLTF, setReferenceRig } from './character.js';
+import { ADIANTA } from '../sim/alcance.js';
 import { poseFor } from './poses.js';
 import { Arena } from './scene.js';
 import { Effects, Aura, Trail } from './effects.js';
@@ -17,6 +18,15 @@ const LIMBS = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'];
 const FLIP_FRAMES = 30; // frames the forward-jump somersault takes
 
 // The K.O. that ends the match: played in slow motion with the camera zoomed in.
+// The limb reaches the opponent a few frames after the first active one in many clips: those are drawn that much ahead at
+// the blow (ADIANTA, measured by tools/golpes/contato.mjs) and settle back by the end of the move.
+function noToque(f, sf) {
+  const k = f.st === 'attack' && ADIANTA[f.char]?.[f.mv];
+  if (!k) return sf;
+  const m = CHARACTERS[f.char].moves[f.mv], fim = m.startup + m.active + m.recovery;
+  return sf <= m.startup ? sf * (m.startup + k) / m.startup : Math.min(fim, m.startup + k + (sf - m.startup) * (fim - m.startup - k) / (fim - m.startup));
+}
+
 export function isFinalKO(g) {
   const w = g.roundWinner;
   return g.phase === 'ko' && g.timer > 0 && (w === 0 || w === 1) && g.wins[w] + 1 >= 2 && g.phaseF < 80;
@@ -265,7 +275,7 @@ export class GameView {
       else if (this.wasLow[i] && (f.st === 'idle' || f.st === 'walk')) this.standT[i] = 0;
       else if (this.standT[i] != null) this.standT[i] = f.st === 'idle' || f.st === 'walk' ? this.standT[i] + dt : null;
       this.wasLow[i] = low;
-      const view = { ...f, x: x * 1000, sf: f.sf + sub, standT: this.standT[i], flip: this.somersault(i, f, g, dt),
+      const view = { ...f, x: x * 1000, sf: noToque(f, f.sf + sub), standT: this.standT[i], flip: this.somersault(i, f, g, dt),
         hpCount: Math.max(0, (this.hpCount?.[i] ?? 1) - 1) };
       const P = poseFor(view, g, this.T + i * 0.37);
       poses.push(P);

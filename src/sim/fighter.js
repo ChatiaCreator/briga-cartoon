@@ -11,6 +11,7 @@ export const BUFFER = 8;           // frames a button press stays buffered (leni
 export const JAB_CHAIN = 4;        // most light attacks in a row (the jab string has four punches)
 const REACH_SLACK = 60;            // combo step-in aims this far inside the move's reach (mm)
 const MAX_STEP = 380;              // longest combo step-in (mm)
+const LUNGE_V = 45;                // fastest glide of an opening blow (mm/frame)
 export const METER_MAX = 1000;   // one level of the super meter (what a super costs)
 export const METER_LEVELS = 3;
 export const METER_CAP = METER_MAX * METER_LEVELS; // the meter fills up to three levels
@@ -177,18 +178,30 @@ function chooseMove(f, dir, air, minRank, o = null) {
   return '';
 }
 
-// Combo step-in: a move cancelled out of a hit closes the gap the pushback opened, so a
-// combo that connects keeps connecting (otherwise short finishers like the uppercuts whiff
-// after a jab or two). Only for strikes that don't already move or shoot.
-function stepIn(f, m, o) {
+// Step-in: glides forward during the start-up so the blow really touches.
+// Combo: a move cancelled out of a hit closes the gap the pushback opened, so a combo that connects keeps
+// connecting (otherwise short finishers like the uppercuts whiff after a jab or two).
+// Opener: gives back the reach cut from the hit box (`falta`, see contato.js), only when that is enough to get there.
+export function stepIn(f, m, o) {
   f.step = 0; f.stepPer = 0;
-  if (!o || !m.box || m.air || m.travel || m.dash || m.projectile || m.startup < 2) return;
-  if (o.st !== 'hit' && !(o.st === 'fall' && o.jug > 0)) return;
+  if (!o || !m.box || m.air || m.dash || m.projectile || m.startup < 2) return;
+  const combo = o.st === 'hit' || (o.st === 'fall' && o.jug > 0);
+  const falta = m.falta || 0;
+  if (combo ? m.travel && !falta : !falta || o.y > 900 || (o.x - f.x) * f.facing <= 0) return;
   // Where the opponent will be once their pushback slide ends (it shrinks by 1/5 a frame).
   const ahead = Math.abs(o.x - f.x) + Math.abs(o.pv) * 4;
-  const gap = ahead - (m.box[2] + 260 - REACH_SLACK);
+  // What the move travels by itself: until the blow, and while it is out.
+  let antes = 0, depois = 0;
+  if (m.travel) {
+    const [a, b, v] = m.travel, fim = Math.min(b, m.startup + m.active);
+    antes = Math.max(0, Math.min(b, m.startup + 1) - a) * v;
+    depois = Math.max(0, fim - Math.max(a, m.startup + 1)) * v;
+  }
+  const gap = ahead - antes - (m.box[2] + 260 - REACH_SLACK);
   if (gap <= 0) return;
-  f.step = Math.min(gap, MAX_STEP);
+  const max = combo ? (m.travel ? 0 : MAX_STEP) + falta : Math.min(falta, LUNGE_V * m.startup);
+  if (!combo && gap > max + depois + REACH_SLACK) return; // too far: whiffs on the spot
+  f.step = Math.min(gap, max);
   f.stepPer = Math.ceil(f.step / m.startup);
 }
 
@@ -196,7 +209,6 @@ function startMove(f, id, g, o = null) {
   const m = CHARACTERS[f.char].moves[id];
   // How many times in a row this same move was chained (the animation alternates).
   f.chain = f.st === 'attack' && f.mv === id ? f.chain + 1 : 0;
-  // `o` is given only for cancels out of a hit (see stepAttack).
   // CANCELAR NO SUPER: out of a special that connected, the super still reaches an opponent the
   // special knocked into the air.
   // (Popped up a little higher and closer, floating, so slower supers still get there.)
@@ -211,6 +223,8 @@ function startMove(f, id, g, o = null) {
   if (!m.air) f.vx = 0;
   g.events.push({ t: 'move', f: f.id, mv: id });
 }
+
+export { startMove as iniciar }; // tools/golpes/contato.mjs
 
 function toNeutral(f) {
   f.st = 'idle'; f.sf = 0; f.mv = ''; f.vx = 0; f.combo = 0; f.guard = false; f.jug = 0; f.bounce = 0;
@@ -321,7 +335,7 @@ export function stepFighter(f, input, o, g) {
       // AGARRÃO: forward or back + SOCO+ right next to an opponent who can be grabbed.
       if (RULES.throws && (dir === 6 || dir === 4) && buffered(f, HP) && canGrab(f, o)) { consume(f, HP); startMove(f, 'throw', g); break; }
       const mv = chooseMove(f, dir, false, 0, o);
-      if (mv) { startMove(f, mv, g); break; }
+      if (mv) { startMove(f, mv, g, o); break; }
       if (dir >= 7) { startJump(f, dir); break; }
       if (dir <= 3) {
         if (f.st !== 'crouch') { f.st = 'crouch'; f.sf = 0; }
@@ -461,9 +475,9 @@ function stepAttack(f, dir, o, g) {
   // CORRIDINHA: any attack (CHUTE or CHUTE+: the RASTEIRA DESLIZANTE) or a jump cuts it short.
   if (m.run && f.sf >= RUN_CANCEL) {
     const moves = CHARACTERS[f.char].moves;
-    if ((buffered(f, LK) || buffered(f, HK)) && moves.slide) { consume(f, LK); consume(f, HK); startMove(f, 'slide', g); return; }
+    if ((buffered(f, LK) || buffered(f, HK)) && moves.slide) { consume(f, LK); consume(f, HK); startMove(f, 'slide', g, o); return; }
     const next = chooseMove(f, dir, false, 1, o);
-    if (next) { startMove(f, next, g); return; }
+    if (next) { startMove(f, next, g, o); return; }
     if (dir >= 7) { startJump(f, dir); return; }
   }
   // Combo step-in (see stepIn): glide forward during the start-up.

@@ -10,6 +10,7 @@
 // repeated at least `minChain` times, pressing `btn` goes straight into the finisher `to`.
 
 import { porImpacto } from './impacto.js';
+import { porContato } from './contato.js';
 
 const normals = {
   lp:  { rank: 1, startup: 4, active: 3, recovery: 7,  dmg: 40, hitstun: 14, blockstun: 10, push: 120, height: 'mid', box: [120, 1200, 680, 1500] },
@@ -649,6 +650,7 @@ CHARACTERS.jorge = {
   },
 };
 
+porContato(CHARACTERS); // the hit boxes end where the fist or foot touches (contato.js)
 porImpacto(CHARACTERS); // each blow's own freeze, direction and strength (impacto.js)
 
 // The look a fighter is drawn with: its own, or one of its skins (unknown ids fall back to its own).

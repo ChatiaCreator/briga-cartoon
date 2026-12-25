@@ -3,7 +3,7 @@
 import { CHARACTERS, BUFF_DMG } from './moves.js';
 import {
   createFighter, resetFighterForRound, recordInput, stepFighter, getMove, moveActive,
-  isCrouching, isNeutral, WALL, MAX_DIST, BODY_W, METER_CAP, windowOf,
+  isCrouching, isNeutral, WALL, MAX_DIST, BODY_W, METER_CAP, windowOf, stepIn,
 } from './fighter.js';
 import { spawnProjectile, stepProjectiles, projectileBox } from './projectile.js';
 import { dirOf } from './bits.js';
@@ -56,6 +56,7 @@ export function step(g, inputs) {
 
   const spawn = (owner, p) => spawnProjectile(g, owner, p);
   g.spawn = spawn;
+  const antes = Math.abs(a.x - b.x);
   stepFighter(a, inA, b, g);
   stepFighter(b, inB, a, g);
   delete g.spawn;
@@ -73,7 +74,7 @@ export function step(g, inputs) {
       }
     }
   }
-  separate(g);
+  separate(g, Math.max(0, antes - Math.abs(a.x - b.x)));
   updateFacing(a, b);
   updateFacing(b, a);
 
@@ -205,6 +206,7 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   if (cm && cm.counter && !proj && move.rank < 4 && def.sf >= cm.counter[0] && def.sf < cm.counter[1]) {
     def.mv = cm.into; def.sf = 0; def.hit = false; def.inv = 12;
     def.facing = att.x >= def.x ? 1 : -1;
+    stepIn(def, CHARACTERS[def.char].moves[cm.into], att);
     g.hitstop = 10;
     g.events.push({ t: 'parry', f: def.id, x, y });
     return;
@@ -305,7 +307,10 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, special: move.rank >= 3, big, juggle: juggled, counter, feel: move.feel, dir: away });
 }
 
-function separate(g) {
+const AFASTA = 60; // mm a frame: bodies found one inside the other slide apart instead of jumping
+
+// closing: how much nearer they got this frame (that much is always given back, so nobody walks into the other).
+function separate(g, closing = 0) {
   const [a, b] = g.f;
   for (const f of g.f) f.x = Math.max(-WALL, Math.min(WALL, f.x));
   // Keep both on camera.
@@ -322,7 +327,7 @@ function separate(g) {
     const dx = b.x - a.x;
     if (Math.abs(dx) < BODY_W) {
       const s = dx !== 0 ? Math.sign(dx) : a.facing;
-      const over = BODY_W - Math.abs(dx);
+      const over = Math.min(BODY_W - Math.abs(dx), AFASTA + closing);
       let pa = over >> 1, pb = over - pa;
       // Against a wall the other one takes the whole push.
       if ((s > 0 && a.x - pa < -WALL) || (s < 0 && a.x + pa > WALL)) { pb = over; pa = 0; }
