@@ -25,7 +25,7 @@ test('Flash punch variants retain original timing and collision bounds', () => {
   for (let chain=0;chain<2;chain++) for (let sf=0;sf<14;sf++) {
     const f = {...g.f[0],x:0,st:'attack',mv:'clp',sf,chain};
     assert.equal(moveActive(f),sf>=4 && sf<=6);
-    assert.deepEqual(attackBox(f),[120,700,680,1000]);
+    assert.deepEqual(attackBox(f),[120,700,620,1000]);
     assert.deepEqual(hurtbox(f),[-260,0,260,1100]);
     if (moveActive(f)) assert.equal(poseFor(f,g,0).punchExtension,1);
   }

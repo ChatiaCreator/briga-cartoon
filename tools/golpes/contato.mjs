@@ -69,9 +69,9 @@ for (const [mv, m] of Object.entries(CHARACTERS[id].moves)) {
       while (g.f[0].st === 'attack' && g.f[0].sf < fim) {
         quadro();
         if (g.f[0].st !== 'attack' || g.f[0].sf < m.startup || g.f[0].mv !== mv) continue;
-        const p = pontos(), d = (g.f[1].x - g.f[0].x) / 1000;
+        const p = pontos(), d = Math.abs(g.f[1].x - g.f[0].x) / 1000;
         let achou = null, menor = [9, 0];
-        for (let k = d - 2.6; k < d - .3; k += .02) { const [x] = folga(p, k); if (x <= .03) { achou = d - k; break; } if (x < menor[0]) menor = [x, d - k]; }
+        for (let k = d - 2.6; k < d - .3; k += .02) { const [x] = folga(p, lado * k, lado < 0); if (x <= .03) { achou = d - k; break; } if (x < menor[0]) menor = [x, d - k]; }
         perfil.push([achou ? Math.round(achou * 1000) : 0, Math.round(menor[0] * 100), Math.round(menor[1] * 1000)]);
       }
       porVez.push(perfil);
@@ -89,7 +89,7 @@ for (const [mv, m] of Object.entries(CHARACTERS[id].moves)) {
       let longe = null;
       for (let d = 2400; d >= 560 && !longe; d -= 80) longe = testa(d, vez);
       const meio = longe && testa(Math.round((longe.dist + 560) / 2), vez), perto = testa(560, vez);
-      const pior = [longe, meio, perto].filter(Boolean).sort((a, b) => b.folga - a.folga)[0];
+      const pior = [longe, meio, perto].filter(Boolean).sort((a, b) => b.tela - a.tela)[0];
       saida.push({ id: id + (dados.skin ? '/' + dados.skin : ''), mv, vez, nome: m.name || '', alcance: longe?.dist || 0, pior: pior || null });
     }
   }
@@ -103,9 +103,14 @@ const pedidos = gravar ? [] : args.filter((a) => !a.startsWith('--')); // a tabe
 const ids = pedidos.length ? pedidos : Object.keys(CHARACTERS);
 if (gravar) fs.writeFileSync(TABELA, 'export const TOQUE = {};\nexport const ADIANTA = {};\n'); // mede sem os ajustes anteriores
 async function medir() {
-  const r = [], fila = ids.flatMap((id) => [{ id }, ...(args.includes('--skins') && !gravar ? (CHARACTERS[id].skins || []).map((k) => ({ id, skin: k.id })) : [])]);
-  await Promise.all(Array.from({ length: 4 }, async () => { while (fila.length) r.push(...await noNavegador(NA_PAGINA, { ...fila.shift(), gravar, virado: !gravar && args.includes('--virado') })); }));
-  return r;
+  const r = [], roupas = ids.flatMap((id) => [{ id }, ...(gravar || args.includes('--skins') ? (CHARACTERS[id].skins || []).map((k) => ({ id, skin: k.id })) : [])]);
+  // A tabela vale para os dois sentidos e todas as roupas: o golpe precisa encostar em qualquer caso.
+  const fila = roupas.flatMap((x) => (gravar ? [false, true] : [args.includes('--virado')]).map((virado) => ({ ...x, virado })));
+  await Promise.all(Array.from({ length: 4 }, async () => { while (fila.length) r.push(...await noNavegador(NA_PAGINA, { ...fila.shift(), gravar })); }));
+  if (!gravar) return r;
+  const junto = new Map();
+  for (const x of r) { const k = x.id + '.' + x.mv, j = junto.get(k); if (j) j.porVez.push(...x.porVez); else junto.set(k, { ...x, porVez: [...x.porVez] }); }
+  return ids.flatMap((id) => Object.keys(CHARACTERS[id].moves).map((mv) => junto.get(id + '.' + mv)).filter(Boolean));
 }
 let r = await medir();
 
@@ -117,11 +122,11 @@ if (gravar) {
   fs.writeFileSync(TABELA, arquivo(tocar(r), adianta));
 }
 else {
-  const ruins = r.filter((x) => x.pior && x.pior.folga > SOBRA).sort((a, b) => b.pior.folga - a.pior.folga);
+  const ruins = r.filter((x) => x.pior && x.pior.tela > SOBRA).sort((a, b) => b.pior.tela - a.pior.tela);
   const nunca = r.filter((x) => !x.pior);
   if (args.includes('--json')) console.log(JSON.stringify(r));
   else {
-    for (const x of ruins) console.log(`ERRO  ${x.id}.${x.mv}#${x.vez} ${x.nome}: acerta a ${Math.round(x.pior.folga * 100)} cm do corpo (distância ${x.pior.dist} mm)`);
+    for (const x of ruins) console.log(`ERRO  ${x.id}.${x.mv}#${x.vez} ${x.nome}: acerta a ${Math.round(x.pior.tela * 100)} cm do corpo (distância ${x.pior.dist} mm)`);
     for (const x of nunca) console.log(`ERRO  ${x.id}.${x.mv}#${x.vez} ${x.nome}: não acerta nem de perto`);
     console.log(`${r.length} golpes contra um adversário: ${ruins.length} acertam sem encostar, ${nunca.length} nunca acertam.`);
   }

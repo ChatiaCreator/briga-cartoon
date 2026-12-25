@@ -1474,7 +1474,7 @@ test('CONTATO: an opening blow glides in to touch, and stays put when it cannot 
     step(g, [DOWN | HK, 0]); run(g, 24, () => [DOWN, 0]);
     return { moved: g.f[0].x - x0, hit: g.f[1].hp < hp };
   };
-  const near = at(1160), far = at(2000);
+  const near = at(1100), far = at(2000);
   assert.ok(near.hit && near.moved > 0, 'glides in and lands');
   assert.ok(!far.hit && far.moved === 0, 'whiffs on the spot');
 });
