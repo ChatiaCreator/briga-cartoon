@@ -315,8 +315,9 @@ export class GameView {
       this.flash[i] = Math.max(0, this.flash[i] - dt);
       c.setFlash(this.flash[i] > 0 ? 1 : 0);
     }
+    this.pulls ||= [{}, {}];
     // Up close the fist or foot stops at the body instead of going through it.
-    for (let i = 0; i < 2; i++) if (this.chars[i].root.visible && !this.noStop) stopAtBody(this.chars[i], this.chars[1 - i], g.f[i], g.f[1 - i], g.f[i].sf);
+    for (let i = 0; i < 2; i++) if (this.chars[i].root.visible && !this.noStop) stopAtBody(this.chars[i], this.chars[1 - i], g.f[i], g.f[1 - i], g.f[i].sf, this.pulls[i], dt);
     for (let i = 0; i < 2; i++) this.updateTrail(i, g.f[i], this.chars[i]);
     this.showContacts(g);
     this.fx.holdItems(this.chars, poses);

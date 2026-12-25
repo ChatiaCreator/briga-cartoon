@@ -15,6 +15,7 @@ const STRIKERS = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'LeftLeg', '
 const TIP = 0.06;      // the wrist / ankle stops this much before the surface (the fist or foot itself)
 const SINK = 0.03;     // how much a blow presses into the body
 const SHORTEST = 0.65; // a limb never folds to less than this share of its reach
+const PULL_IN = 0.12, PULL_OUT = 0.05; // metres per 1/60 s the limb is held back / let go
 const EASE_IN = 4, HOLD = 4, EASE_OUT = 10; // frames
 
 const at = (c, n) => c.b[n].getWorldPosition(new THREE.Vector3());
@@ -59,31 +60,39 @@ export function contactPoint(attacker, victim, dir, blocked, height = 1) {
   return spot;
 }
 
-export function stopAtBody(attacker, victim, f, o, sf) {
-  const m = f.st === 'attack' && CHARACTERS[f.char].moves[f.mv];
-  if (!m || !m.box || m.projectile || m.rain || sf < m.startup - EASE_IN) return;
-  const end = m.startup + m.active + HOLD, dir = f.facing;
-  if (sf > end + EASE_OUT || (victim.root.position.x - attacker.root.position.x) * dir <= 0) return;
-  const w0 = Math.min(1, (sf - m.startup + EASE_IN) / EASE_IN) * Math.min(1, Math.max(0, (end + EASE_OUT - sf) / EASE_OUT));
+// pulls: how far each limb is held back right now ({ LeftHand: metres… }, kept by the view), so it comes and goes smoothly.
+export function stopAtBody(attacker, victim, f, o, sf, pulls, dt) {
+  const m = f.st === 'attack' && CHARACTERS[f.char].moves[f.mv], dir = f.facing, k = dt * 60;
+  const end = m ? m.startup + m.active + HOLD : 0;
+  const on = m && m.box && !m.projectile && !m.rain && sf >= m.startup - EASE_IN && sf <= end + EASE_OUT
+    && (victim.root.position.x - attacker.root.position.x) * dir > 0;
+  if (!on && !Object.values(pulls).some((p) => p > 0)) return;
+  const w0 = on ? Math.min(1, (sf - m.startup + EASE_IN) / EASE_IN) * Math.min(1, Math.max(0, (end + EASE_OUT - sf) / EASE_OUT)) : 0;
   const w = w0 * w0 * (3 - 2 * w0);
   const parts = o.st === 'block' ? [...ARMS, ...TRUNK] : TRUNK;
-  // Which limbs are out: reaching past the body, and not the foot that is on the floor.
   const low = Math.min(at(attacker, 'LeftFoot').y, at(attacker, 'RightFoot').y);
+  const top = at(victim, 'Head').y + 0.05;
   for (const [n, [upper, mid]] of Object.entries(LIMBS)) {
-    const q = at(attacker, n);
-    if (n.endsWith('Foot') && q.y < low + 0.08) continue;
-    const s = front(victim, q.y, dir, parts);
-    if (s === null) continue;
-    const over = (q.x - (s - dir * (TIP - SINK))) * dir;
-    if (over <= 0) continue;
-    const A = at(attacker, upper), B = at(attacker, mid), reach = A.distanceTo(B) + B.distanceTo(q);
-    if ((q.x - A.x) * dir < 0.1) continue; // not reaching forward
-    const target = q.clone(); target.x -= dir * over * w;
-    const away = target.clone().sub(A), least = reach * SHORTEST;
-    if (away.length() < least) target.copy(A).addScaledVector(q.clone().sub(A).normalize(), Math.min(least, q.distanceTo(A)));
+    const q = at(attacker, n), A = at(attacker, upper), B = at(attacker, mid);
+    let want = 0;
+    // Only limbs reaching forward past the body, and not the foot that is on the floor.
+    if (w > 0 && (q.x - A.x) * dir > 0.1 && !(n.endsWith('Foot') && q.y < low + 0.08)) {
+      // Above the head it still stops there: otherwise the leg would spring straight the moment it clears it.
+      const s = front(victim, Math.min(q.y, top), dir, parts);
+      if (s !== null) want = Math.max(0, (q.x - (s - dir * (TIP - SINK))) * dir) * w;
+      // Never so much that the hand or foot would end up behind its own shoulder or hip.
+      want = Math.min(want, (q.x - A.x) * dir * 0.6);
+    }
+    const now = pulls[n] || 0;
+    let pull = pulls[n] = want > now ? Math.min(want, now + PULL_IN * k) : Math.max(want, now - PULL_OUT * k);
+    pull = Math.min(pull, Math.max(0, (q.x - A.x) * dir * 0.6));
+    if (pull < 0.002) continue;
+    const target = q.clone(), least = (A.distanceTo(B) + B.distanceTo(q)) * SHORTEST;
+    target.x -= dir * pull;
+    if (target.distanceTo(A) < least) target.sub(A).setLength(Math.min(least, q.distanceTo(A))).add(A);
     // Keep bending the way it already bends; a straight limb folds down (elbow) or up (knee).
     const pole = B.clone().sub(A.clone().add(q).multiplyScalar(0.5));
-    if (pole.length() < 0.06) pole.add(new THREE.Vector3(0, n.endsWith('Foot') ? 0.1 : -0.1, 0));
+    pole.y += (n.endsWith('Foot') ? 0.1 : -0.1) * Math.max(0, 1 - pole.length() / 0.12);
     const bones = [attacker.b[upper], attacker.b[mid], attacker.b[n]];
     const turn = bones[2].getWorldQuaternion(new THREE.Quaternion());
     twoBoneIK(...bones, target, pole);
