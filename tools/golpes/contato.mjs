@@ -1,6 +1,7 @@
 // Mede cada golpe de chão de cada lutador CONTRA um adversário, com o jogo inteiro (regra e desenho).
 //   node tools/golpes/contato.mjs --gravar  mede onde o golpe encosta e grava src/sim/alcance.js
 //   node tools/golpes/contato.mjs [lutador ...] [--json]   confere: todo acerto precisa encostar (código de saída 1 se não)
+//   --skins: todas as roupas; --virado: atacante olhando para a esquerda
 import fs from 'node:fs';
 import path from 'node:path';
 import { noNavegador, RAIZ } from './navegador.mjs';
@@ -16,8 +17,8 @@ const { variantCount } = await import('/src/render/poses.js');
 const { createGame, step } = await import('/src/sim/game.js');
 const { CHARACTERS } = await import('/src/sim/moves.js');
 const { semContato } = await import('/src/sim/contato.js');
-const id = dados.id, chars = [id, id === 'flash' ? 'hotmonster' : 'flash'];
-const V = await GameView.create(chars, 'feira', []);
+const lado = dados.virado ? -1 : 1, id = dados.id, chars = [id, id === 'flash' ? 'hotmonster' : 'flash'];
+const V = await GameView.create(chars, 'feira', [dados.skin]);
 V.fx.hit = V.fx.block = () => {};
 const desenho = { render() {} };
 const GOLPE = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'LeftLeg', 'RightLeg', 'LeftForeArm', 'RightForeArm', 'Head'];
@@ -26,12 +27,13 @@ const CORPO = [['Hips', 'Spine2', .17], ['Spine2', 'Head', .13], ['LeftUpLeg', '
 const em = (c, n) => c.b[n].getWorldPosition(new T.Vector3());
 const [ca, cv] = V.chars;
 // Folga (m) entre as partes que batem e o corpo do adversário, com ele puxado 'puxa' metros para perto.
-function folga(p, puxa = 0) {
+// plano: ignora a profundidade, ou seja, a folga que se vê na tela (a câmera olha de lado).
+function folga(p, puxa = 0, plano = false) {
   let melhor = 9, parte = '';
   for (const [n, q] of p.golpe) for (const [a, b, r] of p.corpo) {
-    const ax = a.x - puxa, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-    const t = Math.max(0, Math.min(1, ((q.x - ax) * dx + (q.y - a.y) * dy + (q.z - a.z) * dz) / (dx * dx + dy * dy + dz * dz)));
-    const d = Math.hypot(q.x - ax - dx * t, q.y - a.y - dy * t, q.z - a.z - dz * t) - r - .06;
+    const ax = a.x - puxa, dx = b.x - a.x, dy = b.y - a.y, dz = plano ? 0 : b.z - a.z, qz = plano ? 0 : q.z - a.z;
+    const t = Math.max(0, Math.min(1, ((q.x - ax) * dx + (q.y - a.y) * dy + qz * dz) / (dx * dx + dy * dy + dz * dz)));
+    const d = Math.hypot(q.x - ax - dx * t, q.y - a.y - dy * t, qz - dz * t) - r - .06;
     if (d < melhor) { melhor = d; parte = n; }
   }
   return [melhor, parte];
@@ -43,8 +45,9 @@ while (g.phase !== 'fight') step(g, [0, 0]);
 const quadro = () => { step(g, [0, 0]); V.handleEvents(g.events); V.render(desenho, g, 1 / 60, 1); };
 function comeca(dist, mv, vez) {
   const [f, o] = g.f, zero = { y: 0, st: 'idle', mv: '', sf: 0, vx: 0, vy: 0, pv: 0, inv: 0, combo: 0, ko: false, jug: 0, bounce: 0, hit: false, step: 0, stepPer: 0, stun: 0, buff: 0 };
-  Object.assign(f, zero, { x: Math.trunc(-dist / 2), facing: 1, hp: f.maxHp });
-  Object.assign(o, zero, { x: Math.trunc(-dist / 2) + dist, facing: -1, hp: o.maxHp });
+  Object.assign(f, zero, { x: lado * Math.trunc(-dist / 2), facing: lado, hp: f.maxHp });
+  Object.assign(o, zero, { x: lado * (Math.trunc(-dist / 2) + dist), facing: -lado, hp: o.maxHp });
+  V.yaw = [null, null];
   g.hitstop = 0; g.proj = []; g.phase = 'fight'; g.timer = 5000;
   for (let i = 0; i < 12; i++) quadro();
   if (dados.gravar) Object.assign(f, { st: 'attack', mv, sf: 0, hit: false, chain: vez, step: 0 });
@@ -79,7 +82,7 @@ for (const [mv, m] of Object.entries(CHARACTERS[id].moves)) {
       comeca(dist, mv, vez);
       const x0 = g.f[0].x;
       let corpo = pontos().corpo; // do quadro anterior: no do acerto ele já está recuando
-      for (let i = 0; i < 150; i++) { quadro(); const p = pontos(); if (g.events.some((e) => e.t === 'hit' && e.f === 1)) { const [x, parte] = folga({ golpe: p.golpe, corpo }); return { dist, folga: +x.toFixed(3), parte, sf: g.f[0].sf }; } corpo = p.corpo; if (g.f[0].st !== 'attack') return null; }
+      for (let i = 0; i < 150; i++) { quadro(); const p = pontos(); if (g.events.some((e) => e.t === 'hit' && e.f === 1)) { const [x, parte] = folga({ golpe: p.golpe, corpo }); return { dist, folga: +x.toFixed(3), tela: +folga({ golpe: p.golpe, corpo }, 0, true)[0].toFixed(3), parte, sf: g.f[0].sf }; } corpo = p.corpo; if (g.f[0].st !== 'attack') return null; }
       return null;
     };
     for (let vez = 0; vez < vezes; vez++) {
@@ -87,7 +90,7 @@ for (const [mv, m] of Object.entries(CHARACTERS[id].moves)) {
       for (let d = 2400; d >= 560 && !longe; d -= 80) longe = testa(d, vez);
       const meio = longe && testa(Math.round((longe.dist + 560) / 2), vez), perto = testa(560, vez);
       const pior = [longe, meio, perto].filter(Boolean).sort((a, b) => b.folga - a.folga)[0];
-      saida.push({ id, mv, vez, nome: m.name || '', alcance: longe?.dist || 0, pior: pior || null });
+      saida.push({ id: id + (dados.skin ? '/' + dados.skin : ''), mv, vez, nome: m.name || '', alcance: longe?.dist || 0, pior: pior || null });
     }
   }
 }
@@ -100,8 +103,8 @@ const pedidos = gravar ? [] : args.filter((a) => !a.startsWith('--')); // a tabe
 const ids = pedidos.length ? pedidos : Object.keys(CHARACTERS);
 if (gravar) fs.writeFileSync(TABELA, 'export const TOQUE = {};\nexport const ADIANTA = {};\n'); // mede sem os ajustes anteriores
 async function medir() {
-  const r = [], fila = [...ids];
-  await Promise.all(Array.from({ length: 4 }, async () => { while (fila.length) r.push(...await noNavegador(NA_PAGINA, { id: fila.shift(), gravar })); }));
+  const r = [], fila = ids.flatMap((id) => [{ id }, ...(args.includes('--skins') && !gravar ? (CHARACTERS[id].skins || []).map((k) => ({ id, skin: k.id })) : [])]);
+  await Promise.all(Array.from({ length: 4 }, async () => { while (fila.length) r.push(...await noNavegador(NA_PAGINA, { ...fila.shift(), gravar, virado: !gravar && args.includes('--virado') })); }));
   return r;
 }
 let r = await medir();

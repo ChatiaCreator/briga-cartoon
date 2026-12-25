@@ -45,7 +45,8 @@ O `sw.js` pede sempre a versão nova ao servidor, então não há número de ver
   do golpe e pelo peso do lutador. Exceções ficam em `PROPRIO`. Sem balões de texto ("POW!") nos acertos.
 - **Contato do golpe:** `src/sim/alcance.js` é gerado por `node tools/golpes/contato.mjs --gravar` e diz a que distância cada
   golpe encosta. `src/sim/contato.js` corta a caixa de ataque aí, e o lutador avança o que falta. Mudou a animação, a caixa ou
-  o tempo de um golpe? Grave de novo e confira com `node tools/golpes/contato.mjs [lutador]`.
+  o tempo de um golpe? Grave de novo e confira com `node tools/golpes/contato.mjs [lutador]`,
+  também com `--virado` (para a esquerda) e `--skins`.
 - **Mãos:** os dedos nunca seguem as animações. O jogo fecha o punho; mão aberta é decidida em `OPEN_HANDS`
   (`src/render/character.js`).
 
