@@ -775,6 +775,18 @@ export class Character {
     }
   }
 
+  keepBoxingGuard(side, strength) {
+    this.root.updateMatrixWorld(true);
+    const arm = this.b[side + 'Arm'], elbow = this.b[side + 'ForeArm'], hand = this.b[side + 'Hand'];
+    const jaw = this.model.worldToLocal(this.b.Head.getWorldPosition(new THREE.Vector3()));
+    const sign = side === 'Left' ? 1 : -1;
+    const target = this.mw(jaw.x + sign * 0.115, jaw.y - 0.075, jaw.z + 0.14);
+    const wrist = hand.getWorldQuaternion(new THREE.Quaternion());
+    const palm = hand.getWorldPosition(new THREE.Vector3()).lerp(target, strength);
+    twoBoneIK(arm, elbow, hand, palm, this.mdir(sign * 0.6, -1, -0.35));
+    setWorldQuaternion(hand, wrist);
+  }
+
   // Apply a pose (see poses.js). Call after setting root position/rotation.
   // Inside one action the pose is shown exactly (crisp punches). When the action changes
   // (P.key) the old pose crossfades into the new one over P.blend seconds, so nothing pops.
@@ -959,6 +971,7 @@ export class Character {
     this.rotateModelSpace(this.b.Head, P.head[0], P.head[1], 0);
 
     if (P.balancePunch) this.balancePunch(P.punchExtension);
+    if (P.boxingGuard) this.keepBoxingGuard(P.boxingGuard, P.guardStrength);
     if (P.clip && !P.armsIK) {
       // Arms come from the clip.
     } else {

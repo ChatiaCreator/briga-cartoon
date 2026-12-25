@@ -162,6 +162,7 @@ function attackPose(f, m, t) {
       return P;
     }
     const P = { ...CLIP, clip, clipTime: time, clipYaw: (ramp ? yaw * k : yaw) * f.facing, ...opts };
+    if (P.boxingGuard) P.guardStrength = 0.25 + 0.60 * k;
     // An air kick thrown mid-somersault finishes the turn instead of snapping upright.
     if (m.air && f.flip) P.body = flipBody(f);
     return P;

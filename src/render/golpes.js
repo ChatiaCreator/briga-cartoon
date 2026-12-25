@@ -31,7 +31,6 @@ export const GOLPES = {
   direto_curto: { nome: 'Direto curto', arte: 'boxe', parte: 'maoD', clip: 'Quad_Punch', tempos: [0.58, 0.7, 0.75, 0.86], base: 'livre' },
   jab_duplo: { nome: 'Segundo jab', arte: 'boxe', parte: 'maoE', clip: 'Quad_Punch', tempos: [0.8, 0.92, 0.98, 1.06], base: 'livre' },
   direto_final: { nome: 'Direto que fecha a sequência', arte: 'boxe', parte: 'maoD', clip: 'Quad_Punch', tempos: [1.04, 1.2, 1.26, 1.5], base: 'livre' },
-  direto_rapido: { nome: 'Direto rápido', arte: 'boxe', parte: 'maoD', clip: 'Punching', tempos: [0.2, 0.4, 0.46, 0.7], base: 'livre' },
   jab_longo: { nome: 'Jab longo', arte: 'boxe', parte: 'maoE', clip: 'G_Lead_Jab', tempos: [0.15, 0.33, 0.42, 0.85], base: 'parado' },
   jab_com_passo: { nome: 'Jab com passo', arte: 'boxe', parte: 'maoE', clip: 'Boxing_Guard_A', tempos: [0.15, 0.4, 0.5, 0.9], base: 'parado' },
   direto_tecnico: { nome: 'Direto técnico', arte: 'boxe', parte: 'maoD', clip: 'G_Jab_Cross', tempos: [0.5, 0.68, 0.76, 1.1], base: 'parado' },
@@ -56,7 +55,6 @@ export const GOLPES = {
   // Muay thai
   cotovelada: { nome: 'Cotovelada', arte: 'muaythai', parte: 'cotoveloE', clip: 'Elbow_Uppercut_Combo', tempos: [0.35, 0.7, 0.8, 1.05], base: 'parado' },
   cotovelada_subindo: { nome: 'Cotovelada subindo', arte: 'muaythai', parte: 'cotoveloD', sentido: 'cima', clip: 'G_Elbow_Uppercut', tempos: [0.4, 0.68, 0.78, 1.3], base: 'parado' },
-  upper_curto: { nome: 'Upper curto', arte: 'muaythai', parte: 'maoD', sentido: 'cima', clip: 'Punch_To_Elbow_Combo', tempos: [0.85, 1.08, 1.14, 1.4], base: 'parado' },
   soco_curto: { nome: 'Soco curto', arte: 'muaythai', parte: 'maoD', clip: 'Punch_To_Elbow_Combo', tempos: [1.6, 1.86, 1.92, 2.1], base: 'parado' },
   soco_curto_2: { nome: 'Segundo soco curto', arte: 'muaythai', parte: 'maoD', clip: 'Punch_To_Elbow_Combo', tempos: [2.1, 2.34, 2.4, 2.6], base: 'parado' },
   soco_aberto: { nome: 'Soco aberto', arte: 'muaythai', parte: 'maoD', clip: 'Punch_To_Elbow_Combo', tempos: [2.65, 2.94, 3.02, 3.4], base: 'parado' },
@@ -248,7 +246,8 @@ const DIFERENTES = {
     q2: 'armada', // MALANDRAGEM
   },
   anderon: {
-    lp: ['direto_rapido', 'upper_curto', 'soco_curto', 'soco_curto_2'],
+    lp: [{ golpe: 'jab_longo', guarda: 'Right' }, { golpe: 'direto_tecnico', guarda: 'Left' },
+      'soco_curto', 'soco_curto_2'],
     hp: 'soco_aberto',
     lk: 'martelo',
     hk: { golpe: 'armada', de: 0.55 },
@@ -398,13 +397,14 @@ export function fonteDe(clip) {
 // Junta o golpe da biblioteca com o ajuste do lutador, no formato que poses.js toca:
 // [clip, começo, acerta de, acerta até, fim, giro, vira, opções].
 export function tocar(ref) {
-  const { golpe, de, acerto, ate, base, mao, pegada } = typeof ref === 'string' ? { golpe: ref } : ref;
+  const { golpe, de, acerto, ate, base, mao, pegada, guarda } = typeof ref === 'string' ? { golpe: ref } : ref;
   const g = GOLPES[golpe];
   if (!g) throw new Error(`Golpe fora da biblioteca: ${golpe}`);
   const [t0, t1, t2, t3] = g.tempos;
   const [a0, a1] = acerto || [t1, t2];
   const corpo = BASES[base || g.base];
-  const extra = { ...g.pose, ...(mao && { hand: mao }), ...(pegada && { grip: true }) };
+  const extra = { ...g.pose, ...(mao && { hand: mao }), ...(pegada && { grip: true }),
+    ...(guarda && { boxingGuard: guarda, floor: 'plant' }) };
   const opcoes = corpo || Object.keys(extra).length ? { ...corpo, ...extra } : null;
   return [g.clip, de ?? t0, a0, a1, ate ?? t3, g.giro || 0, !!g.vira, opcoes];
 }
