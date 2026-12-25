@@ -206,7 +206,7 @@ function applyHit(g, { att, def, move, proj, x, y }) {
   if (cm && cm.counter && !proj && move.rank < 4 && def.sf >= cm.counter[0] && def.sf < cm.counter[1]) {
     def.mv = cm.into; def.sf = 0; def.hit = false; def.inv = 12;
     def.facing = att.x >= def.x ? 1 : -1;
-    stepIn(def, CHARACTERS[def.char].moves[cm.into], att);
+    stepIn(def, CHARACTERS[def.char].moves[cm.into], att, true);
     g.hitstop = 10;
     g.events.push({ t: 'parry', f: def.id, x, y });
     return;

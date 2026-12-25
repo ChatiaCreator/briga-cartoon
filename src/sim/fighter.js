@@ -182,7 +182,8 @@ function chooseMove(f, dir, air, minRank, o = null) {
 // Combo: a move cancelled out of a hit closes the gap the pushback opened, so a combo that connects keeps
 // connecting (otherwise short finishers like the uppercuts whiff after a jab or two).
 // Opener: gives back the reach cut from the hit box (`falta`, see contato.js), only when that is enough to get there.
-export function stepIn(f, m, o) {
+// (toda: a counter, already sure to be in range, may use the whole of it however short its start-up.)
+export function stepIn(f, m, o, toda = false) {
   f.step = 0; f.stepPer = 0;
   if (!o || !m.box || m.air || m.dash || m.projectile || m.startup < 2) return;
   const combo = o.st === 'hit' || (o.st === 'fall' && o.jug > 0);
@@ -199,7 +200,7 @@ export function stepIn(f, m, o) {
   }
   const gap = ahead - antes - (m.box[2] + 260 - REACH_SLACK);
   if (gap <= 0) return;
-  const max = combo ? (m.travel ? 0 : MAX_STEP) + falta : Math.min(falta, LUNGE_V * m.startup);
+  const max = combo ? (m.travel ? 0 : MAX_STEP) + falta : toda ? falta : Math.min(falta, LUNGE_V * m.startup);
   if (!combo && gap > max + depois + REACH_SLACK) return; // too far: whiffs on the spot
   f.step = Math.min(gap, max);
   f.stepPer = Math.ceil(f.step / m.startup);

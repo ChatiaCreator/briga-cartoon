@@ -1487,3 +1487,16 @@ test('bodies found one inside the other slide apart instead of jumping', () => {
   assert.ok(most <= 60, `moved ${most} mm in a frame`);
   assert.ok(Math.abs(g.f[0].x - g.f[1].x) >= 520);
 });
+
+test('CONTRA-GOLPE (HGL): the answer reaches whoever set it off from kicking distance', () => {
+  for (const dist of [600, 800, 1000]) {
+    const g = createGame(['hgl', 'lula']);
+    toFight(g); const [f, o] = g.f;
+    f.x = 0; o.x = dist;
+    Object.assign(f, { st: 'attack', mv: 'sp4', sf: 2, hit: false });
+    Object.assign(o, { st: 'attack', mv: 'lk', sf: 0, hit: false });
+    const hp = o.hp;
+    run(g, 60);
+    assert.ok(o.hp < hp, `answers at ${dist} mm`);
+  }
+});
