@@ -60,7 +60,7 @@ export const GOLPES = {
   soco_aberto: { nome: 'Soco aberto', arte: 'muaythai', parte: 'maoD', clip: 'Punch_To_Elbow_Combo', tempos: [2.65, 2.94, 3.02, 3.4], base: 'parado' },
   joelhada: { nome: 'Joelhada', arte: 'muaythai', parte: 'joelhoD', sentido: 'cima', clip: 'G_Muay_Thai_Knee', tempos: [0.35, 0.7, 0.8, 1.4], base: 'parado' },
   joelhada_clinch: { nome: 'Joelhada no clinch', arte: 'muaythai', parte: 'joelhoD', sentido: 'cima', clip: 'Knee_Jabs_To_Uppercut', tempos: [1.3, 1.68, 1.78, 2.05], base: 'parado' },
-  joelhada_voadora: { nome: 'Joelhada voadora', arte: 'muaythai', parte: 'joelhoD', clip: 'Flying_Knee_Punch_Combo', tempos: [0.05, 0.26, 0.33, 0.55], base: 'parado' },
+  joelhada_voadora: { nome: 'Joelhada voadora', arte: 'muaythai', parte: 'joelhoD', clip: 'Flying_Knee_Punch_Combo', tempos: [0.54, 0.75, 0.86, 1.5], base: 'parado' },
   teep: { nome: 'Teep', arte: 'muaythai', parte: 'peD', clip: 'MA_Muay_Thai_Teep', tempos: [0.45, 0.85, 0.95, 1.5], base: 'parado' },
   chute_circular_thai: { nome: 'Chute circular', arte: 'muaythai', parte: 'peD', clip: 'MA_Muay_Thai_Roundhouse', tempos: [2.25, 2.6, 2.7, 3.3], base: 'parado' },
   chute_corpo: { nome: 'Chute no corpo', arte: 'muaythai', parte: 'peD', clip: 'MA_Muay_Thai_Body_Kick', tempos: [0.6, 1.0, 1.08, 1.6], base: 'parado' },
