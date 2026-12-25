@@ -783,8 +783,10 @@ export class Character {
     const target = this.mw(jaw.x + sign * 0.115, jaw.y - 0.075, jaw.z + 0.14);
     const wrist = hand.getWorldQuaternion(new THREE.Quaternion());
     const palm = hand.getWorldPosition(new THREE.Vector3()).lerp(target, strength);
-    twoBoneIK(arm, elbow, hand, palm, this.mdir(sign * 0.6, -1, -0.35));
+    const pole = elbow.getWorldPosition(new THREE.Vector3()).sub(arm.getWorldPosition(new THREE.Vector3()));
+    twoBoneIK(arm, elbow, hand, palm, pole);
     setWorldQuaternion(hand, wrist);
+    this.limitArmTwist();
   }
 
   // Apply a pose (see poses.js). Call after setting root position/rotation.
