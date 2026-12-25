@@ -47,6 +47,9 @@ O `sw.js` pede sempre a versão nova ao servidor, então não há número de ver
   golpe encosta. `src/sim/contato.js` corta a caixa de ataque aí, e o lutador avança o que falta. Mudou a animação, a caixa ou
   o tempo de um golpe? Grave de novo e confira com `node tools/golpes/contato.mjs [lutador]`,
   também com `--virado` (para a esquerda) e `--skins`.
+- **De muito perto (só desenho):** `src/render/recuo.js` desenha o atacante um pouco para trás na preparação;
+  `src/render/toque.js` dobra o braço ou a perna para o golpe parar no corpo e põe a faísca no ponto do contato. A simulação não muda: recuar de verdade desequilibrou
+  os lutadores (Flash caiu de 40% para 27%).
 - **Mãos:** os dedos nunca seguem as animações. O jogo fecha o punho; mão aberta é decidida em `OPEN_HANDS`
   (`src/render/character.js`).
 

@@ -5,6 +5,8 @@ import { Character, loadGLTF, setReferenceRig } from './character.js';
 import { ADIANTA } from '../sim/alcance.js';
 import { poseFor } from './poses.js';
 import { Arena } from './scene.js';
+import { contactPoint, stopAtBody } from './toque.js';
+import { backOff } from './recuo.js';
 import { Effects, Aura, Trail } from './effects.js';
 import { shadowTexture, loadImage } from './textures.js';
 import { CHARACTERS, lookOf } from '../sim/moves.js';
@@ -149,7 +151,7 @@ export class GameView {
       // Every strong punch thrown picks the next of its looks (straight, hook, other hook).
       if (ev.t === 'move' && (ev.mv === 'hp' || ev.mv === 'nhp')) (this.hpCount ||= [0, 0])[ev.f]++;
       if (ev.t === 'hit') {
-        this.fx.hit(ev);
+        (this.contacts ||= []).push(ev); // drawn once this frame's poses are in place (see render)
         this.flash[ev.f] = ev.big ? 0.2 : ev.heavy ? 0.14 : 0.08;
         this.push[ev.f] = null;
         if (ev.feel && !ev.ko) {
@@ -158,7 +160,7 @@ export class GameView {
           this.push[ev.f] = { x, y, k: 0.02 + ev.feel.kick / 4000, t: 0 };
         } else this.arena.shake = Math.max(this.arena.shake, ev.ko ? 0.35 : ev.big ? 0.26 : ev.heavy ? 0.14 : 0.05);
         this.arena.cheer(ev.ko ? 1.5 : ev.big ? 1 : ev.heavy ? 0.5 : 0.15);
-      } else if (ev.t === 'block') this.fx.block(ev);
+      } else if (ev.t === 'block') (this.contacts ||= []).push(ev);
       else if (ev.t === 'splash' && ev.kind === 'racao') this.fx.splash(ev.x, ev.air ? 1200 : 0);
       else if (ev.t === 'splash' && ev.kind === 'chocolate') { this.fx.splash(ev.x, ev.air ? 1300 : 0); this.fx.sparks(ev.x, ev.air ? 1400 : 100); }
       else if (ev.t === 'splash' && ev.kind === 'bola') { this.fx.sparks(ev.x, ev.air ? 1300 : 600); this.fx.dust?.(ev.x); }
@@ -189,6 +191,20 @@ export class GameView {
         this.flash[ev.f] = 0;
       }
     }
+  }
+
+  // Flash and sparks of this frame's blows, at the spot where the fist or foot touches (the middle of the hit box when the
+  // blow isn't the body's: shots, waves, weapons).
+  showContacts(g) {
+    for (const ev of this.contacts || []) {
+      const by = 1 - ev.f, m = g.f[by].st === 'attack' && CHARACTERS[g.f[by].char].moves[g.f[by].mv];
+      const melee = m && m.box && !m.projectile && !m.rain && !ev.slam;
+      const spot = melee && contactPoint(this.chars[by], this.chars[ev.f], g.f[by].facing, ev.t === 'block', ev.y / 1000);
+      // In front of the fighters, on the line from the camera to the contact, so it shows right on it.
+      if (spot) spot.lerp(this.arena.camera.position, 0.07);
+      if (ev.t === 'block') this.fx.block(ev, spot); else this.fx.hit(ev, spot);
+    }
+    this.contacts = null;
   }
 
   // Training: the sim's collision boxes drawn over the fighters (cyan = can be hit, red = an
@@ -236,6 +252,13 @@ export class GameView {
       const [px, py] = prev ? prev.f[i] : [f.x, f.y];
       return [(px + (f.x - px) * lk) / 1000, (py + (f.y - py) * lk) / 1000];
     });
+    this.posX = [pos[0][0], pos[1][0]]; // the camera follows the sim, not the drawn back-off below
+    this.back ||= [0, 0]; this.backDir ||= [1, -1];
+    g.f.forEach((f, i) => {
+      if (f.st === 'attack' || !this.back[i]) this.backDir[i] = f.facing; // turning around on the way back doesn't jump
+      if (g.hitstop === 0) this.back[i] = this.noStop ? 0 : backOff(f, g.f[1 - i], this.back[i], dt);
+      pos[i][0] -= this.backDir[i] * this.back[i] / 1000;
+    });
     for (let i = 0; i < 2; i++) {
       const f = g.f[i];
       const c = this.chars[i];
@@ -243,7 +266,6 @@ export class GameView {
       const thrown = f.st === 'thrown' && CHARACTERS[g.f[1 - i].char].moves.throw.throw.kind === 'behind';
       const [x, y] = pos[thrown ? 1 - i : i];
       c.root.position.set(x, y, 0);
-      (this.posX ||= [0, 0])[i] = x;
       // Vanished in the smoke (Davidson's NUVEM DE FUMAÇA): not drawn, no shadow.
       const mv = f.st === 'attack' ? CHARACTERS[f.char].moves[f.mv] : null;
       const gone = !!mv?.vanish && f.sf >= mv.vanish[0] + 4 && f.sf <= mv.vanish[1] + 1;
@@ -290,10 +312,13 @@ export class GameView {
       // Flash's GARRA buff, and Davidson's chill while his super heals him.
       const chill = f.char === 'davidson' && f.st === 'attack' && f.mv === 'super' && f.sf >= 30;
       this.auras[i].update(f.buff > 0 || chill, x, y, this.T, chill ? 0.7 : f.buff < 90 ? (f.buff % 20 < 10 ? 0.4 : 1) : 1);
-      this.updateTrail(i, f, c);
       this.flash[i] = Math.max(0, this.flash[i] - dt);
       c.setFlash(this.flash[i] > 0 ? 1 : 0);
     }
+    // Up close the fist or foot stops at the body instead of going through it.
+    for (let i = 0; i < 2; i++) if (this.chars[i].root.visible && !this.noStop) stopAtBody(this.chars[i], this.chars[1 - i], g.f[i], g.f[1 - i], g.f[i].sf);
+    for (let i = 0; i < 2; i++) this.updateTrail(i, g.f[i], this.chars[i]);
+    this.showContacts(g);
     this.fx.holdItems(this.chars, poses);
     this.fx.syncProjectiles(g.proj, dt, prev ? prev.p : null, lk);
     this.fx.update(dt);

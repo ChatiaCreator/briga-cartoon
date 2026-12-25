@@ -332,8 +332,8 @@ export class Effects {
     return s;
   }
 
-  hit(ev) {
-    const pos = new THREE.Vector3(ev.x / 1000, ev.y / 1000, 0.6);
+  hit(ev, spot) {
+    const pos = spot || new THREE.Vector3(ev.x / 1000, ev.y / 1000, 0.6);
     // No words and no cartoon star over the blow: a short flash at the contact and streaks of light
     // flying the way it goes, so the punch itself is what one sees.
     const size = ev.ko ? 1.5 : ev.feel ? 0.5 + ev.feel.kick / 400 : ev.heavy ? 0.85 : 0.55;
@@ -359,8 +359,8 @@ export class Effects {
     }
   }
 
-  block(ev) {
-    this.flare(new THREE.Vector3(ev.x / 1000, ev.y / 1000, 0.6), 0.7, this.blockFlash ||= glowTexture('rgba(90,170,255,0.95)'));
+  block(ev, spot) {
+    this.flare(spot || new THREE.Vector3(ev.x / 1000, ev.y / 1000, 0.6), 0.7, this.blockFlash ||= glowTexture('rgba(90,170,255,0.95)'));
   }
 
   dust(x) {

@@ -108,7 +108,7 @@ const _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3
 const _T = new THREE.Vector3(), _K = new THREE.Vector3(), _dir = new THREE.Vector3(), _pole = new THREE.Vector3();
 
 // Analytic two-bone IK: upper→mid→end reaches for `target`, bending towards `pole`.
-function twoBoneIK(upper, mid, end, target, pole) {
+export function twoBoneIK(upper, mid, end, target, pole) {
   upper.getWorldPosition(_A); mid.getWorldPosition(_B); end.getWorldPosition(_C);
   const la = _A.distanceTo(_B), lb = _B.distanceTo(_C);
   _dir.subVectors(target, _A);
@@ -797,6 +797,11 @@ export class Character {
   // The old pose keeps the motion it had (each joint keeps turning the way it was turning,
   // slowing down quickly), so a punch cancelled into a kick flows instead of stopping dead
   // for a frame and then snapping (a simple form of "inertialization").
+  // Bones moved after applyPose (toque.js): the next transition starts from what was really drawn.
+  keepShown(bones) {
+    for (const o of bones) { const i = this.blendObjs?.indexOf(o); if (i >= 0) this.shown[i][0].copy(o.quaternion); }
+  }
+
   applyPose(P, dt = 1 / 60) {
     this.solvePose(P, false);
     const objs = this.blendObjs || (this.blendObjs = [this.tilt, this.model, ...this.bones]);
