@@ -36,6 +36,7 @@ export function inspect(c,g,item){
   const previous=joints.map(k=>c.b[k].quaternion.clone());
   const digits = c.fingerBones.filter(b => /[123]$/.test(b.name));
   const lastDigit = digits.map(b => b.quaternion.clone());
+  let feet = null, footAlerts = 0;
   let fingers = null;
   let fingerAlerts = 0;
   let peak={grade:0,sf:0,deg:0}, flagged=0;
@@ -60,6 +61,21 @@ export function inspect(c,g,item){
       if(sf)check('Salto angular',k,q.angleTo(previous[i])*180/Math.PI);
       previous[i].copy(q);
     });
+    // Track absolute bends too. A slowly inverted foot can pass every
+    // frame-to-frame test while the shoe folds into the shin.
+    let footAlert = false;
+    for (const { bone, rest, inputAngle } of c.footJoints) {
+      const deg = inputAngle * 180 / Math.PI;
+      if (!Number.isFinite(deg)) throw Error('Rotação inválida em ' + bone.name);
+      const grade = deg >= 110 ? 3 : deg >= 90 ? 2 : deg >= 75 ? 1 : 0;
+      if (grade) footAlert = true;
+      if (!feet || deg > feet.deg) {
+        const corrected = +(rest.angleTo(bone.quaternion) * 180 / Math.PI).toFixed(2);
+        feet = { grade, deg, corrected, sf, kind: 'Rotação do pé', bone: bone.name.replace(/^mixamorig:?/, ''),
+          clip: pose.clip || 'Procedural' };
+      }
+    }
+    if (footAlert) footAlerts++;
     let fingerAlert = false;
     digits.forEach((bone, i) => {
       const rotation = bone.quaternion;
@@ -81,7 +97,8 @@ export function inspect(c,g,item){
     if(alert)flagged++;
   }
   if (fingers) fingers = { ...fingers, deg: +fingers.deg.toFixed(2), flagged: fingerAlerts };
-  return {...item,fingers,...peak,deg:+peak.deg.toFixed(2),flagged};
+  if (feet) feet = { ...feet, deg: +feet.deg.toFixed(2), flagged: footAlerts };
+  return {...item,fingers,feet,...peak,deg:+peak.deg.toFixed(2),flagged};
 }
 
 export const names = {

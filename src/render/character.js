@@ -3,6 +3,7 @@
 // Pose coordinates are in "model space": +Z forward, +Y up, +X the character's left,
 // in model units (the models are 1 unit tall).
 import * as THREE from 'three';
+import { contactSamples, contactHeight, supportFeet } from './footing.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -75,6 +76,12 @@ export async function loadGLTF(url) {
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
 const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
 const _e = new THREE.Euler();
+
+function interpolateKeys(bone, interp, t, start, end) {
+  bone.quaternion.fromArray(interp.evaluate(start));
+  _q1.fromArray(interp.evaluate(end));
+  bone.quaternion.slerp(_q1, (t - start) / (end - start));
+}
 
 function boneByName(root, name) {
   return root.getObjectByName('mixamorig' + name) || root.getObjectByName('mixamorig:' + name);
@@ -327,6 +334,7 @@ export class Character {
       this.mesh.parent.add(this.outline);
     }
 
+    this.soles = this.mesh ? contactSamples(this.mesh, /Foot$|ToeBase$/) : [];
     const names = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head',
       'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand',
       'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
@@ -342,6 +350,11 @@ export class Character {
     this.model.traverse((o) => { if (o.isBone) this.bones.push(o); });
     this.rest = this.bones.map((o) => [o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
     this.retarget = this.makeRetarget();
+    this.ankles = [this.b.LeftFoot, this.b.RightFoot];
+    this.footJoints = this.bones.filter(bone => /Foot$|ToeBase$/.test(bone.name)).map(bone => ({
+      bone, rest: this.rest[this.bones.indexOf(bone)][1],
+      free: THREE.MathUtils.degToRad(this.ankles.includes(bone) ? 55 : 45),
+    }));
 
     // Rest joint positions in model space.
     this.model.updateMatrixWorld(true);
@@ -453,11 +466,14 @@ export class Character {
     if (!clip) return false;
     const t = Math.min(Math.max(time, 0), clip.duration);
     for (const { bone, interp } of clip.samplers) {
-      // Across the spin kick's pivot, interpolate the left thigh and ankle between its stable keys.
-      if (name === 'MA_Tkd_Jump_Spinning_Kick' && (bone === this.b.LeftFoot || bone === this.b.LeftUpLeg) && t > 2.08 && t < 2.29) {
-        bone.quaternion.fromArray(interp.evaluate(2.08));
-        _q1.fromArray(interp.evaluate(2.29));
-        bone.quaternion.slerp(_q1, (t - 2.08) / (2.29 - 2.08));
+      // The ankle is still inverted when the thigh finishes its pivot.
+      // Interpolate the two joints across their own stable keys.
+      if (name === 'MA_Tkd_Jump_Spinning_Kick' && bone === this.b.LeftUpLeg && t > 2.08 && t < 2.29) {
+        interpolateKeys(bone, interp, t, 2.08, 2.29);
+      } else if (name === 'MA_Tkd_Jump_Spinning_Kick' && bone === this.b.LeftFoot && t > 2.14 && t < 2.38) {
+        interpolateKeys(bone, interp, t, 2.14, 2.38);
+      } else if (name === 'FA_SpiningHookKick' && bone === this.b.LeftFoot && t > 0.53 && t < 0.65) {
+        interpolateKeys(bone, interp, t, 0.53, 0.65);
       } else {
         bone.quaternion.fromArray(interp.evaluate(t));
       }
@@ -635,7 +651,15 @@ export class Character {
       const target = mq.clone().multiply(D).multiply(R.q);
       const blended = hand.getWorldQuaternion(new THREE.Quaternion()).slerp(target, weight);
       setWorldQuaternion(hand, blended);
-      this.curlFingers(side, weight);
+      // The imported fingers are already curled. Start from the bind pose
+      // so gripping the prop does not bend each knuckle a second time.
+      for (const [bone, rest] of this.fingerRest) {
+        if (bone.name.includes(side + 'Hand')) bone.quaternion.copy(rest);
+      }
+      this.curlFingers(side);
+    }
+    if (weight < 1 && this.guardHands) {
+      for (const [bone, { rotation }] of this.guardHands) bone.quaternion.slerp(rotation, 1 - weight);
     }
   }
 
@@ -712,6 +736,34 @@ export class Character {
     setWorldQuaternion(bone, w.multiply(_q2));
   }
 
+  // The push-up clip has floating palms on rigs with shorter arms. Align
+  // both palms to the same plane as the toes before shifting to floor level.
+  plantHands(time) {
+    // Pitch the trunk through the downstroke so the arms can reach the
+    // floor even on the Sport skin without stretching the skeleton.
+    this.tilt.rotation.x = 0.11 + 0.4 * (time - 0.54);
+    this.root.updateMatrixWorld(true);
+    const floor = contactHeight(this, this.soles);
+    this.palms ??= {
+      Left: contactSamples(this.mesh, /LeftHand/),
+      Right: contactSamples(this.mesh, /RightHand/),
+    };
+    for (const side of ['Left', 'Right']) {
+      const hand = this.b[side + 'Hand'];
+      const rest = this.handRest[side];
+      if (!rest || !this.palms[side].length) continue;
+      const forward = rest.f.clone().applyQuaternion(rest.q.clone().invert());
+      const wrist = basisQ(this.mdir(0, -0.1, 1), this.mdir(0, -1, 0))
+        .multiply(basisQ(forward, rest.palmLocal).invert());
+      setWorldQuaternion(hand, wrist);
+      const target = hand.getWorldPosition(new THREE.Vector3());
+      target.y += floor - contactHeight(this, this.palms[side]);
+      const pole = this.mdir(side === 'Left' ? 1 : -1, 0.45, -0.8);
+      twoBoneIK(this.b[side + 'Arm'], this.b[side + 'ForeArm'], hand, target, pole);
+      setWorldQuaternion(hand, wrist);
+    }
+  }
+
   // Apply a pose (see poses.js). Call after setting root position/rotation.
   // Inside one action the pose is shown exactly (crisp punches). When the action changes
   // (P.key) the old pose crossfades into the new one over P.blend seconds, so nothing pops.
@@ -719,12 +771,14 @@ export class Character {
   // slowing down quickly), so a punch cancelled into a kick flows instead of stopping dead
   // for a frame and then snapping (a simple form of "inertialization").
   applyPose(P, dt = 1 / 60) {
-    this.solvePose(P);
+    this.solvePose(P, false);
     const objs = this.blendObjs || (this.blendObjs = [this.tilt, this.model, ...this.bones]);
     if (!this.shown) {
       this.shown = objs.map((o) => [o.quaternion.clone(), o.position.clone()]);
       this.last = objs.map((o) => [o.quaternion.clone(), o.position.clone()]);
       this.key = P.key;
+      supportFeet(this, P);
+      this.root.updateMatrixWorld(true);
       return;
     }
     // A new action, or the same one restarting (a second hit while already reeling).
@@ -787,6 +841,18 @@ export class Character {
         sp.copy(o.position);
       }
     }
+    // Smooth single-frame ankle snaps, including transitions into low kicks.
+    // Keep the displayed pose in the blend history for the next move.
+    for (const ankle of this.ankles) {
+      const i = objs.indexOf(ankle);
+      const prev = this.last[i][0];
+      const delta = prev.angleTo(ankle.quaternion);
+      const step = Math.max(0, dt) * 11 * Math.PI;
+      if (delta > step) {
+        ankle.quaternion.slerp(prev, 1 - step / delta);
+        this.shown[i][0].copy(ankle.quaternion);
+      }
+    }
     if (this.guardHands) {
       // Bound per-frame motion after inertial blending, including interrupted punches.
       for (const [bone, { limit }] of this.guardHands) {
@@ -802,10 +868,11 @@ export class Character {
         this.shown[i][0].copy(bone.quaternion);
       }
     }
+    supportFeet(this, P);
     this.root.updateMatrixWorld(true);
   }
 
-  solvePose(P) {
+  solvePose(P, support = true) {
     this.resetPose();
     // body = [pitch, yaw, roll, lift, pivotHeight] in radians / metres.
     const pivot = P.body[4] || 0;
@@ -932,7 +999,11 @@ export class Character {
       for (const [bone, q] of this.fingerRest) bone.quaternion.copy(q);
       this.root.updateMatrixWorld(true);
       this.curlFingers('Left', 1.4, /Middle|Ring|Pinky/); this.curlFingers('Right', 1.4, /Middle|Ring|Pinky/);
-    } else if (this.guardHands?.size && !P.hand && !P.grip) {
+    } else if (this.guardHands?.size && P.closeFist != null) {
+      for (const [bone, { rotation }] of this.guardHands) {
+        bone.quaternion.copy(this.fingerRest.get(bone)).slerp(rotation, P.closeFist);
+      }
+    } else if (this.guardHands?.size && (!P.hand || P.hand === 'phone') && !P.grip) {
       const mode = P.hands || (P.fists ? 'fist' : OPEN_HANDS.test(P.clip || '') ? 'open' : 'fist');
       if (mode === 'open') {
         for (const [bone, q] of this.fingerRest) bone.quaternion.copy(q);
@@ -950,15 +1021,35 @@ export class Character {
       }
     } else if (P.fists && !P.hand) { this.root.updateMatrixWorld(true); this.curlFingers('Left', 1.4); this.curlFingers('Right', 1.4); }
 
-    if (!P.clip || P.legsIK) {
+    if (P.plantSoles) {
+      // The mirrored cross has reversed ankle and toe axes. Use the stance
+      // width of the clip, with both soles planted at their bind height.
+      const mq = this.model.getWorldQuaternion(new THREE.Quaternion());
+      for (const side of ['Left', 'Right']) {
+        const foot = this.b[side + 'Foot'], shin = this.b[side + 'Leg'], thigh = this.b[side + 'UpLeg'];
+        const target = this.model.worldToLocal(foot.getWorldPosition(new THREE.Vector3()));
+        target.y = rp[side + 'Foot'].y;
+        const pole = shin.getWorldPosition(new THREE.Vector3()).sub(thigh.getWorldPosition(new THREE.Vector3()));
+        twoBoneIK(thigh, shin, foot, this.model.localToWorld(target), pole);
+        const yaw = side === 'Left' ? 0.15 : -0.15;
+        const rotation = mq.clone().multiply(_q1.setFromAxisAngle(_UP, yaw));
+        setWorldQuaternion(foot, rotation.multiply(this.restFootQ[side + 'Foot']));
+        const toe = boneByName(foot, side + 'ToeBase');
+        if (toe) toe.quaternion.copy(this.rest[this.bones.indexOf(toe)][1]);
+      }
+    } else if (!P.clip || P.legsIK) {
       const lf = P.lf, rf = P.rf;
       const baseL = clipFeet ? clipFeet.LeftFoot.p : rp.LeftFoot, baseR = clipFeet ? clipFeet.RightFoot.p : rp.RightFoot;
       twoBoneIK(this.b.LeftUpLeg, this.b.LeftLeg, this.b.LeftFoot,
         this.mw(baseL.x + lf[0], baseL.y + lf[1], baseL.z + lf[2]),
         this.mdir(0.15, 0, 1));
+      // The supporting knee must keep the original crouch direction. Forcing
+      // it straight ahead while the foot points out twists the planted ankle.
+      const knee = clipFeet ? this.b.RightLeg.getWorldPosition(new THREE.Vector3())
+        .sub(this.b.RightUpLeg.getWorldPosition(new THREE.Vector3())) : this.mdir(-0.15, 0, 1);
       twoBoneIK(this.b.RightUpLeg, this.b.RightLeg, this.b.RightFoot,
         this.mw(baseR.x + rf[0], baseR.y + rf[1], baseR.z + rf[2]),
-        this.mdir(-0.15, 0, 1));
+        knee);
       const mq = this.model.getWorldQuaternion(new THREE.Quaternion());
       for (const n of ['LeftFoot', 'RightFoot']) {
         const fq = clipFeet ? clipFeet[n].q : this.restFootQ[n];
@@ -969,6 +1060,20 @@ export class Character {
         setWorldQuaternion(this.b[n], tq.multiply(fq));
       }
     }
+    // Ease into deep bends instead of folding the shoe onto the shin.
+    // Leave ordinary ankle motion and the direction of the kick intact.
+    const range = Math.PI / 9;
+    for (const joint of this.footJoints) {
+      const { bone, rest, free } = joint;
+      const angle = bone.quaternion.angleTo(rest);
+      joint.inputAngle = angle;
+      if (angle > free) {
+        const bend = free + range * Math.tanh((angle - free) / range);
+        bone.quaternion.slerp(rest, 1 - bend / angle);
+      }
+    }
+    if (P.plantHands) this.plantHands(P.clipTime);
+    if (support) supportFeet(this, P);
   }
 
   // White flash when hit (k = 0..1).

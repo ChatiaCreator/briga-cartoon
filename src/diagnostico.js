@@ -17,11 +17,11 @@ function skins(){
 }
 function render(){
   const q=norm($('search').value.trim());
-  const fingerMode = $('type').value === 'Dedos';
-  const data = fingerMode ? rows.filter(r => r.fingers).map(r => ({ ...r, ...r.fingers }))
+  const detail = { Dedos: 'fingers', Pés: 'feet' }[$('type').value];
+  const data = detail ? rows.filter(r => r[detail]).map(r => ({ ...r, ...r[detail] }))
     .sort((a,b) => b.grade - a.grade || b.deg - a.deg) : rows;
   const match=data.filter(r=>(!$('who').value || r.id===$('who').value) &&
-    ($('skin').value==='all'||r.skin===$('skin').value) && (fingerMode||!$('type').value||r.kind===$('type').value)
+    ($('skin').value==='all'||r.skin===$('skin').value) && (detail||!$('type').value||r.kind===$('type').value)
     && norm([name(r),r.mv,r.bone,r.clip].join(' ')).includes(q));
   $('cards').replaceChildren(...[3,2,1,0].map(i=>{
     const b=document.createElement('button');
@@ -49,7 +49,9 @@ function render(){
     who.append(photo,txt);
     cell(name(r),r.mv+' · Variação '+(r.v+1));
     cell('').append(Object.assign(document.createElement('b'),{textContent:grades[r.grade]}));
-    cell(r.kind+' · '+r.deg.toFixed(1).replace('.',',')+'°',r.bone);
+    const degrees = angle => angle.toFixed(1).replace('.', ',')+'°';
+    const reading = detail === 'feet' ? degrees(r.deg)+' → '+degrees(r.corrected) : degrees(r.deg);
+    cell(r.kind+' · '+reading,r.bone);
     cell(r.flagged+' / '+r.frames);
     cell('').append(Object.assign(document.createElement('a'),{textContent:'Quadro '+r.sf+' →',href:link(r)}));
     return tr;
@@ -64,8 +66,8 @@ $('who').onchange=()=>{skins();render()};
 $('skin').onchange=$('search').oninput=render;
 $('type').onchange=()=>{grade=-1;render()};
 $('csv').onclick=()=>{
-  const table=[['Lutador','Skin','Golpe','Código','Variação','Prioridade','Medição','Osso','Graus','Quadro','Alertas','Quadros','Clipe','Link'],
-    ...visible.map(r=>[CHARACTERS[r.id].name,skinName(r),name(r),r.mv,r.v+1,grades[r.grade],r.kind,r.bone,String(r.deg).replace('.',','),r.sf,r.flagged,r.frames,r.clip,new URL(link(r),location.href).href])];
+  const table=[['Lutador','Skin','Golpe','Código','Variação','Prioridade','Medição','Osso','Graus','Graus após ajuste dos pés','Quadro','Alertas','Quadros','Clipe','Link'],
+    ...visible.map(r=>[CHARACTERS[r.id].name,skinName(r),name(r),r.mv,r.v+1,grades[r.grade],r.kind,r.bone,String(r.deg).replace('.',','),String(r.corrected ?? '').replace('.',','),r.sf,r.flagged,r.frames,r.clip,new URL(link(r),location.href).href])];
   const csv=table.map(line=>line.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(';')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));

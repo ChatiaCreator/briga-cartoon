@@ -413,7 +413,7 @@ function specialPose(f, m) {
     const pose = recovery < 0.24
       ? mixPose(S, follow, ease(recovery / 0.24))
       : mixPose(follow, STANCE, ease((recovery - 0.24) / 0.76));
-    return { ...pose, alpha: 0.4 };
+    return { ...pose, closeFist: ease(clamp01((t - at) / 5)), alpha: 0.4 };
   }
   if (f.char === 'hotmonster' && f.mv === 'super') {
     // Mixamo "Standing 2H Magic Attack": both arms up calling the rain (0.85-1.0 s, held while
@@ -446,14 +446,14 @@ function specialPose(f, m) {
     // Drink the GARRA can: lift to mouth, head back, gulp, then crush and flex.
     const LIFT = withP(STANCE, { rh: [-0.08, 0.17, 0.08], head: [-0.2, 0, 0] });
     const DRINK = withP(STANCE, { rh: [-0.09, 0.24, 0.06], head: [-0.6, 0, 0], spine: [-0.2, 0, 0], hip: [0, -0.02, 0] });
-    const FLEX = withP(STANCE, { lh: [0.12, 0.22, 0.0], rh: [-0.12, 0.22, 0.0], spine: [-0.1, 0, 0], hip: [0, -0.1, 0], head: [-0.2, 0, 0] });
+    const FLEX = withP(STANCE, { lh: [0.12, 0.22, 0.0], rh: [-0.12, 0.22, 0.0], spine: [-0.1, 0, 0], hip: [0, -0.055, 0], head: [-0.2, 0, 0] });
     if (t < 12) return { ...mixPose(STANCE, LIFT, ease(t / 12)), hand: 'can', alpha: 0.5 };
     if (t < 38) {
       const sip = ease(clamp01((t - 12) / 8));
       return { ...mixPose(LIFT, DRINK, sip), hand: 'can', sip, alpha: 0.5 };
     }
     const lower = ease(clamp01((t - 38) / 10));
-    return { ...mixPose(DRINK, FLEX, lower), hand: t < 46 ? 'can' : null, sip: 1 - lower, alpha: 0.5 };
+    return { ...mixPose(DRINK, FLEX, lower), hand: t < 46 ? 'can' : null, closeFist: ease(clamp01((t - 46) / 5)), sip: 1 - lower, alpha: 0.5 };
   }
   return STANCE;
 }
@@ -538,7 +538,7 @@ function grabberPose(f, m, G) {
     if (G.stand && r > 0.35) {
       const start = m.startup + t.land + Math.floor(t.after * 0.35) + 1;
       const pose = { ...KNEEL, clip: 'Crouch_To_Stand', clipTime: 0.6 + 0.65 * ease((r - 0.35) / 0.65),
-        blend: 0.12, key: 'grabstand' };
+        blend: 0.12, key: 'grabstand', closeFist: ease(clamp01((f.sf - start) / 5)) };
       return enterClip(pose, f.sf, start, sf => grabberPose({ ...f, sf }, m, G));
     }
     time = lerp(G.hit, G.end, r);
@@ -646,6 +646,8 @@ const BLEND = {
   block: 0.05, hit: 0.035, fall: 0.07, down: 0.15, rise: 0.1, ko: 0.06, win: 0.3, lose: 0.3, thrown: 0.06,
 };
 
+const PLANTED = new Set(['clk', 'clp', 'chp', 'chk', 'lk', 'hk', 'low']);
+
 export function poseFor(f, g, T) {
   const p = rawPose(f, g, T);
   let key = f.st;
@@ -658,7 +660,13 @@ export function poseFor(f, g, T) {
   // One attack cancelled into another (combos): a slightly longer blend, so the limb that
   // was striking (a kicking leg up in the air) comes back instead of teleporting.
   const cancelBlend = f.st === 'attack' ? CANCEL_BLEND : 0;
-  return { ...p, key: p.key || key, blend: p.blend ?? blend ?? 0.1, cancelBlend, t: f.sf };
+  // Keep cinematic jumps, paired throws and airborne attacks free to move vertically.
+  const standing = (f.st === 'idle' && key !== 'intro') || f.st === 'walk' || f.st === 'crouch' || f.st === 'block';
+  const groundAttack = f.st === 'attack' && f.mv !== 'throw' && !f.mv.startsWith('j');
+  let floor = p.floor;
+  if (standing || (groundAttack && PLANTED.has(f.mv))) floor = 'plant';
+  else if (!floor && (key === 'intro' || groundAttack)) floor = 'lift';
+  return { ...p, floor, key: p.key || key, blend: p.blend ?? blend ?? 0.1, cancelBlend, t: f.sf };
 }
 
 function rawPose(f, g, T) {
@@ -695,7 +703,8 @@ function rawPose(f, g, T) {
         const intro = INTROS[f.char];
         if (intro) return emotePose(intro, secs);
         // Flash shows off with push-ups, then springs up into his stance.
-        return { ...CLIP, clip: 'press-up', clipTime: Math.min(1.9, secs * 1.15) };
+        const cycle = (1 - Math.cos(secs * 2 * Math.PI / 1.8)) / 2;
+        return { ...CLIP, clip: 'press-up', clipTime: 0.54 + 0.47 * cycle, plantHands: true, floor: 'plant' };
       }
       // Getting up from a crouch: Mixamo "Crouch To Stand" (the rising part), guard kept up.
       if (f.standT != null && f.standT < STAND_TIME) return standPose(f.standT);

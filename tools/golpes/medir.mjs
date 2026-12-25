@@ -44,7 +44,7 @@ function por([clip, t0, a0, a1, t3, giro, vira, opcoes], t) {
   if (crouchUpper) P = { ...LIMPA, clip: 'Crouch_Idle', clipTime: 0.5, upper: [clip, t], balancePunch: clip === 'Punching', punchExtension: 1, spine: [0.16, 0, 0], head: [-0.25, 0, 0] };
   if (airUpper) P = { ...LIMPA, clip: 'Jumping', clipTime: 0.8, lockXZ: true, clampUp: true, upper: [clip, t], balancePunch: true, spine: [0.1, 0, 0] };
   if (crouchKick) P = { ...P, legsIK: true, lf: [0, 0.02, crouchKick.reach], rf: [0, 0, 0], toe: [0.5, 0], hip: [0, -0.01, crouchKick.lean], spine: [-0.02, 0.25, 0] };
-  c.solvePose(P);
+  c.solvePose({ ...P, floor: P.floor || (crouchKick ? 'plant' : 'lift') });
   c.root.updateMatrixWorld(true);
 }
 `;

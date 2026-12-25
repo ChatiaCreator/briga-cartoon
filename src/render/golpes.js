@@ -41,7 +41,7 @@ export const GOLPES = {
   direto_avancando: { nome: 'Direto avançando', arte: 'boxe', parte: 'maoD', clip: 'Boxing', tempos: [0.2, 0.6, 0.72, 1.5], base: 'parado' },
   direto_corpo: { nome: 'Direto no corpo', arte: 'boxe', parte: 'maoD', clip: 'G_Body_Jab_Cross', tempos: [0.3, 0.7, 0.8, 1.1], base: 'parado' },
   cruzado: { nome: 'Cruzado', arte: 'boxe', parte: 'maoE', clip: 'Fist_Fight_A', tempos: [1.35, 1.55, 1.62, 1.85], base: 'parado' },
-  cruzado_direito: { nome: 'Cruzado de direita', arte: 'boxe', parte: 'maoD', clip: 'Fist_Fight_A_Mirror', tempos: [1.35, 1.55, 1.62, 1.85], base: 'parado' },
+  cruzado_direito: { nome: 'Cruzado de direita', arte: 'boxe', parte: 'maoD', clip: 'Fist_Fight_A_Mirror', tempos: [1.35, 1.55, 1.62, 1.85], base: 'parado', pose: { plantSoles: true } },
   cruzado_aberto: { nome: 'Cruzado aberto', arte: 'boxe', parte: 'maoE', clip: 'Fist_Fight_A', tempos: [2.45, 2.7, 2.76, 3.05], base: 'parado' },
   cruzado_cabeca: { nome: 'Cruzado na cabeça', arte: 'boxe', parte: 'maoE', clip: 'G_Hook_Head', tempos: [0.25, 0.48, 0.56, 0.95], base: 'parado' },
   cruzado_forte: { nome: 'Cruzado forte de direita', arte: 'boxe', parte: 'maoD', clip: 'G_Hook_Punch', tempos: [0.85, 1.1, 1.2, 1.6], base: 'parado' },
@@ -70,14 +70,14 @@ export const GOLPES = {
   chute_frontal: { nome: 'Chute frontal', arte: 'taekwondo', parte: 'peE', clip: 'Front_Kick', tempos: [0.9, 1.2, 1.28, 1.6], base: 'parado' },
   chute_frontal_direito: { nome: 'Chute frontal de direita', arte: 'taekwondo', parte: 'peD', clip: 'Front_Kick_Mirror', tempos: [0.9, 1.2, 1.28, 1.6], base: 'parado' },
   chute_frontal_alto: { nome: 'Chute frontal alto', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Front_Kick_High', tempos: [0.3, 0.6, 0.68, 1.0], base: 'parado' },
-  chute_frontal_saltando: { nome: 'Chute frontal saltando', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Jump_Front_Kick', tempos: [0.9, 1.5, 1.62, 2.1], base: 'parado' },
+  chute_frontal_saltando: { nome: 'Chute frontal saltando', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Jump_Front_Kick', tempos: [0.9, 1.56, 1.65, 2.1], base: 'parado', pose: { clipRot: -0.6 } },
   chute_lateral: { nome: 'Chute lateral', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Side_Kick', tempos: [0.5, 0.82, 0.92, 1.4], base: 'parado' },
   chute_circular_alto: { nome: 'Chute circular alto', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Roundhouse_High', tempos: [0.7, 1.0, 1.08, 1.6], base: 'parado' },
   chute_para_tras: { nome: 'Chute girando de costas', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Back_Kick', tempos: [0.8, 1.18, 1.26, 1.7], base: 'parado' },
   chute_machado: { nome: 'Chute machado', arte: 'taekwondo', parte: 'peE', sentido: 'baixo', clip: 'MA_Tkd_Axe_Kick', tempos: [0.9, 1.3, 1.42, 1.65], base: 'parado' },
   chute_machado_saltando: { nome: 'Chute machado saltando', arte: 'taekwondo', parte: 'peE', sentido: 'baixo', clip: 'FA_AxeKick_Jump', tempos: [0.15, 0.73, 0.84, 1.05], base: 'parado' },
-  chute_giratorio: { nome: 'Chute giratório de calcanhar', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Spinning_Heel_Kick', tempos: [1.4, 1.95, 2.05, 2.5], base: 'parado' },
-  chute_giratorio_saltando: { nome: 'Chute giratório saltando', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Jump_Spinning_Kick', tempos: [1.5, 2.25, 2.35, 2.8], base: 'parado' },
+  chute_giratorio: { nome: 'Chute giratório de calcanhar', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Spinning_Heel_Kick', tempos: [1.4, 1.95, 2.05, 2.5], base: 'parado', pose: { body: [0.075, 0, 0, 0, 0], floor: 'plant' } },
+  chute_giratorio_saltando: { nome: 'Chute giratório saltando', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Jump_Spinning_Kick', tempos: [1.5, 2.195, 2.25, 2.8], base: 'parado' },
   gancho_giratorio: { nome: 'Gancho giratório', arte: 'taekwondo', parte: 'peE', clip: 'FA_SpiningHookKick', tempos: [0.25, 0.65, 0.72, 1.1], base: 'parado' },
   crescente_saltando: { nome: 'Crescente saltando', arte: 'taekwondo', parte: 'peD', clip: 'Inside_Crescent_Kick', tempos: [0.95, 1.32, 1.45, 2.3], base: 'livre' },
   furacao: { nome: 'Furacão', arte: 'taekwondo', parte: 'peE', clip: 'Hurricane_Kick', tempos: [0.35, 0.6, 1.25, 1.83], base: 'parado' },
@@ -252,7 +252,7 @@ const DIFERENTES = {
     hp: 'soco_aberto',
     lk: 'martelo',
     hk: { golpe: 'armada', de: 0.55 },
-    sp2: 'chute_frontal_saltando', // JOELHADA VOADORA
+    sp2: { golpe: 'chute_frontal_saltando', de: 1.21 }, // JOELHADA VOADORA
     sp3: { golpe: 'martelo', de: 0.1, acerto: [0.45, 0.62], ate: 1.3, base: 'parado' }, // MARTELO
     super: 'chute_giratorio',
     sp4: 'chute_tornado', // CHUTE TORNADO
@@ -265,7 +265,7 @@ const DIFERENTES = {
   },
   genildo: {
     lp: ['jab_longo', 'direto_tecnico', 'cruzado_cabeca', 'direto_tecnico'],
-    hp: ['direto_forte', 'cruzado_forte'],
+    hp: [{ golpe: 'direto_forte', de: 0.95 }, 'cruzado_forte'],
     lk: 'chute_medio',
     hk: 'chute_alto',
     fk: 'chute_frontal_saltando',
@@ -277,7 +277,7 @@ const DIFERENTES = {
     tc: 'cotovelada_subindo', // ENQUADRO
     tc2: 'joelhada',
     q1: 'joelhada_clinch', // JOELHADA NO CLINCH
-    q2: { golpe: 'coronhada', mao: 'gun', pegada: true }, // CORONHADA
+    q2: { golpe: 'coronhada', de: 0.89, mao: 'gun', pegada: true }, // CORONHADA
   },
   hallsmonster: {
     hp: ['direto_longo', 'cruzado', 'cruzado_direito'],
@@ -323,7 +323,7 @@ const DIFERENTES = {
     sp4: 'lateral', // LATERAL
   },
   kazaa: {
-    hp: ['direto_forte', 'cruzado_forte'],
+    hp: [{ golpe: 'direto_forte', de: 0.95 }, 'cruzado_forte'],
     lk: 'martelo',
     hk: 'crescente_saltando',
     sp4: 'soco_invertido', // P2P
