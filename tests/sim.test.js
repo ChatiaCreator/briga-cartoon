@@ -346,24 +346,21 @@ test('juggles are limited: no hits left means attacks pass through', () => {
   assert.equal(d.hp, hp, 'shot passes through a fighter with no juggle hits left');
 });
 
-test('Anderon super LIGANDO PRA CASADA heals; a hit after the safe start hangs up', () => {
+test('Anderson super advances, hits once and spends one bar without healing', () => {
   const g = createGame(['anderon', 'flash']);
   toFight(g);
-  g.f[0].hp = 500; g.f[0].meter = 1000;
+  approach(g, 1600);
+  const [attacker, target] = g.f;
+  const start = attacker.x;
+  attacker.hp = 500;
+  attacker.meter = 1000;
   step(g, [SUP, 0]);
-  assert.equal(g.f[0].mv, 'super');
-  assert.equal(g.f[0].meter, 0);
-  run(g, 200);
-  assert.equal(g.f[0].hp, 500 + 13 * 24, 'thirteen heal ticks of 24');
-  // Interrupted: P2 hits him after the untouchable part.
-  const g2 = createGame(['anderon', 'flash']);
-  toFight(g2); approach(g2, 700);
-  g2.f[0].hp = 500; g2.f[0].meter = 1000;
-  step(g2, [SUP, 0]);
-  run(g2, 45 + 55);
-  step(g2, [0, HP]);
-  run(g2, 80);
-  assert.ok(g2.f[0].hp < 500 + 13 * 24 - 85, `hp ${g2.f[0].hp}`);
+  assert.equal(attacker.mv, 'super');
+  assert.equal(attacker.meter, 0);
+  run(g, 150);
+  assert.ok(attacker.x > start);
+  assert.equal(target.hp, target.maxHp - 230);
+  assert.equal(attacker.hp, 500);
 });
 
 test('Anderon special ARMADA travels and knocks down', () => {

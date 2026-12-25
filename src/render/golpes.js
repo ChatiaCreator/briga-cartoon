@@ -254,6 +254,7 @@ const DIFERENTES = {
     hk: { golpe: 'armada', de: 0.55 },
     sp2: 'chute_frontal_saltando', // JOELHADA VOADORA
     sp3: { golpe: 'martelo', de: 0.1, acerto: [0.45, 0.62], ate: 1.3, base: 'parado' }, // MARTELO
+    super: 'chute_giratorio',
     sp4: 'chute_tornado', // CHUTE TORNADO
     tc3: 'upper_alto', // SAIDEIRA
     tc: 'armada', // ARMADA DO ANDERSON

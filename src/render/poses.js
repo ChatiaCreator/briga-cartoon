@@ -397,16 +397,7 @@ function specialPose(f, m) {
     const time = t < at ? k(1.0, 1.84, t / at) : k(1.84, 2.6, (t - at) / m.recovery);
     return { ...CLIP, clip: 'pitch_baseball', clipTime: time, lockXZ: true, hand: t < at ? 'screwdriver' : null, blend: 0.1 };
   }
-  if (f.char === 'anderon' && f.mv === 'super') {
-    // Mixamo "Talking On A Cell Phone": hand up to the ear, a bit of the talk, then lowers it.
-    const k = (a, b, x) => a + (b - a) * clamp01(x);
-    const time = t < 24 ? k(0, 4.2, t / 24) : t < 104 ? k(4.2, 7.6, (t - 24) / 80) : k(8.0, 10.0, (t - 104) / 16); // 8-10 s = 34.5-36.5 s of the original (see tools/optimize SPLICE)
-    const pose = { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true,
-      hand: t >= 4 && t < 115 ? 'phone' : null, blend: 0.12 };
-    // The source animation jumps to the end of the phone call at 8 seconds.
-    if (t < 104) return pose;
-    return enterClip(pose, t, 104, sf => specialPose({ ...f, sf }, m));
-  }
+  if (f.char === 'anderon' && f.mv === 'super') return attackPose(f, m, 0);
   if (f.char === 'hotmonster' && f.mv === 'special') {
     // Wind up with the bag behind, then throw it overhand.
     const W = withP(STANCE, { rh: [-0.13, 0.21, -0.18], lh: [0, 0.03, 0.08],
@@ -693,7 +684,7 @@ function rawPose(f, g, T) {
         if (f.char === 'hgl') return { ...CLIP, clip: 'box_01', clipTime: idleTime(T), hand: 'screwdriver' };
         // Trump waits with his arms folded (his model's own "fold_arms").
         if (f.char === 'trump') return { ...CLIP, clip: 'fold_arms', clipTime: TRUMP_FOLD[0] + (secs % (TRUMP_FOLD[1] - TRUMP_FOLD[0])), lockXZ: true };
-        // Anderson takes a call before the fight, phone at the ear (the clip of his super, Mixamo
+        // Anderson takes a call before the fight, phone at the ear (Mixamo
         // "Talking On A Cell Phone"). The Rokoko shadow boxing twisted his broad shoulders.
         if (f.char === 'anderon') {
           const time = secs < 0.5 ? (4.2 * secs) / 0.5 : Math.min(7.6, 4.2 + (secs - 0.5) * 1.5);

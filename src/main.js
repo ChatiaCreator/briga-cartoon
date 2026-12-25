@@ -77,7 +77,7 @@ const DESCR = {
   genildo: 'Policial militar. Especial: atira com a pistola. Super: rajada TOLERÂNCIA ZERO! Combo: CHUTE, CHUTE, SOCO+ → ESPECIAL. BACULEJO: CHUTE+ → CHUTE+ → CHUTE+ (joelhada no clinch e CORONHADA com a pistola, derruba).',
   hgl: 'Mecânico. Especial: CARRINHO, desliza por baixo dos golpes altos e derruba. Super: CHAVE DE FENDA, arremessa a chave no inimigo! Combo: CHUTE, SOCO+. REVISÃO COMPLETA: CHUTE+ → CHUTE+ → CHUTE+ (duas estocadas com a chave de fenda, derruba).',
   davidson: 'Capoeirista. Especial: CHAPA GIRATÓRIA, chute giratório que avança e derruba. Super: BASEADO GIGANTE, fuma e recupera vida (se não apanhar). Combo: CHUTE, CHUTE+. MALANDRAGEM: CHUTE+ → CHUTE+ → CHUTE+ (queixada e armada, derruba).',
-  anderon: 'Capoeira e boxe. Especial: ARMADA, chute giratório que avança e derruba. Super: LIGANDO PRA CASADA, recupera vida (se não apanhar). Combo: SOCO+, CHUTE+. RODA DE CAPOEIRA: CHUTE+ → CHUTE+ → CHUTE+ (meia-lua de frente e meia-lua de compasso, derruba).',
+  anderon: 'Capoeira e boxe. Especial: ARMADA, chute giratório que avança e derruba. Super: FURACÃO DO OCTÓGONO, chute giratório de calcanhar que avança e arremessa o rival. Combo: SOCO+, CHUTE+. RODA DE CAPOEIRA: CHUTE+ → CHUTE+ → CHUTE+ (meia-lua de frente e meia-lua de compasso, derruba).',
   trump: 'BOSS. Mais vida, mais lento e pesado. Especial: TARIFAÇO, um direto longo que avança e derruba. Super: VOCÊ ESTÁ DEMITIDO!, aponta o dedo e arremessa o adversário longe, mesmo de média distância. Combo: SOCO, SOCO, SOCO+. NEGOCIAÇÃO: CHUTE+ → CHUTE+ → CHUTE+ (ombrada e um tapa de costas da mão que derruba).',
   gustavo: 'Jogador de futebol, briga com os pés. Especial: PEDALADA, chute giratório que avança e derruba. Super: BICUDA!, chuta uma bola com toda a força no adversário e derruba. Combo GOLAÇO: CHUTE, CHUTE, CHUTE+ (lança). 2ª sequência: SOCO+ → CHUTE+ (CHUTÃO, derruba). TIRO DE META: CHUTE+ → CHUTE+ → CHUTE+ (chapa e um chute de goleiro que derruba).',
   hallsmonster: 'Especial: TRUFADA, um soco pesado com um passo à frente que derruba. Super: CHOCOLATE DA CACAU SHOW!, arremessa um bombom gigante que atravessa a arena e derruba. Combo: SOCO, SOCO, SOCO+. PIRULITADA: CHUTE+ → CHUTE+ → CHUTE+ (duas pancadas com um pirulito gigante, derruba).',
@@ -673,7 +673,7 @@ function handleEvents(events) {
           break;
         }
         if (f.char === 'flash' && ev.mv === 'super') { announce('Garra Energy!', 'super-flash', { wait: 1200 }); setTimeout(() => sfx('glug'), 900); }
-        else if (f.char === 'anderon' && ev.mv === 'super') { sfx('ring'); announce('Ligando pra casada!', 'super-anderon', { wait: 1200 }); }
+        else if (f.char === 'anderon' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('spin'), 500); announce('Furacão do Octógono!', null, { wait: 1200 }); }
         else if (f.char === 'davidson' && ev.mv === 'super') { sfx('power'); announce('Baseado gigante!', 'super-davidson', { wait: 1200 }); }
         else if (f.char === 'hallsmonster' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 480); announce('Chocolate da Cacau Show!', 'super-hallsmonster', { wait: 1200 }); }
         else if (f.char === 'gustavo' && ev.mv === 'super') { sfx('power'); setTimeout(() => sfx('throw'), 420); announce('Bateu de bico!', 'super-gustavo', { wait: 1200 }); }

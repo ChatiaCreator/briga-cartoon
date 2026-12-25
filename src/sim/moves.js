@@ -223,7 +223,7 @@ CHARACTERS.genildo = {
 
 CHARACTERS.anderon = {
   name: 'Anderson Silva',
-  // Capoeira and boxing. His super is a phone call that heals him (if nobody hits him first).
+  // Capoeira and boxing.
   hp: 1000, walk: 40, back: 32, jumpVy: 200, jumpVx: 42, gravity: 11,
   model: 'assets/models/anderon.glb',
   combo: 'ARMADA DO ANDERSON',
@@ -248,10 +248,9 @@ CHARACTERS.anderon = {
     // floor for `hop` frames: sweeps and low projectiles pass under him.
     sp4: { rank: 3, startup: 16, active: 4, recovery: 22, dmg: 105, hitstun: 0, blockstun: 16, push: 220, height: 'mid', chip: 10,
       box: [100, 950, 950, 1850], travel: [0, 16, 30], kd: true, hop: [7, 27], name: 'CHUTE TORNADO' },
-    // Super "LIGANDO PRA CASADA": talks on the phone (Mixamo "Talking On A Cell Phone") and
-    // heals a little every few frames. Untouchable at first; a hit later hangs up.
-    super: { rank: 4, startup: 24, active: 0, recovery: 96, dmg: 0, hitstun: 0, blockstun: 0, push: 0, height: 'mid',
-      invuln: 50, heal: { from: 24, to: 100, every: 6, amount: 24 } },
+    // FURACÃO DO OCTÓGONO: advancing spinning heel kick.
+    super: { rank: 4, startup: 18, active: 6, recovery: 30, dmg: 230, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,
+      box: [100, 900, 950, 1750], travel: [0, 18, 46], stopAt: 450, kd: true, fly: [135, 70], invuln: 18 },
     // SUPER MÁXIMO "LIGAÇÃO DE VÍDEO": a quick video call that heals a lot (untouchable), then
     // hangs up and goes in with an ARMADA that throws far.
     max: { rank: 4, startup: 84, active: 6, recovery: 26, dmg: 230, hitstun: 0, blockstun: 22, push: 260, height: 'mid', chip: 20,

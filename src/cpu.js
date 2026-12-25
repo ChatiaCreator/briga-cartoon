@@ -124,11 +124,11 @@ export class Cpu {
     }
     if (!save && me.meter >= 1000) {
       // Harder CPUs: special, then CANCELAR NO SUPER when it connects (supers that strike).
-      if (lv > 0.5 && dist < 1500 && !['anderon', 'davidson', 'flash'].includes(me.char) && r < 0.3) {
+      if (lv > 0.5 && dist < 1500 && !heal && me.char !== 'flash' && r < 0.3) {
         this.plan([LP | HP, ...new Array(16).fill(0), SUP], 0, 18 - Math.round(lv * 8));
         return;
       }
-      if ((me.char === 'anderon' || me.char === 'davidson' ? me.hp < me.maxHp * 0.75 : me.char === 'trump' ? dist < 2300 : me.char === 'lula' ? dist < 1500 : me.char === 'arthur' ? dist < 2200 : me.char === 'kazaa' ? dist < 2500 : me.char === 'jorge' ? dist < 1900 : me.char !== 'hotmonster' || dist < 3000) && r < (heal && dist > 1800 ? 0.95 : 0.5)) {
+      if ((me.char === 'anderon' ? dist < 1750 : heal ? me.hp < me.maxHp * 0.75 : me.char === 'trump' ? dist < 2300 : me.char === 'lula' ? dist < 1500 : me.char === 'arthur' ? dist < 2200 : me.char === 'kazaa' ? dist < 2500 : me.char === 'jorge' ? dist < 1900 : me.char !== 'hotmonster' || dist < 3000) && r < (heal && dist > 1800 ? 0.95 : 0.5)) {
         this.plan([SUP, 0], 0, 20);
         return;
       }
