@@ -330,9 +330,33 @@ export class GameView {
     return null;
   }
 
+  // Every match loads its own fighters and arena, so everything they put on the graphics card is
+  // freed here (about 27 MB a match). What is kept for the next match (props, can label) only loses
+  // its copy on the card: three.js uploads it again when it is drawn.
+  // Materials are left alone on purpose: disposing them would throw away the compiled shaders, and
+  // the next match would stutter compiling them again.
   dispose() {
+    for (const t of texturesOf([this.scene, ...this.chars, this.fx, this.arena])) t.dispose();
     this.scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
+      if (o.isSkinnedMesh) o.skeleton.dispose();
+      if (o.isLight || o.isInstancedMesh) o.dispose(); // shadow map, instance buffers
     });
   }
+}
+
+// Every texture reachable from these objects: on meshes in the scene, and the ones the effects and
+// fighters keep in their fields for later (hit words, smoke, the look that is not showing).
+function texturesOf(roots) {
+  const found = new Set(), seen = new Set(), todo = [...roots];
+  while (todo.length) {
+    const v = todo.pop();
+    if (!v || typeof v !== 'object' || seen.has(v) || ArrayBuffer.isView(v)) continue;
+    seen.add(v);
+    if (v.isTexture) found.add(v);
+    else if (v.isObject3D) todo.push(v.material, ...v.children);
+    else if (v instanceof Map || v instanceof Set) todo.push(...v.values());
+    else if (Array.isArray(v) || v.isMaterial || Object.getPrototypeOf(v) === Object.prototype || roots.includes(v)) todo.push(...Object.values(v));
+  }
+  return found;
 }
