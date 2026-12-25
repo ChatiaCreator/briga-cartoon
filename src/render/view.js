@@ -134,13 +134,19 @@ export class GameView {
   }
 
   handleEvents(events) {
+    this.push ||= [null, null];
     for (const ev of events) {
       // Every strong punch thrown picks the next of its looks (straight, hook, other hook).
       if (ev.t === 'move' && (ev.mv === 'hp' || ev.mv === 'nhp')) (this.hpCount ||= [0, 0])[ev.f]++;
       if (ev.t === 'hit') {
         this.fx.hit(ev);
         this.flash[ev.f] = ev.big ? 0.2 : ev.heavy ? 0.14 : 0.08;
-        this.arena.shake = Math.max(this.arena.shake, ev.ko ? 0.35 : ev.big ? 0.26 : ev.heavy ? 0.14 : 0.05);
+        this.push[ev.f] = null;
+        if (ev.feel && !ev.ko) {
+          const a = ev.feel.ang * Math.PI / 180, x = Math.cos(a) * ev.dir, y = Math.sin(a);
+          this.arena.kick(x * ev.feel.kick / 1000, y * ev.feel.kick / 1000);
+          this.push[ev.f] = { x, y, k: 0.02 + ev.feel.kick / 4000, t: 0 };
+        } else this.arena.shake = Math.max(this.arena.shake, ev.ko ? 0.35 : ev.big ? 0.26 : ev.heavy ? 0.14 : 0.05);
         this.arena.cheer(ev.ko ? 1.5 : ev.big ? 1 : ev.heavy ? 0.5 : 0.15);
       } else if (ev.t === 'block') this.fx.block(ev);
       else if (ev.t === 'splash' && ev.kind === 'racao') this.fx.splash(ev.x, ev.air ? 1200 : 0);
@@ -208,6 +214,7 @@ export class GameView {
   }
 
   render(renderer, g, dt, frac = 1) {
+    this.push ||= [null, null];
     this.T += dt;
     this.lastState = g;
     if (this.boxesOn) this.drawBoxes(g);
@@ -234,7 +241,13 @@ export class GameView {
       this.shadows[i].visible = !gone;
       // Whoever gets hit shakes in place during the hit-stop.
       if (g.hitstop > 0 && (f.st === 'hit' || f.st === 'block' || f.st === 'fall') && g.phase !== 'intro') {
-        c.root.position.x += Math.sin(this.T * 95) * (f.st === 'block' ? 0.015 : 0.035);
+        const p = f.st !== 'block' && this.push[i];
+        if (p) {
+          // Blow with its own feel: shoved the way the force goes, trembling less and less.
+          p.t += dt;
+          const w = p.k * (0.6 + Math.cos(p.t * 95) * Math.exp(-p.t * 7));
+          c.root.position.x += p.x * w; c.root.position.y = Math.max(0, c.root.position.y + p.y * w);
+        } else c.root.position.x += Math.sin(this.T * 95) * (f.st === 'block' ? 0.015 : 0.035);
       }
       // Turning around goes through facing the camera instead of popping.
       const want = (thrown ? g.f[1 - i].facing : f.facing) * FACE_ANGLE;

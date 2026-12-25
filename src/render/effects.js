@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { bagTexture, burstTexture, glowTexture, ringTexture } from './textures.js';
 
-const HIT_WORDS = ['POW!', 'BAM!', 'TUM!', 'PAF!', 'CRÁ!'];
 
 // Black outline around a prop, like the fighters' (the back faces pushed out along the normals).
 const PROP_OUTLINE = (() => {
@@ -43,9 +42,6 @@ export class Effects {
     this.items = [];
     this.bursts = {
       light: burstTexture('', '#fff59d', '#ff9800'),
-      block: burstTexture('', '#bde0ff', '#1e6fd9'),
-      words: HIT_WORDS.map((w) => burstTexture(w, '#ffd23f', '#e8402e')),
-      ko: burstTexture('K.O.!', '#ff5252', '#1b1b1b'),
     };
     this.glowGreen = glowTexture('rgba(125,255,26,0.9)');
     this.dustTex = glowTexture('rgba(235,220,200,0.8)');
@@ -311,7 +307,7 @@ export class Effects {
   // Metal hitting the floor or a fighter: a quick burst of sparks.
   sparks(x, y) {
     const pos = new THREE.Vector3(x / 1000, y / 1000, 0.4);
-    this.sprite(this.bursts.block, pos, 0.7, 0.18, { grow: 1.6 });
+    this.flare(pos, 0.75, this.blockFlash ||= glowTexture('rgba(90,170,255,0.95)'));
     for (let i = 0; i < 6; i++) {
       this.sprite(this.glowSpark || (this.glowSpark = glowTexture('rgba(255,230,140,0.95)')), pos.clone(), 0.14, 0.35,
         { vel: new THREE.Vector3((Math.random() - 0.5) * 4, Math.random() * 3, 0) });
@@ -338,19 +334,33 @@ export class Effects {
 
   hit(ev) {
     const pos = new THREE.Vector3(ev.x / 1000, ev.y / 1000, 0.6);
-    if (ev.ko) {
-      // The HUD already shows "LEVOU UMA PISA!", so the impact itself is a plain big burst.
-      this.sprite(this.bursts.light, pos, 1.6, 0.5, { grow: 1.4 });
-    } else if (ev.heavy) {
-      const tex = this.bursts.words[Math.floor(Math.random() * this.bursts.words.length)];
-      this.sprite(tex, pos, 1.1, 0.45, { grow: 1.3, rot: (Math.random() - 0.5) * 0.6 });
-    } else {
-      this.sprite(this.bursts.light, pos, 0.6, 0.18, { grow: 1.6 });
+    // No words and no cartoon star over the blow: a short flash at the contact and streaks of light
+    // flying the way it goes, so the punch itself is what one sees.
+    const size = ev.ko ? 1.5 : ev.feel ? 0.5 + ev.feel.kick / 400 : ev.heavy ? 0.85 : 0.55;
+    this.flare(pos, size, this.hitFlash ||= glowTexture('rgba(255,214,110,0.95)'));
+    this.streaks(pos, ev.feel || (ev.heavy || ev.ko ? { ang: 5, kick: 130, sparks: 10 } : { ang: 0, kick: 25, sparks: 4 }), ev.dir || 1);
+  }
+
+  // A soft coloured glow with a small white core, gone in a few frames.
+  flare(pos, size, tex) {
+    this.sprite(tex, pos, size, 0.16, { grow: 1.5, additive: true });
+    this.sprite(this.whiteCore ||= glowTexture('rgba(255,255,255,1)'), pos, size * 0.5, 0.1, { grow: 1.2, additive: true });
+  }
+
+  // Streaks of light flying the way the blow goes (move.feel).
+  streaks(pos, feel, dir) {
+    const tex = this.glowSpark || (this.glowSpark = glowTexture('rgba(255,230,140,0.95)'));
+    const base = feel.ang * Math.PI / 180;
+    for (let i = 0; i < feel.sparks; i++) {
+      const a = base + (Math.random() - 0.5) * 1.1;
+      const x = Math.cos(a) * dir, y = Math.sin(a), v = (3 + Math.random() * 5) * (0.7 + feel.kick / 400);
+      this.sprite(tex, pos.clone(), 0.09 + Math.random() * 0.05, 0.22 + Math.random() * 0.16,
+        { vel: new THREE.Vector3(x * v, y * v, 0), rot: Math.atan2(y, x), aspect: 7, additive: true });
     }
   }
 
   block(ev) {
-    this.sprite(this.bursts.block, new THREE.Vector3(ev.x / 1000, ev.y / 1000, 0.6), 0.6, 0.2, { grow: 1.5 });
+    this.flare(new THREE.Vector3(ev.x / 1000, ev.y / 1000, 0.6), 0.7, this.blockFlash ||= glowTexture('rgba(90,170,255,0.95)'));
   }
 
   dust(x) {

@@ -849,7 +849,7 @@ test('KaZaA super BUG NO SISTEMA! steals the opponent\'s life from mid range', (
 test('super meter: three levels, kept between rounds; the super spends one level', () => {
   const g = createGame(['genildo', 'flash']);
   toFight(g); approach(g);
-  for (let i = 0; i < 400 && g.f[0].meter < 3000; i++) { g.f[1].hp = g.f[1].maxHp; tap(g, LP, 0, 20); }
+  for (let i = 0; i < 400 && g.f[0].meter < 3000; i++) { g.f[1].hp = g.f[1].maxHp; tap(g, LP, 0, 18); }
   assert.equal(g.f[0].meter, 3000, 'fills up to three levels and stops there');
   g.f[1].hp = 1;
   run(g, 1, () => [LP, 0]); run(g, 400);
@@ -1423,5 +1423,31 @@ test('4ª sequência: CHUTE+, CHUTE+, CHUTE+ hits three times and knocks down (e
     assert.ok(seen.includes('q1') && seen.includes('q2'), `${c}: both came out: ${seen.join(',')}`);
     assert.equal(best, 3, `${c}: every hit connects`);
     assert.ok(down, `${c}: the last one knocks down`);
+  }
+});
+
+test('IMPACTO: every blow has its own whole-number feel, heavy ones freeze longer', () => {
+  for (const [id, c] of Object.entries(moves.CHARACTERS)) {
+    for (const [mv, m] of Object.entries(c.moves)) {
+      if (!m.dmg || mv === 'throw') continue;
+      for (const f of [m.feel, m.finish?.feel].filter(Boolean).concat(m.feel ? [] : [{}])) {
+        for (const k of ['stop', 'ang', 'kick', 'sparks']) assert.ok(Number.isInteger(f[k]), `${id} ${mv} ${k}`);
+        assert.ok(f.stop >= 5 && f.stop <= 21, `${id} ${mv} stop ${f.stop}`);
+      }
+      if (m.finish) assert.ok(m.finish.feel.stop > m.feel.stop, `${id} ${mv}: the last blow hits harder`);
+    }
+    assert.ok(c.moves.hp.feel.stop > c.moves.lp.feel.stop, id);
+  }
+  const C = moves.CHARACTERS;
+  assert.ok(C.trump.moves.hp.feel.stop > C.flash.moves.hp.feel.stop, 'heavier fighter, longer freeze');
+});
+
+test('IMPACTO: the freeze on a hit is the move\'s own', () => {
+  for (const [btn, mv] of [[LP, 'lp'], [LK, 'lk']]) {
+    const g = createGame(['trump', 'flash']);
+    toFight(g); approach(g, 560);
+    step(g, [btn, 0]);
+    for (let i = 0; i < 20 && !g.hitstop; i++) step(g, [0, 0]);
+    assert.equal(g.hitstop, moves.CHARACTERS.trump.moves[mv].feel.stop);
   }
 });

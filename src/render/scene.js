@@ -283,6 +283,9 @@ export class Arena {
     this.camera.updateProjectionMatrix();
   }
 
+  // A blow knocks the camera one way (metres) and it springs back.
+  kick(x, y) { this.kicked = { x, y, t: 0 }; }
+
   // Follow the midpoint of the fighters; zoom out as they move apart.
   // focus = { x, z } zooms on one point (super start, final K.O.).
   updateCamera(xa, xb, dt, focus = null) {
@@ -298,8 +301,17 @@ export class Arena {
     this.camZ += (targetZ - this.camZ) * k;
     this.shake *= Math.pow(0.002, dt);
     const sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake;
-    this.camera.position.set(this.camX + sx, 1.9 + sy, this.camZ);
-    this.camera.lookAt(this.camX, 1.3, 0);
+    // The whole picture moves (position and aim), so it follows the force instead of trembling.
+    let kx = 0, ky = 0;
+    if (this.kicked) {
+      const q = this.kicked;
+      q.t += dt;
+      const w = Math.cos(q.t * 38) * Math.exp(-q.t * 9);
+      kx = -q.x * w; ky = -q.y * w; // camera against the force: the fighters jump along it
+      if (q.t > 0.6) this.kicked = null;
+    }
+    this.camera.position.set(this.camX + sx + kx, 1.9 + sy + ky, this.camZ);
+    this.camera.lookAt(this.camX + kx, 1.3 + ky, 0);
     this.sun.position.set(this.camX - 4, 9, 7);
     this.sun.target.position.set(this.camX, 0, 0);
   }

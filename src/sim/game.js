@@ -300,8 +300,9 @@ function applyHit(g, { att, def, move, proj, x, y }) {
     // Handcuffed (Genildo's SUPER MÁXIMO): stuck for a long while.
     if (move.cuff) g.events.push({ t: 'cuff', f: def.id, x: def.x });
   }
-  g.hitstop = (def.ko ? 20 : big ? 13 : move.rank >= 2 ? 9 : 7) + (counter ? 4 : 0);
-  g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, special: move.rank >= 3, big, juggle: juggled, counter });
+  // move.feel.stop: this blow's own freeze (see impacto.js). A knock-out keeps the long one.
+  g.hitstop = (def.ko ? 20 : move.feel ? move.feel.stop : big ? 13 : move.rank >= 2 ? 9 : 7) + (counter ? 4 : 0);
+  g.events.push({ t: 'hit', x, y, f: def.id, by: att.id, dmg, combo: def.combo, heavy: move.rank >= 2, ko: def.ko, special: move.rank >= 3, big, juggle: juggled, counter, feel: move.feel, dir: away });
 }
 
 function separate(g) {

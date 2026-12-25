@@ -39,6 +39,8 @@ O `sw.js` pede sempre a versão nova ao servidor, então não há número de ver
 - **`assets/models/anims.glb`:** sem os arquivos brutos dos pacotes licenciados, `build.mjs` refaz o arquivo
   reaproveitando os clipes atuais e ele muda alguns bytes. Se não mexeu em animação, desfaça com
   `git checkout assets/models/anims.glb` antes do commit.
+- **Impacto do golpe:** a pausa no acerto, a direção da força e as faíscas saem de `src/sim/impacto.js`, calculadas pelo tipo
+  do golpe e pelo peso do lutador. Exceções ficam em `PROPRIO`. Sem balões de texto ("POW!") nos acertos.
 - **Mãos:** os dedos nunca seguem as animações. O jogo fecha o punho; mão aberta é decidida em `OPEN_HANDS`
   (`src/render/character.js`).
 
