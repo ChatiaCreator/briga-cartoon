@@ -9,6 +9,8 @@ código: [README.md](README.md).
 - **Responda em português.** O dono do projeto escreve em português.
 - **Mudança visual só com aprovação.** Personagem, golpe, cenário, HUD: mostre fotos (antes e depois) e espere o "pode"
   antes de publicar. Correção de bug sem efeito visual pode ir direto.
+- **Revisão visual dos golpes.** Confira preparação, acerto e recuperação na câmera de luta, em todas as skins
+  afetadas e nos dois sentidos. Observe contato dos pés, alinhamento das articulações e retorno à guarda.
 - **Nada de personagens, marcas, músicas ou vozes de outros jogos.** Os lutadores são do autor do jogo.
 - **Licenças.** Os arquivos brutos dos pacotes licenciados (Motifect, Fight Animations, Rokoko, Universal Animation
   Library) não vão para o git (ver `.gitignore`); só os clipes convertidos que o jogo usa.

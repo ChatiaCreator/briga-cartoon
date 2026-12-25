@@ -477,7 +477,9 @@ export class Character {
         interpolateKeys(bone, interp, t, 0.50, 0.69);
       } else if (name === 'FA_BackFist_R' && bone === this.leftToe && t > 0.35 && t < 0.55) {
         interpolateKeys(bone, interp, t, 0.35, 0.55);
-      } else if (name === 'FA_SpiningHookKick' && bone === this.b.LeftFoot && t > 0.53 && t < 0.65) {
+      } else if (name === 'FA_SpiningHookKick' && t > 0.53 && t < 0.65
+          && (bone === this.b.LeftUpLeg || bone === this.b.LeftLeg || bone === this.b.LeftFoot)) {
+        // Use the same stable keys for the whole kicking leg as the heel extends.
         interpolateKeys(bone, interp, t, 0.53, 0.65);
       } else {
         bone.quaternion.fromArray(interp.evaluate(t));

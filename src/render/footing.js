@@ -54,6 +54,13 @@ export function supportFeet(c, pose) {
   if (!pose.floor || !c.soles.length) return;
   c.root.updateMatrixWorld(true);
   const height = contactHeight(c, c.soles);
+  if (pose.jumpLift && height > 0) {
+    // Preserve the clip's takeoff while bringing its landing back to the arena.
+    const { scale, landFrom, landAt } = pose.jumpLift;
+    const airborne = 1 - THREE.MathUtils.smoothstep(pose.clipTime, landFrom, landAt);
+    c.tilt.position.y += height * (scale * airborne - 1);
+    return;
+  }
   const planted = pose.floor === 'plant';
   const pull = pose.floorPull ?? (pose.plantHands ? 0.25 : 0.08);
   const correction = planted ? THREE.MathUtils.clamp(-height, -pull, 0.4) : THREE.MathUtils.clamp(-height, 0, 0.2);
