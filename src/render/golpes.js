@@ -60,6 +60,7 @@ export const GOLPES = {
   soco_aberto: { nome: 'Soco aberto', arte: 'muaythai', parte: 'maoD', clip: 'Punch_To_Elbow_Combo', tempos: [2.65, 2.94, 3.02, 3.4], base: 'parado' },
   joelhada: { nome: 'Joelhada', arte: 'muaythai', parte: 'joelhoD', sentido: 'cima', clip: 'G_Muay_Thai_Knee', tempos: [0.35, 0.7, 0.8, 1.4], base: 'parado' },
   joelhada_clinch: { nome: 'Joelhada no clinch', arte: 'muaythai', parte: 'joelhoD', sentido: 'cima', clip: 'Knee_Jabs_To_Uppercut', tempos: [1.3, 1.68, 1.78, 2.05], base: 'parado' },
+  joelhada_voadora: { nome: 'Joelhada voadora', arte: 'muaythai', parte: 'joelhoD', clip: 'Flying_Knee_Punch_Combo', tempos: [0.05, 0.26, 0.33, 0.55], base: 'parado' },
   teep: { nome: 'Teep', arte: 'muaythai', parte: 'peD', clip: 'MA_Muay_Thai_Teep', tempos: [0.45, 0.85, 0.95, 1.5], base: 'parado' },
   chute_circular_thai: { nome: 'Chute circular', arte: 'muaythai', parte: 'peD', clip: 'MA_Muay_Thai_Roundhouse', tempos: [2.25, 2.6, 2.7, 3.3], base: 'parado' },
   chute_corpo: { nome: 'Chute no corpo', arte: 'muaythai', parte: 'peD', clip: 'MA_Muay_Thai_Body_Kick', tempos: [0.6, 1.0, 1.08, 1.6], base: 'parado' },
@@ -67,14 +68,10 @@ export const GOLPES = {
   // Taekwondo
   chute_frontal: { nome: 'Chute frontal', arte: 'taekwondo', parte: 'peE', clip: 'Front_Kick', tempos: [0.9, 1.2, 1.28, 1.6], base: 'parado' },
   chute_frontal_direito: { nome: 'Chute frontal de direita', arte: 'taekwondo', parte: 'peD', clip: 'Front_Kick_Mirror', tempos: [0.9, 1.2, 1.28, 1.6], base: 'parado' },
-  chute_frontal_alto: { nome: 'Chute frontal alto', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Front_Kick_High', tempos: [0.3, 0.6, 0.68, 1.0], base: 'parado' },
-  chute_frontal_saltando: { nome: 'Chute frontal saltando', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Jump_Front_Kick', tempos: [0.9, 1.56, 1.65, 2.1], base: 'parado', pose: { clipRot: -0.6 } },
-  chute_lateral: { nome: 'Chute lateral', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Side_Kick', tempos: [0.5, 0.82, 0.92, 1.4], base: 'parado' },
   chute_circular_alto: { nome: 'Chute circular alto', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Roundhouse_High', tempos: [0.7, 1.0, 1.08, 1.6], base: 'parado' },
   chute_para_tras: { nome: 'Chute girando de costas', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Back_Kick', tempos: [0.8, 1.18, 1.26, 1.7], base: 'parado' },
   chute_machado: { nome: 'Chute machado', arte: 'taekwondo', parte: 'peE', sentido: 'baixo', clip: 'MA_Tkd_Axe_Kick', tempos: [0.9, 1.3, 1.42, 1.65], base: 'parado' },
   chute_machado_saltando: { nome: 'Chute machado saltando', arte: 'taekwondo', parte: 'peE', sentido: 'baixo', clip: 'FA_AxeKick_Jump', tempos: [0.15, 0.73, 0.84, 1.05], base: 'parado' },
-  chute_giratorio: { nome: 'Chute giratório de calcanhar', arte: 'taekwondo', parte: 'peD', clip: 'MA_Tkd_Spinning_Heel_Kick', tempos: [1.4, 1.95, 2.05, 2.5], base: 'parado', pose: { body: [0.075, 0, 0, 0, 0], floor: 'plant' } },
   chute_giratorio_saltando: { nome: 'Chute giratório saltando', arte: 'taekwondo', parte: 'peE', clip: 'MA_Tkd_Jump_Spinning_Kick', tempos: [1.5, 2.195, 2.25, 2.8], base: 'parado' },
   gancho_giratorio: { nome: 'Gancho giratório', arte: 'taekwondo', parte: 'peE', clip: 'FA_SpiningHookKick',
     tempos: [0.25, 0.65, 0.72, 1.1], base: 'parado', pose: { jumpLift: { scale: 0.36, landFrom: 0.86, landAt: 1.0 } } },
@@ -196,13 +193,13 @@ const DIFERENTES = {
     sp3: 'rasteira', // PATADA RASTEIRA
     tc3: 'upper_alto', // PATADA DO MONSTRO
     tc: 'direto_avancando', // FÚRIA DO MONSTRO
-    tc2: 'chute_giratorio',
+    tc2: 'chapa_giratoria',
     q1: 'martelada', // MARTELADA
     q2: 'bote', // TERREMOTO
   },
   flash: {
     hp: 'cotovelada',
-    lk: 'chute_lateral',
+    lk: 'chapa',
     hk: 'chute_circular_alto',
     fk: 'voadora_alta',
     chp: 'upper_fechado',
@@ -237,7 +234,7 @@ const DIFERENTES = {
     lk: 'ponteira',
     hk: { golpe: 'chapa_giratoria', de: 1.2 },
     sp4: 'parafuso', // PARAFUSO
-    sp2: 'chute_giratorio', // MEIA-LUA
+    sp2: 'meia_lua_compasso', // MEIA-LUA
     sp3: 'rasteira', // RASTEIRA
     tc3: 'upper_fechado', // BOLADÃO
     tc: 'chapa_giratoria', // GINGA DO DAVIDSON
@@ -252,9 +249,9 @@ const DIFERENTES = {
     hp: 'soco_aberto',
     lk: 'martelo',
     hk: { golpe: 'armada', de: 0.55 },
-    sp2: { golpe: 'chute_frontal_saltando', de: 1.21 }, // JOELHADA VOADORA
+    sp2: 'joelhada_voadora', // JOELHADA VOADORA
     sp3: { golpe: 'martelo', de: 0.1, acerto: [0.45, 0.62], ate: 1.3, base: 'parado' }, // MARTELO
-    super: 'chute_giratorio',
+    super: 'chute_circular_mma',
     sp4: 'chute_tornado', // CHUTE TORNADO
     tc3: 'upper_alto', // SAIDEIRA
     tc: 'armada', // ARMADA DO ANDERSON
@@ -268,7 +265,7 @@ const DIFERENTES = {
     hp: [{ golpe: 'direto_forte', de: 0.95 }, 'cruzado_forte'],
     lk: 'chute_medio',
     hk: 'chute_alto',
-    fk: 'chute_frontal_saltando',
+    fk: 'voadora_alta',
     chp: 'upper_alto',
     clp: ['jab_agachado', 'soco_agachado_curto'],
     sp4: 'gancho_giratorio', // GIRO DA VIATURA
@@ -288,7 +285,7 @@ const DIFERENTES = {
     sp3: 'empurrao_de_energia', // BALA DE GOMA
     tc3: 'direto_forte', // HEADSHOT
     tc: 'cruzado_aberto', // DOCE PANCADA
-    tc2: 'chute_giratorio',
+    tc2: 'chute_circular_mma',
     special: 'direto_avancando',
     q1: { golpe: 'corte_lado', mao: 'pirulito' }, // PIRULITADA
     q2: { golpe: 'corte_de_cima', mao: 'pirulito' }, // PIRULITÃO
@@ -298,7 +295,7 @@ const DIFERENTES = {
     lk: ['chute_duplo_1', 'chute_duplo_2'],
     hk: 'crescente_saltando',
     sp4: 'voleio', // VOLEIO
-    sp2: 'chute_frontal_saltando', // BICICLETA
+    sp2: 'voadora_alta', // BICICLETA
     sp3: 'deslizante', // CANETA
     tc3: { golpe: 'cabecada', de: 0.4, ate: 1.4 }, // CABEÇADA
     tc: 'chute_alto', // GOLAÇO
@@ -313,7 +310,7 @@ const DIFERENTES = {
     hk: 'crescente_saltando',
     sp2: 'cabecada', // CABECEIO
     sp3: 'rasteira', // CHUTE RASTEIRO
-    tc3: 'chute_frontal_alto', // CHAPÉU
+    tc3: 'chute_frontal', // CHAPÉU
     tc: 'chute_alto', // TABELINHA
     tc2: 'teep', // LANÇAMENTO
     special: 'chute_giratorio_saltando',
