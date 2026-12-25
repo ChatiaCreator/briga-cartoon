@@ -5,8 +5,8 @@ import { TOQUE } from '../sim/alcance.js';
 import { MEIO_CORPO } from '../sim/contato.js';
 
 const INSIDE = 80;       // mm: drawn at least this much inside the distance where the blow touches
-const BACK_MAX = 400;    // longest drawn back-off (mm)
-const BACK_V = 60, RETURN_V = 18; // mm per 1/60 s, going back and coming back
+const BACK_MAX = 520;    // longest drawn back-off (mm)
+const BACK_V = 70, RETURN_V = 18; // mm per 1/60 s, going back and coming back
 
 // How far back (mm) to draw the attacker, following on from `now`. It never asks for more than the missing room, so when
 // the blow shoves the opponent away the fighters are already where the sim has them and nothing slides back.

@@ -14,7 +14,8 @@ const LIMBS = { LeftHand: ['LeftArm', 'LeftForeArm'], RightHand: ['RightArm', 'R
 const STRIKERS = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'LeftLeg', 'RightLeg', 'LeftForeArm', 'RightForeArm', 'Head'];
 const TIP = 0.06;      // the wrist / ankle stops this much before the surface (the fist or foot itself)
 const SINK = 0.03;     // how much a blow presses into the body
-const SHORTEST = 0.65; // a limb never folds to less than this share of its reach
+const STRAIGHT = 0.95;   // a kick keeps this much of its length: a folded leg reads as a short kick
+const SHORTEST = 0.65; // an arm never folds to less than this share of its reach
 const PULL_IN = 0.12, PULL_OUT = 0.05; // metres per 1/60 s the limb is held back / let go
 const EASE_IN = 4, HOLD = 4, EASE_OUT = 10; // frames
 
@@ -87,7 +88,7 @@ export function stopAtBody(attacker, victim, f, o, sf, pulls, dt) {
     let pull = pulls[n] = want > now ? Math.min(want, now + PULL_IN * k) : Math.max(want, now - PULL_OUT * k);
     pull = Math.min(pull, Math.max(0, (q.x - A.x) * dir * 0.6));
     if (pull < 0.002) continue;
-    const target = q.clone(), least = (A.distanceTo(B) + B.distanceTo(q)) * SHORTEST;
+    const target = q.clone(), least = n.endsWith('Foot') ? A.distanceTo(q) * STRAIGHT : (A.distanceTo(B) + B.distanceTo(q)) * SHORTEST;
     target.x -= dir * pull;
     if (target.distanceTo(A) < least) target.sub(A).setLength(Math.min(least, q.distanceTo(A))).add(A);
     // Keep bending the way it already bends; a straight limb folds down (elbow) or up (knee).

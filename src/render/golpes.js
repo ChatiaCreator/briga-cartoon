@@ -82,7 +82,7 @@ export const GOLPES = {
   furacao: { nome: 'Furacão', arte: 'taekwondo', parte: 'peE', clip: 'Hurricane_Kick', tempos: [0.35, 0.6, 1.25, 1.83], base: 'parado' },
   tornado_720: { nome: 'Tornado 720', arte: 'taekwondo', parte: 'peE', clip: 'FA_Tornado720_R', tempos: [0.1, 0.55, 1.0, 1.45], base: 'parado' },
   chute_tornado: { nome: 'Chute tornado', arte: 'taekwondo', parte: 'peD', clip: 'RK_RoundHouseKick', tempos: [7.0, 7.83, 7.92, 8.4], base: 'parado', giro: 1.5 },
-  voadora: { nome: 'Voadora com corrida', arte: 'taekwondo', parte: 'peD', clip: 'Kicking', tempos: [0.45, 1.18, 1.36, 1.75], base: 'parado' },
+  voadora: { nome: 'Voadora com corrida', arte: 'taekwondo', parte: 'peD', clip: 'Kicking', tempos: [0.45, 1.23, 1.38, 1.75], base: 'parado' },
   voadora_alta: { nome: 'Voadora alta', arte: 'taekwondo', parte: 'peE', clip: 'Flying_Kick', tempos: [0.0, 0.42, 0.56, 1.1], base: 'parado' },
 
   // Capoeira
@@ -131,7 +131,7 @@ export const GOLPES = {
   // No ar e agachado
   soco_aereo: { nome: 'Soco no ar', arte: 'boxe', parte: 'maoD', clip: 'Punching', tempos: [0.2, 0.4, 0.46, 0.7], base: 'socoAereo' },
   soco_aereo_forte: { nome: 'Soco forte no ar', arte: 'boxe', parte: 'maoD', clip: 'Boxing', tempos: [0.2, 0.6, 0.72, 1.0], base: 'socoAereo' },
-  chute_aereo: { nome: 'Chute no ar', arte: 'taekwondo', parte: 'peD', clip: 'Kicking', tempos: [0.95, 1.2, 1.32, 1.42], base: 'aereo' },
+  chute_aereo: { nome: 'Chute no ar', arte: 'taekwondo', parte: 'peD', clip: 'Kicking', tempos: [0.95, 1.23, 1.33, 1.42], base: 'aereo' },
   chute_aereo_forte: { nome: 'Chute forte no ar', arte: 'taekwondo', parte: 'peD', clip: 'Inside_Crescent_Kick', tempos: [1.12, 1.32, 1.45, 1.58], base: 'aereo' },
   bicicleta: { nome: 'Bicicleta no ar', arte: 'futebol', parte: 'peD', clip: 'Flying_Bicycle_Kick', tempos: [0.0, 0.3, 0.45, 0.66], base: 'aereo' },
   soco_agachado: { nome: 'Soco agachado', arte: 'boxe', parte: 'maoD', clip: 'Punching', tempos: [0.2, 0.4, 0.46, 0.7], base: 'socoAgachado' },
