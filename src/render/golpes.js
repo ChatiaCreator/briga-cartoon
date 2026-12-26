@@ -78,17 +78,17 @@ export const GOLPES = {
   crescente_saltando: { nome: 'Crescente saltando', arte: 'taekwondo', parte: 'peD', clip: 'Inside_Crescent_Kick', tempos: [0.95, 1.32, 1.45, 2.3], base: 'livre' },
   furacao: { nome: 'Furacão', arte: 'taekwondo', parte: 'peE', clip: 'Hurricane_Kick', tempos: [0.35, 0.6, 1.25, 1.83], base: 'parado' },
   tornado_720: { nome: 'Tornado 720', arte: 'taekwondo', parte: 'peE', clip: 'FA_Tornado720_R', tempos: [0.1, 0.55, 1.0, 1.45], base: 'parado' },
-  chute_tornado: { nome: 'Chute tornado', arte: 'taekwondo', parte: 'peD', clip: 'RK_RoundHouseKick', tempos: [7.0, 7.83, 7.92, 8.4], base: 'parado', giro: 1.5 },
-  voadora: { nome: 'Voadora com corrida', arte: 'taekwondo', parte: 'peD', clip: 'Kicking', tempos: [0.45, 1.23, 1.38, 1.75], base: 'parado' },
-  voadora_alta: { nome: 'Voadora alta', arte: 'taekwondo', parte: 'peE', clip: 'Flying_Kick', tempos: [0.0, 0.42, 0.56, 1.1], base: 'parado' },
+  chute_tornado: { nome: 'Chute tornado', arte: 'taekwondo', parte: 'peD', clip: 'RK_RoundHouseKick', tempos: [7.0, 7.83, 7.92, 8.4], base: 'parado', inteiro: true, giro: 1.5 },
+  voadora: { nome: 'Voadora com corrida', arte: 'taekwondo', parte: 'peD', clip: 'Kicking', tempos: [0.45, 1.23, 1.38, 1.75], base: 'parado', inteiro: true },
+  voadora_alta: { nome: 'Voadora alta', arte: 'taekwondo', parte: 'peE', clip: 'Flying_Kick', tempos: [0.0, 0.42, 0.56, 1.1], base: 'parado', inteiro: true },
 
   // Capoeira
   bencao: { nome: 'Bênção', arte: 'capoeira', parte: 'peD', clip: 'Bencao', tempos: [0.25, 0.55, 0.65, 1.3], base: 'parado' },
   ponteira: { nome: 'Ponteira', arte: 'capoeira', parte: 'peD', clip: 'Pontera', tempos: [0.2, 0.52, 0.68, 1.05], base: 'parado' },
   martelo: { nome: 'Martelo', arte: 'capoeira', parte: 'peE', clip: 'Martelo_2', tempos: [0.22, 0.45, 0.58, 1.25], base: 'livre' },
   chapa: { nome: 'Chapa', arte: 'capoeira', parte: 'peD', clip: 'Chapa_2', tempos: [0.2, 0.55, 0.65, 1.2], base: 'parado' },
-  chapa_giratoria: { nome: 'Chapa giratória', arte: 'capoeira', parte: 'peD', clip: 'Chapa_Giratoria', tempos: [1.0, 1.76, 1.92, 2.3], base: 'parado' },
-  queixada: { nome: 'Queixada', arte: 'capoeira', parte: 'peE', clip: 'Queshada_1', tempos: [1.75, 2.05, 2.15, 2.6], base: 'parado' },
+  chapa_giratoria: { nome: 'Chapa giratória', arte: 'capoeira', parte: 'peD', clip: 'Chapa_Giratoria', tempos: [1.0, 1.76, 1.92, 2.3], base: 'parado', inteiro: true },
+  queixada: { nome: 'Queixada', arte: 'capoeira', parte: 'peE', clip: 'Queshada_1', tempos: [1.75, 2.05, 2.15, 2.6], base: 'parado', inteiro: true },
   armada: { nome: 'Armada', arte: 'capoeira', parte: 'peE', clip: 'Armada', tempos: [0.3, 1.22, 1.32, 1.63], base: 'parado' },
   meia_lua_frente: { nome: 'Meia-lua de frente', arte: 'capoeira', parte: 'peE', clip: 'Meia_Lua_De_Frente', tempos: [0.6, 0.95, 1.05, 1.6], base: 'parado' },
   meia_lua_compasso: { nome: 'Meia-lua de compasso', arte: 'capoeira', parte: 'peD', clip: 'Meia_Lua_De_Compasso', tempos: [0.5, 1.18, 1.28, 1.73], base: 'parado' },
@@ -140,7 +140,7 @@ export const GOLPES = {
   corte_lado: { nome: 'Pancada de lado', arte: 'arma', parte: 'maoD', clip: 'UAL2_Sword_Regular_A', tempos: [0.0, 0.25, 0.3, 0.43], base: 'parado', giro: -0.7 },
   corte_avancando: { nome: 'Pancada avançando', arte: 'arma', parte: 'maoD', clip: 'UAL2_Sword_Regular_C', tempos: [0.0, 0.65, 0.72, 1.1], base: 'parado' },
   corte_de_cima: { nome: 'Pancada de cima', arte: 'arma', parte: 'maoD', sentido: 'baixo', clip: 'UAL2_Sword_Heavy_Combo', tempos: [2.0, 2.65, 2.8, 3.5], base: 'parado' },
-  coronhada: { nome: 'Coronhada', arte: 'arma', parte: 'maoD', sentido: 'baixo', clip: 'MO_magic_sword_slash', tempos: [0.7, 1.6, 1.75, 2.3], base: 'parado' },
+  coronhada: { nome: 'Coronhada', arte: 'arma', parte: 'maoD', sentido: 'baixo', clip: 'MO_magic_sword_slash', tempos: [0.7, 1.6, 1.75, 2.3], base: 'parado', inteiro: true },
 
   // Poderes e gestos: quem acerta é o projétil ou o efeito
   empurrao_de_energia: { nome: 'Empurrão de energia', arte: 'poder', parte: 'maos', clip: 'Fireball', tempos: [0.9, 2.05, 2.15, 3.0], base: 'parado' },
@@ -401,7 +401,8 @@ export function tocar(ref) {
   const [t0, t1, t2, t3] = g.tempos;
   const [a0, a1] = acerto || [t1, t2];
   const corpo = BASES[base || g.base];
-  const extra = { ...g.pose, ...(mao && { hand: mao }), ...(pegada && { grip: true }),
+  const extra = { ...g.pose, ...(g.inteiro && { inteiro: true }), // giro ou embalo: a preparação não pode ser cortada
+    ...(mao && { hand: mao }), ...(pegada && { grip: true }),
     ...(guarda && { boxingGuard: guarda, floor: 'plant' }) };
   const opcoes = corpo || Object.keys(extra).length ? { ...corpo, ...extra } : null;
   return [g.clip, de ?? t0, a0, a1, ate ?? t3, g.giro || 0, !!g.vira, opcoes];

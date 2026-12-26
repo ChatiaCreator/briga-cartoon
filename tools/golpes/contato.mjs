@@ -7,7 +7,9 @@ import path from 'node:path';
 import { noNavegador, RAIZ } from './navegador.mjs';
 import { CHARACTERS } from '../../src/sim/moves.js';
 import { semContato } from '../../src/sim/contato.js';
+import { TOQUE as ANTES } from '../../src/sim/alcance.js';
 
+const RUIDO = 40; // mm: diferença menor que esta é da medição, e a tabela fica com o valor que tinha
 const SOBRA = 0.12; // metros entre o golpe e o corpo que ainda parecem contato
 
 const NA_PAGINA = `
@@ -152,7 +154,8 @@ function tocar(lista) {
   const t = {};
   for (const { id, mv, porVez } of lista) {
     const m = CHARACTERS[id].moves[mv], n = m.travel || m.dash ? Math.ceil(Math.min(m.active, 10) / 2) : 1;
-    (t[id] ??= {})[mv] = Math.min(...Array.from({ length: n }, (_, k) => menor(porVez, k)));
+    const novo = Math.min(...Array.from({ length: n }, (_, k) => menor(porVez, k))), antes = ANTES[id]?.[mv];
+    (t[id] ??= {})[mv] = Math.abs(novo - antes) <= RUIDO ? antes : novo;
   }
   return t;
 }

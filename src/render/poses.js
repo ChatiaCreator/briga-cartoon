@@ -122,7 +122,7 @@ function clipTimeAt(xs, ys, x) {
     + (-2 * s3 + 3 * s2) * Y[i + 1] + (s3 - s2) * h[i] * tan[i + 1];
 }
 
-const WIND_UP_X = 2.4, RETURN_X = 2; // fastest a light attack's clip plays (times its own speed)
+const WIND_UP_X = 2.4, RETURN_X = 2; // fastest a ground attack's clip plays (times its own speed)
 function attackPose(f, m, t) {
   const set = CLIP_ATTACKS[f.char] || CLIP_ATTACKS.flash;
   // Chained repeats of the same move cycle through its sequence in the library.
@@ -135,9 +135,10 @@ function attackPose(f, m, t) {
   if (ca) {
     const [clip, c0, a0, a1, c1, yaw = 0, ramp = false, opts = null] = ca;
     const S = m.startup, A = m.active, R = Math.max(1, m.recovery);
-    // Light attacks on the ground: a clip too long for the move is cut instead of rushed.
-    const light = m.rank === 1 && !m.air;
-    const s0 = light ? Math.max(c0, a0 - (S / 60) * WIND_UP_X) : c0, r1 = light ? Math.min(c1, a1 + (R / 60) * RETURN_X) : c1;
+    // On the ground, a wind-up too long for the move is cut instead of rushed. The way back only on light attacks:
+    // a spin has to finish its turn.
+    const cut = m.rank <= 3 && !m.air && !opts?.inteiro, light = m.rank === 1 && !m.air;
+    const s0 = cut ? Math.max(c0, a0 - (S / 60) * WIND_UP_X) : c0, r1 = light ? Math.min(c1, a1 + (R / 60) * RETURN_X) : c1;
     const time = clipTimeAt([0, S, S + A, S + A + R], [s0, a0, a1, r1], f.sf);
     let k = 1;
     if (f.sf < S) k = ease(f.sf / S);

@@ -15,10 +15,10 @@ import { porContato } from './contato.js';
 const normals = {
   lp:  { rank: 1, startup: 5, active: 3, recovery: 10, dmg: 40, hitstun: 17, blockstun: 13, push: 120, height: 'mid', box: [120, 1200, 680, 1500] },
   // SOCO+ up close (see NEAR in fighter.js): quicker and with more hitstun than the far one.
-  nhp: { rank: 2, startup: 6, active: 3, recovery: 15, dmg: 80, hitstun: 22, blockstun: 15, push: 150, height: 'mid', box: [100, 1100, 700, 1500] },
-  hp:  { rank: 2, startup: 7, active: 4, recovery: 15, dmg: 85, hitstun: 20, blockstun: 15, push: 200, height: 'mid', box: [120, 1150, 800, 1500] },
+  nhp: { rank: 2, startup: 7, active: 3, recovery: 18, dmg: 80, hitstun: 25, blockstun: 18, push: 150, height: 'mid', box: [100, 1100, 700, 1500] },
+  hp:  { rank: 2, startup: 9, active: 4, recovery: 19, dmg: 85, hitstun: 24, blockstun: 19, push: 200, height: 'mid', box: [120, 1150, 800, 1500] },
   lk:  { rank: 1, startup: 7, active: 3, recovery: 12, dmg: 50, hitstun: 17, blockstun: 13, push: 140, height: 'mid', box: [150, 450, 780, 850] },
-  hk:  { rank: 2, startup: 9, active: 4, recovery: 19, dmg: 95, hitstun: 21, blockstun: 16, push: 240, height: 'mid', box: [150, 900, 900, 1400] },
+  hk:  { rank: 2, startup: 11, active: 4, recovery: 24, dmg: 95, hitstun: 26, blockstun: 21, push: 240, height: 'mid', box: [150, 900, 900, 1400] },
   clp: { rank: 1, startup: 5, active: 3, recovery: 9,  dmg: 35, hitstun: 15, blockstun: 11, push: 110, height: 'mid', box: [120, 700, 680, 1000] },
   // Crouching uppercut: launches the opponent into the air (launch = upward speed); hold up
   // to jump after them (jc) and keep hitting while they fall.
@@ -359,7 +359,7 @@ CHARACTERS.trump = {
     q1: q1('OMBRADA', { startup: 11, push: 160, box: [100, 900, 900, 1500], travel: [0, 11, 20] }),
     q2: q2('NEGOCIAÇÃO', { startup: 15, push: 300, box: [100, 1000, 950, 1600], travel: [0, 15, 14] }),
     // Heavier strong punch: slower, hits harder.
-    hp: { ...normals.hp, startup: 8, recovery: 16, dmg: 95, push: 230 },
+    hp: { ...normals.hp, startup: 10, recovery: 20, dmg: 95, push: 230 },
     // Finisher of SOCO, SOCO, SOCO+ ("ACORDO FECHADO"): a lunging haymaker that knocks down.
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 115, hitstun: 0, blockstun: 16, push: 260, height: 'mid',
       box: [120, 1000, 900, 1550], travel: [0, 10, 26], kd: true },
@@ -485,7 +485,7 @@ CHARACTERS.lula = {
     // that knocks down.
     q1: q1('COMÍCIO', { startup: 10, box: [120, 800, 950, 1300], travel: [0, 10, 18] }),
     q2: q2('PALANQUE', { startup: 12, dmg: 115, box: [80, 900, 750, 2000], travel: [0, 12, 14], fly: [150, 30] }),
-    hp: { ...normals.hp, startup: 8, recovery: 16, dmg: 95, push: 230 },
+    hp: { ...normals.hp, startup: 10, recovery: 20, dmg: 95, push: 230 },
     // Finisher of SOCO, SOCO, SOCO+ ("COMPANHEIRADA"): a lunging hook that knocks down.
     tc: { rank: 2, startup: 10, active: 4, recovery: 20, dmg: 115, hitstun: 0, blockstun: 16, push: 260, height: 'mid',
       box: [120, 1000, 900, 1550], travel: [0, 10, 26], kd: true },
@@ -610,7 +610,7 @@ CHARACTERS.jorge = {
     // BÊNÇÃO: a push kick to the chest.
     lk: { ...normals.lk, startup: 8, push: 170, box: [150, 600, 850, 1150] },
     // QUEIXADA: a wide outside kick to the head.
-    hk: { ...normals.hk, startup: 10, box: [150, 950, 950, 1550] },
+    hk: { ...normals.hk, startup: 12, box: [150, 950, 950, 1550] },
     // Finisher of CHUTE, CHUTE+ ("RODA PUNK"): MEIA-LUA DE COMPASSO, a hand on the floor and the
     // heel swung round, which launches.
     tc: { rank: 2, startup: 12, active: 5, recovery: 20, dmg: 95, hitstun: 0, blockstun: 16, push: 150, height: 'mid',
