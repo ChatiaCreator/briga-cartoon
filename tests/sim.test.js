@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createGame, step, checksum } from '../src/sim/game.js';
 import { LP, HP, LK, HK, SUP, EX1, EX2, TAUNT, LEFT, RIGHT, DOWN, UP } from '../src/sim/bits.js';
 import * as moves from '../src/sim/moves.js';
-import { RULES } from '../src/sim/fighter.js';
+import { RULES, iniciar } from '../src/sim/fighter.js';
 
 // AGARRÃO is switched off in the game for now; its tests switch it on while they run.
 function throwsOn(t) { RULES.throws = true; t.after(() => { RULES.throws = false; }); }
@@ -1494,7 +1494,7 @@ test('CONTRA-GOLPE (HGL): the answer reaches whoever set it off from kicking dis
     toFight(g); const [f, o] = g.f;
     f.x = 0; o.x = dist;
     Object.assign(f, { st: 'attack', mv: 'sp4', sf: 2, hit: false });
-    Object.assign(o, { st: 'attack', mv: 'lk', sf: 0, hit: false });
+    iniciar(o, 'lk', g, f); // with the glide a real kick has
     const hp = o.hp;
     run(g, 60);
     assert.ok(o.hp < hp, `answers at ${dist} mm`);

@@ -7,6 +7,7 @@ import { poseFor } from './poses.js';
 import { Arena } from './scene.js';
 import { contactPoint, stopAtBody } from './toque.js';
 import { backOff } from './recuo.js';
+import { standOnFoot } from './apoio.js';
 import { Effects, Aura, Trail } from './effects.js';
 import { shadowTexture, loadImage } from './textures.js';
 import { CHARACTERS, lookOf } from '../sim/moves.js';
@@ -311,6 +312,7 @@ export class GameView {
       c.root.updateMatrixWorld(true);
       if (thrown) P.hipsOf = this.chars[1 - i].hipsHeight;
       c.applyPose(P, dt);
+      if (!thrown) standOnFoot(c, (this.stand ||= [{}, {}])[i], f, dt, g.hitstop > 0);
       c.cartoon?.(this.arena.cartoon);
       const sh = this.shadows[i];
       sh.position.set(x, 0.012, 0);

@@ -50,6 +50,8 @@ O `sw.js` pede sempre a versão nova ao servidor, então não há número de ver
 - **De muito perto (só desenho):** `src/render/recuo.js` desenha o atacante um pouco para trás na preparação;
   `src/render/toque.js` dobra o braço ou a perna para o golpe parar no corpo e põe a faísca no ponto do contato. A simulação não muda: recuar de verdade desequilibrou
   os lutadores (Flash caiu de 40% para 27%).
+- **Pé de apoio (só desenho):** as animações são presas pelo quadril; `src/render/apoio.js` desloca o desenho para o pé que está no
+  chão não escorregar durante o golpe. Isso muda onde o golpe encosta: mexeu nele, grave a tabela de contato de novo.
 - **Mãos:** os dedos nunca seguem as animações. O jogo fecha o punho; mão aberta é decidida em `OPEN_HANDS`
   (`src/render/character.js`).
 

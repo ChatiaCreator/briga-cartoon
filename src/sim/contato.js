@@ -5,7 +5,7 @@ import { TOQUE } from './alcance.js';
 
 export const MEIO_CORPO = 260;      // half the hurt box (see hurtbox in game.js)
 const FOLGA = 60;                   // the box reaches this much past the exact touch
-const JUSTO = { flash: { over: 30 } }; // moves with a smaller FOLGA: the axe kick comes down short facing left
+const JUSTO = { flash: { over: 30 }, arthur: { tc2: 20 } }; // moves with a smaller FOLGA: the axe kick comes down short facing left
 const MENOR = 640;                  // no move reaches less than this (two bodies stand 520 apart)
 
 // Blows that reach with something that isn't the body: waves, sound, shots and weapons held in the hand; or that
