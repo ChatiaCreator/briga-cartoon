@@ -299,7 +299,14 @@ export class GameView {
       this.wasLow[i] = low;
       const view = { ...f, x: x * 1000, sf: noToque(f, f.sf + sub), standT: this.standT[i], flip: this.somersault(i, f, g, dt),
         hpCount: Math.max(0, (this.hpCount?.[i] ?? 1) - 1) };
+      // Falling: a new hit or a bounce restarts the fall's count, the body goes on from where it was (see tipped).
+      const D = (this.falls ||= [{}, {}])[i];
+      if (f.st !== 'fall') { D.from = 0; D.k = 0; } else if (f.sf < D.sf) D.from = Math.max(0, D.k);
+      D.sf = f.st === 'fall' ? f.sf : 0;
+      if (f.st !== 'down') D.thrown = f.st === 'thrown';
+      view.fallFrom = D.from; view.fromThrow = D.thrown;
       const P = poseFor(view, g, this.T + i * 0.37);
+      D.k = view.fallK ?? D.k;
       poses.push(P);
       c.root.updateMatrixWorld(true);
       if (thrown) P.hipsOf = this.chars[1 - i].hipsHeight;

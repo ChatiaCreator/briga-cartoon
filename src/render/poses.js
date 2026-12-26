@@ -551,7 +551,7 @@ function grabbedPose(f, o) {
   const k = Math.max(0, o.sf - m.startup);
   if (G.fall && k >= t.land - G.fall) {
     // Thrown down: the knockdown fall, landing on the slam (then the game's 'down' takes over).
-    return { ...CLIP, clip: 'fall', clipTime: lerp(0.3, 1.7, clamp01((k - (t.land - G.fall)) / G.fall)), blend: 0.08, key: 'thrown:fall' };
+    return { ...CLIP, clip: 'Knocked_Down', clipTime: lerp(KD_IMPACT, KD_FLOOR, clamp01((k - (t.land - G.fall)) / G.fall)), lockXZ: true, blend: 0.08, key: 'thrown:fall' };
   }
   const [clip, a, b] = G.held;
   if (G.pulse && t.hits) {
@@ -570,21 +570,34 @@ function koFallPose(f) {
   const g = CHARACTERS[f.char].gravity;
   const vy = f.vy, y = Math.max(0, f.y);
   const left = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * y))) / g; // frames until landing
-  const k = clamp01(f.sf / Math.max(1, f.sf + left));
+  const k = tipped(f, f.sf / Math.max(1, f.sf + left));
   return { ...CLIP, clip: 'Knocked_Out', clipTime: lerp(KO_IMPACT, KO_FLOOR, k), lockXZ: true, key: 'kofall', blend: 0.06 };
 }
 
 // A fall clip played so its landing (clip time `floor`) comes on the frame the body touches
 // the ground (as koFallPose).
 const SWEEP_FLOOR = 1.45, BACK_FLOOR = 1.3;
-// Mixamo "Knocked Down": rocked by the blow at KD_IMPACT, thrown on the back at KD_FLOOR, then
-// rolls over onto the stomach by KD_END (where "Getting Up" starts).
-const KD_IMPACT = 0.45, KD_FLOOR = 1.15, KD_END = 2.75;
+// Mixamo "Knocked Down": rocked by the blow at KD_IMPACT, thrown on the back at KD_FLOOR and
+// lying flat by KD_END. (Later in the clip it rolls onto the stomach, but "Getting Up" sits up from the back.)
+const KD_IMPACT = 0.45, KD_FLOOR = 1.15, KD_END = 1.65;
+// How far the fall has got (0 rocked, 1 on the floor). Hit again in the air, or bounced off the floor, it goes on from how
+// far over the body already was (f.fallFrom, see view.js) instead of standing up again; it only curls back a little.
+function tipped(f, k) {
+  const a = f.fallFrom || 0, c = clamp01(k);
+  f.fallK = a + (1 - a) * c - 0.3 * a * Math.sin(Math.PI * c);
+  return f.fallK;
+}
+// The body touches down with weight: one small rebound before it lies still.
+const REBOUND = 10;
+function rebound(f, h) {
+  const k = clamp01(f.sf / REBOUND);
+  return [0, 0, 0, h * 4 * k * (1 - k), 0];
+}
 function fallSync(f, clip, from, floor) {
   const g = CHARACTERS[f.char].gravity;
   const vy = f.vy, y = Math.max(0, f.y);
   const left = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * y))) / g;
-  const k = clamp01(f.sf / Math.max(1, f.sf + left));
+  const k = tipped(f, f.sf / Math.max(1, f.sf + left));
   return { ...CLIP, clip, clipTime: lerp(from, floor, k), lockXZ: true, blend: 0.06 };
 }
 
@@ -817,7 +830,7 @@ function rawPose(f, g, T) {
           : { ...CLIP, clip: 'Big_Stomach_Hit', clipTime: 0.1 + k * 1.2 };                // doubles over
         return { ...CLIP, clip: 'Stomach_Hit', clipTime: 0.05 + k * 0.95 };
       }
-      if (f.hitRank >= 3) return { ...CLIP, clip: 'Receiving_Big_Uppercut', clipTime: 0.05 + k * 1.9 }; // specials: rocked
+      if (f.hitRank >= 3) return { ...CLIP, clip: 'Receiving_Big_Uppercut', clipTime: 0.05 + k * 1.1, lockXZ: true }; // specials: rocked (on the spot: the game does the pushing)
       if (heavy) return { ...CLIP, clip: 'Head_Hit_Big', clipTime: 0.05 + k * 1.2 };    // head snaps back
       return { ...CLIP, clip: 'Head_Hit_Light', clipTime: 0.05 + k * 0.75 };
     }
@@ -830,13 +843,14 @@ function rawPose(f, g, T) {
       // Knocked down: thrown on the back (Mixamo "Knocked Down"), landing with the jump.
       return { ...fallSync(f, 'Knocked_Down', KD_IMPACT, KD_FLOOR), key: 'fall' };
     case 'down':
-      if (f.hitKind === 'low') return { ...CLIP, clip: 'Sweep_Fall', clipTime: SWEEP_FLOOR + clamp01(t / 40) * 0.9, lockXZ: true };
-      // On the back, then rolls onto the stomach, ready for "Getting Up".
-      return { ...CLIP, clip: 'Knocked_Down', clipTime: KD_FLOOR + clamp01(t / 40) * (KD_END - KD_FLOOR), lockXZ: true, key: 'fall' };
+      if (f.hitKind === 'low') return { ...CLIP, clip: 'Sweep_Fall', clipTime: SWEEP_FLOOR + clamp01(t / 40) * 0.9, lockXZ: true, body: rebound(f, 0.06) };
+      // Flat on the back, ready to sit up ("Getting Up").
+      return { ...CLIP, clip: 'Knocked_Down', clipTime: KD_FLOOR + ease(clamp01(t / 24)) * (KD_END - KD_FLOOR), lockXZ: true, body: rebound(f, 0.08), key: 'fall',
+        ...(f.fromThrow ? { blend: 0.3 } : null) }; // thrown over the shoulder: uncurls from there
     case 'ko':
-      if (f.hitRank >= 4) return { ...CLIP, clip: 'Flying_Back_Death', clipTime: Math.min(2.95, BACK_FLOOR + t / 60), lockXZ: true, key: 'ko' };
+      if (f.hitRank >= 4) return { ...CLIP, clip: 'Flying_Back_Death', clipTime: Math.min(2.95, BACK_FLOOR + t / 60), lockXZ: true, body: rebound(f, 0.12), key: 'ko' };
       // Knocked out: lies flat on the back (Mixamo "Knocked Out", after the fall).
-      return { ...CLIP, clip: 'Knocked_Out', clipTime: Math.min(KO_LIE_END, KO_FLOOR + t / 60), lockXZ: true, key: 'ko' };
+      return { ...CLIP, clip: 'Knocked_Out', clipTime: Math.min(KO_LIE_END, KO_FLOOR + t / 60), lockXZ: true, body: rebound(f, 0.1), key: 'ko' };
     case 'roll': {
       // LEVANTAR ROLANDO: the roll of Quaternius' UAL "Roll" from the curl on the floor to standing.
       // Rolling back, the body is turned round to roll that way and turns back at the end.
@@ -848,8 +862,8 @@ function rawPose(f, g, T) {
     case 'rise':
       // After a sweep (on the back): a kip-up (Mixamo "Kip Up"), sped up.
       if (f.hitKind === 'low') return { ...CLIP, clip: 'Kip_Up', clipTime: 0.35 + clamp01(t / 18) * 1.4, lockXZ: true };
-      // Mixamo "Getting Up", sped up: rolls onto the hands and springs back to the stance.
-      return { ...CLIP, clip: 'Getting_Up', clipTime: 4.2 + clamp01(t / 18) * 1.7 };
+      // Mixamo "Getting Up", sped up: sits up, onto the hands, and springs back to the stance.
+      return { ...CLIP, clip: 'Getting_Up', clipTime: 4.2 + clamp01(t / 18) * 1.7, lockXZ: true, blend: 0.14 };
     case 'win':
       // Hotmonster pumps dumbbell curls (Rokoko mocap), one arm then the other.
       if (f.char === 'hotmonster') return { ...mocapPose(f, 'RK_Dumbbell_Curl_Rotation', t / 60, 16.0, 20.0, 16.0, 0.9, { hand: 'halteres' }), blend: 0.3 };

@@ -401,12 +401,13 @@ export function stepFighter(f, input, o, g) {
       }
       if (f.y <= 0) {
         f.jug = 0;
-        f.y = 0; f.vx = 0; f.vy = 0;
+        f.y = 0; f.vy = 0; // vx stays: slides on the floor (see slide)
         f.st = f.ko ? 'ko' : 'down'; f.sf = 0; f.inv = 70;
         g.events.push({ t: 'thud', f: f.id, x: f.x });
       }
       break;
     case 'down':
+      slide(f);
       if (f.sf >= ROLL_FROM && (dir === 4 || dir === 6)) {
         f.st = 'roll'; f.sf = 0; f.inv = ROLL_FRAMES; f.vx = ROLL_V * f.facing * (dir === 6 ? 1 : -1);
         g.events.push({ t: 'roll', f: f.id, x: f.x });
@@ -436,9 +437,18 @@ export function stepFighter(f, input, o, g) {
     case 'rise':
       if (f.sf >= 18) toNeutral(f);
       break;
-    default: // ko, win, lose: nothing to do
+    case 'ko':
+      slide(f);
+      break;
+    default: // win, lose: nothing to do
       break;
   }
+}
+
+// Landing from a fall the body doesn't stop dead: it slides on, slower every frame.
+function slide(f) {
+  f.x += f.vx;
+  f.vx = Math.trunc((f.vx * 3) / 4);
 }
 
 function land(f, g) {

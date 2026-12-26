@@ -1500,3 +1500,30 @@ test('CONTRA-GOLPE (HGL): the answer reaches whoever set it off from kicking dis
     assert.ok(o.hp < hp, `answers at ${dist} mm`);
   }
 });
+
+test('quem cai desliza um pouco no chão e para, sem sair da arena', () => {
+  for (const dir of [1, -1]) {
+    const g = createGame(['hotmonster', 'flash']);
+    while (g.phase !== 'fight') step(g, [0, 0]);
+    const f = g.f[1];
+    Object.assign(f, { st: 'fall', x: 0, y: 200, vx: 35 * dir, vy: 0, sf: 0, jug: 0, bounce: 0 });
+    while (f.st === 'fall') step(g, [0, 0]);
+    assert.equal(f.st, 'down');
+    const x = f.x;
+    for (let i = 0; i < 20; i++) step(g, [0, 0]);
+    const slid = (f.x - x) * dir;
+    assert.ok(slid > 40 && slid < 160, `deslizou ${slid} mm`);
+    assert.equal(f.vx + 0, 0);
+    const rest = f.x;
+    for (let i = 0; i < 15; i++) step(g, [0, 0]);
+    assert.equal(f.x, rest);
+  }
+});
+
+test('atingido de novo no ar, ou quicando, o corpo não volta à pose em pé', async () => {
+  const { poseFor } = await import('../src/render/poses.js');
+  const g = createGame(['hotmonster', 'flash']);
+  const f = { ...g.f[1], st: 'fall', sf: 0, y: 1, vy: 125, hitKind: 'head', hitRank: 2, ko: false };
+  const first = poseFor({ ...f, fallFrom: 0 }, g, 0).clipTime, again = poseFor({ ...f, fallFrom: 1 }, g, 0).clipTime;
+  assert.ok(again > first + 0.5);
+});
