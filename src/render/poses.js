@@ -672,6 +672,12 @@ const BLEND = {
 
 const PLANTED = new Set(['clk', 'clp', 'chp', 'chk', 'lk', 'hk', 'low']);
 
+// Out of the guard into a blow: the longer its wind-up, the longer the way in, always over well before it hits.
+function attackBlend(f) {
+  const m = CHARACTERS[f.char].moves[f.mv];
+  return m && !m.air ? Math.max(BLEND.attack, Math.min(0.13, m.startup * 0.6 / 60)) : BLEND.attack;
+}
+
 export function poseFor(f, g, T) {
   const p = rawPose(f, g, T);
   let key = f.st;
@@ -680,7 +686,7 @@ export function poseFor(f, g, T) {
   else if (f.st === 'walk' || f.st === 'crouch') key += f.guard ? ':g' : '';
   else if (f.st === 'idle' && g && g.phase === 'intro') key = 'intro';
   const blend = f.st === 'idle' && f.char !== 'flash' && g && g.phase === 'fight' && g.phaseF < 30
-    ? 0.35 : BLEND[f.st];
+    ? 0.35 : f.st === 'attack' ? attackBlend(f) : BLEND[f.st];
   // One attack cancelled into another (combos): a slightly longer blend, so the limb that
   // was striking (a kicking leg up in the air) comes back instead of teleporting.
   const cancelBlend = f.st === 'attack' ? CANCEL_BLEND : 0;
