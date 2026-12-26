@@ -7,7 +7,8 @@ import { qcf, dp, qcb, doubleBack, doubleFwd, HIST } from './motion.js';
 export const WALL = 4200;          // stage half-width (mm)
 export const MAX_DIST = 5600;      // farthest the two fighters may be apart
 export const BODY_W = 520;         // push-box width
-export const BUFFER = 8;           // frames a button press stays buffered (lenient: combos come out easily)
+export const BUFFER = 10;          // frames a button press stays buffered (lenient: combos come out easily)
+export const JAB_PAUSE = 2;        // frames of its way back a light attack shows before the next light one
 export const JAB_CHAIN = 4;        // most light attacks in a row (the jab string has four punches)
 const REACH_SLACK = 60;            // combo step-in aims this far inside the move's reach (mm)
 const MAX_STEP = 380;              // longest combo step-in (mm)
@@ -15,6 +16,7 @@ const LUNGE_V = 45;                // fastest glide of an opening blow (mm/frame
 export const METER_MAX = 1000;   // one level of the super meter (what a super costs)
 export const METER_LEVELS = 3;
 export const METER_CAP = METER_MAX * METER_LEVELS; // the meter fills up to three levels
+const TOGETHER = 4; // most frames between SOCO and SOCO+ for them to count as pressed together
 const MAX_WAIT = 2; // frames a lone SUPER or SOCO+ waits for the other one (SUPER MÁXIMO)
 // AGARRÃO is off until it has better animations (all its code stays; tests switch it on).
 export const RULES = { throws: false };
@@ -44,6 +46,7 @@ export function createFighter(id, char, x) {
     armor: 0, // hits soaked by the current move's ARMADURA
     gb: 0, // 1 while the guard is broken (DECRETO): the arms are knocked open
     hist: new Array(HIST).fill(5), prev: 0, press: BUTTONS.map(() => 99),
+    clock: 0, when: BUTTONS.map(() => 0), // frames read so far; the one each button was last pressed on
   };
 }
 
@@ -97,8 +100,9 @@ export function recordInput(f, input, frozen = false) {
   f.hist.push(dir);
   const pressed = input & ~f.prev;
   f.prev = input;
+  f.clock++;
   for (let i = 0; i < BUTTONS.length; i++) {
-    if (pressed & BUTTONS[i]) f.press[i] = 0;
+    if (pressed & BUTTONS[i]) { f.press[i] = 0; f.when[i] = f.clock; }
     else if (!frozen && f.press[i] < 99) f.press[i]++;
   }
 }
@@ -128,17 +132,19 @@ function chooseMove(f, dir, air, minRank, o = null) {
     }
     if (buffered(f, SUP) && f.meter >= METER_MAX && ok('super')) { consume(f, SUP); return 'super'; }
     const lp = buffered(f, LP), hp = buffered(f, HP);
+    // The shortcut is the two pressed together, not one after the other in a string.
+    const both = lp && hp && Math.abs(f.when[BUTTONS.indexOf(LP)] - f.when[BUTTONS.indexOf(HP)]) <= TOGETHER;
     // Special 2: →↓↘ + punch, or forward + the shortcut (LP+HP). A rising blow.
-    if ((lp || hp) && ok('sp2') && (dp(f.hist) || (lp && hp && dir === 6))) { consume(f, LP); consume(f, HP); return 'sp2'; }
+    if ((lp || hp) && ok('sp2') && (dp(f.hist) || (both && dir === 6))) { consume(f, LP); consume(f, HP); return 'sp2'; }
     // Special 3: ↓↙← + kick, or back + the shortcut.
     const lk = buffered(f, LK), hk = buffered(f, HK);
-    if (ok('sp3') && (((lk || hk) && qcb(f.hist)) || (lp && hp && dir === 4))) {
+    if (ok('sp3') && (((lk || hk) && qcb(f.hist)) || (both && dir === 4))) {
       consume(f, LK); consume(f, HK); consume(f, LP); consume(f, HP); return 'sp3';
     }
     // Special 4 (some fighters only): ↓↙← + punch.
     if ((lp || hp) && ok('sp4') && qcb(f.hist)) { consume(f, LP); consume(f, HP); return 'sp4'; }
     // Special: quarter circle forward + punch, or the shortcut LP+HP together.
-    if ((lp || hp) && ok('special') && (qcf(f.hist) || (lp && hp))) {
+    if ((lp || hp) && ok('special') && (qcf(f.hist) || both)) {
       consume(f, LP); consume(f, HP); return 'special';
     }
   }
@@ -464,6 +470,16 @@ function opponentThreatens(f, o, g) {
   return o.st === 'attack' || g.proj.some((p) => p.owner !== f.id && Math.abs(p.x - f.x) < 2200);
 }
 
+// Buttons come out in the order they were pressed: SOCO, SOCO, SOCO+ tapped quickly doesn't skip the second SOCO, still
+// waiting for the first one's arm to come back (JAB_PAUSE).
+function lightFirst(f, m, o) {
+  if (m.rank !== 1 || o.combo >= JAB_CHAIN) return false;
+  // (when, not press: presses don't age during the hit-stop, and there they would all look pressed at once.)
+  const last = (bits) => Math.max(-1, ...bits.filter((b) => buffered(f, b)).map((b) => f.when[BUTTONS.indexOf(b)]));
+  const light = last([LP, LK]);
+  return light >= 0 && last([HP, HK]) > light + TOGETHER;
+}
+
 function stepAttack(f, dir, o, g) {
   const m = getMove(f);
   if (m.throw) { stepThrow(f, m, o, g); return; }
@@ -603,7 +619,7 @@ function stepAttack(f, dir, o, g) {
       if (sp) { startMove(f, sp, g, o); return; }
     }
     // The fighter's own sequence (target combo): goes straight into its finisher.
-    for (const t of CHARACTERS[f.char].targets || []) {
+    for (const t of lightFirst(f, m, o) ? [] : CHARACTERS[f.char].targets || []) {
       if ((t.from === f.mv || (t.from === 'hp' && f.mv === 'nhp')) && f.chain >= t.minChain && buffered(f, BTN[t.btn])) {
         consume(f, BTN[t.btn]);
         startMove(f, t.to, g, o);
@@ -617,8 +633,17 @@ function stepAttack(f, dir, o, g) {
   // Combo cancel: once a move connected, a stronger move can interrupt it. Light attacks
   // chain into each other up to JAB_CHAIN hits in a row.
   if (f.hit && f.sf >= m.startup && f.sf < (m.rank === 3 ? moveTotal(m) : m.startup + m.active + 8)) {
-    const minRank = m.rank === 1 ? (o.combo >= JAB_CHAIN ? 2 : 1) : m.rank + 1;
-    const next = chooseMove(f, dir, false, minRank, o);
+    // (the next light one waits for the arm or leg to start coming back; stronger moves don't wait)
+    const light = f.sf >= m.startup + m.active + JAB_PAUSE && o.combo < JAB_CHAIN;
+    const minRank = m.rank === 1 ? (light ? 1 : 2) : m.rank + 1;
+    let next = '';
+    if (!lightFirst(f, m, o)) next = chooseMove(f, dir, false, minRank, o);
+    else if (light) {
+      const i = BUTTONS.indexOf(HP), j = BUTTONS.indexOf(HK), hp = f.press[i], hk = f.press[j];
+      f.press[i] = f.press[j] = 99;
+      next = chooseMove(f, dir, false, 1, o);
+      f.press[i] = hp; f.press[j] = hk;
+    }
     if (next) { startMove(f, next, g, o); return; }
   }
   if (f.sf >= moveTotal(m)) toNeutral(f);

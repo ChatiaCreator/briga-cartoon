@@ -13,17 +13,17 @@ import { porImpacto } from './impacto.js';
 import { porContato } from './contato.js';
 
 const normals = {
-  lp:  { rank: 1, startup: 4, active: 3, recovery: 7,  dmg: 40, hitstun: 14, blockstun: 10, push: 120, height: 'mid', box: [120, 1200, 680, 1500] },
+  lp:  { rank: 1, startup: 5, active: 3, recovery: 10, dmg: 40, hitstun: 17, blockstun: 13, push: 120, height: 'mid', box: [120, 1200, 680, 1500] },
   // SOCO+ up close (see NEAR in fighter.js): quicker and with more hitstun than the far one.
-  nhp: { rank: 2, startup: 5, active: 3, recovery: 15, dmg: 80, hitstun: 22, blockstun: 15, push: 150, height: 'mid', box: [100, 1100, 700, 1500] },
+  nhp: { rank: 2, startup: 6, active: 3, recovery: 15, dmg: 80, hitstun: 22, blockstun: 15, push: 150, height: 'mid', box: [100, 1100, 700, 1500] },
   hp:  { rank: 2, startup: 7, active: 4, recovery: 15, dmg: 85, hitstun: 20, blockstun: 15, push: 200, height: 'mid', box: [120, 1150, 800, 1500] },
-  lk:  { rank: 1, startup: 5, active: 3, recovery: 10, dmg: 50, hitstun: 15, blockstun: 11, push: 140, height: 'mid', box: [150, 450, 780, 850] },
+  lk:  { rank: 1, startup: 7, active: 3, recovery: 12, dmg: 50, hitstun: 17, blockstun: 13, push: 140, height: 'mid', box: [150, 450, 780, 850] },
   hk:  { rank: 2, startup: 9, active: 4, recovery: 19, dmg: 95, hitstun: 21, blockstun: 16, push: 240, height: 'mid', box: [150, 900, 900, 1400] },
-  clp: { rank: 1, startup: 4, active: 3, recovery: 7,  dmg: 35, hitstun: 13, blockstun: 9,  push: 110, height: 'mid', box: [120, 700, 680, 1000] },
+  clp: { rank: 1, startup: 5, active: 3, recovery: 9,  dmg: 35, hitstun: 15, blockstun: 11, push: 110, height: 'mid', box: [120, 700, 680, 1000] },
   // Crouching uppercut: launches the opponent into the air (launch = upward speed); hold up
   // to jump after them (jc) and keep hitting while they fall.
   chp: { rank: 2, startup: 6, active: 5, recovery: 18, dmg: 80, hitstun: 20, blockstun: 14, push: 160, height: 'mid', box: [80, 900, 620, 1800], launch: 150, jc: true },
-  clk: { rank: 1, startup: 5, active: 3, recovery: 9,  dmg: 40, hitstun: 14, blockstun: 10, push: 120, height: 'low', box: [150, 0, 780, 300] },
+  clk: { rank: 1, startup: 7, active: 3, recovery: 11, dmg: 40, hitstun: 16, blockstun: 12, push: 120, height: 'low', box: [150, 0, 780, 300] },
   // RASTEIRA: spinning sweep on the floor (Mixamo "Leg Sweep") that knocks down. Block it crouching.
   chk: { rank: 2, startup: 9, active: 4, recovery: 22, dmg: 80, hitstun: 0, blockstun: 12, push: 180, height: 'low', box: [150, 0, 950, 320], kd: true },
   jlp: { rank: 1, startup: 5, active: 8, recovery: 0,  dmg: 50, hitstun: 16, blockstun: 11, push: 100, height: 'high', box: [80, 650, 620, 1100], air: true },
@@ -608,7 +608,7 @@ CHARACTERS.jorge = {
   moves: {
     ...normals,
     // BÊNÇÃO: a push kick to the chest.
-    lk: { ...normals.lk, startup: 6, push: 170, box: [150, 600, 850, 1150] },
+    lk: { ...normals.lk, startup: 8, push: 170, box: [150, 600, 850, 1150] },
     // QUEIXADA: a wide outside kick to the head.
     hk: { ...normals.hk, startup: 10, box: [150, 950, 950, 1550] },
     // Finisher of CHUTE, CHUTE+ ("RODA PUNK"): MEIA-LUA DE COMPASSO, a hand on the floor and the

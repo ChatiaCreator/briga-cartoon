@@ -22,10 +22,10 @@ test('Flash punch variants retain original timing and collision bounds', () => {
   const g = createGame(['flash','flash']);
   g.phase = 'fight';
   assert.equal(variantCount('flash','clp'),2);
-  for (let chain=0;chain<2;chain++) for (let sf=0;sf<14;sf++) {
+  for (let chain=0;chain<2;chain++) for (let sf=0;sf<17;sf++) {
     const f = {...g.f[0],x:0,st:'attack',mv:'clp',sf,chain};
-    assert.equal(moveActive(f),sf>=4 && sf<=6);
-    assert.deepEqual(attackBox(f),[120,700,620,1000]);
+    assert.equal(moveActive(f),sf>=5 && sf<=7);
+    assert.deepEqual(attackBox(f),[120,700,600,1000]);
     assert.deepEqual(hurtbox(f),[-260,0,260,1100]);
     if (moveActive(f)) assert.equal(poseFor(f,g,0).punchExtension,1);
   }

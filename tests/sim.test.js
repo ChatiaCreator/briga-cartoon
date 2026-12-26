@@ -331,7 +331,7 @@ test('Genildo ENQUADRO: CHUTE, CHUTE, SOCO+ launches into a shot', () => {
   const g = createGame(['genildo', 'flash']);
   toFight(g); approach(g, 650);
   const hp = g.f[1].hp;
-  seq(g, [[LK, 8], [LK, 8], [HP, 24], [LP | HP, 60]]);
+  seq(g, [[LK, 12], [LK, 12], [HP, 24], [LP | HP, 60]]);
   assert.ok(hp - g.f[1].hp >= 220, `dealt ${hp - g.f[1].hp}`);
 });
 
@@ -525,7 +525,7 @@ test('every fighter has a second signature string that knocks down', () => {
 
 // Presses each button `gap` frames after the previous one (held `hold`), and reports the
 // biggest combo the opponent took and whether a signature finisher came out.
-function combo(g, presses, gap = 8, hold = 0) {
+function combo(g, presses, gap = 10, hold = 0) {
   let best = 0, target = false;
   const watch = (bits) => {
     step(g, [bits | hold, 0]);
@@ -1526,4 +1526,28 @@ test('atingido de novo no ar, ou quicando, o corpo não volta à pose em pé', a
   const f = { ...g.f[1], st: 'fall', sf: 0, y: 1, vy: 125, hitKind: 'head', hitRank: 2, ko: false };
   const first = poseFor({ ...f, fallFrom: 0 }, g, 0).clipTime, again = poseFor({ ...f, fallFrom: 1 }, g, 0).clipTime;
   assert.ok(again > first + 0.5);
+});
+
+test('golpe fraco repetido: o próximo só sai quando o braço ou a perna começa a voltar', () => {
+  for (const [bit, mv] of [[LP, 'lp'], [LK, 'lk']]) for (const id of Object.keys(moves.CHARACTERS)) {
+    const g = createGame([id, 'genildo']);
+    toFight(g); approach(g, 650);
+    const m = moves.CHARACTERS[id].moves[mv];
+    let sf = 0, repeats = 0;
+    for (let i = 0; i < 60; i++) {
+      const last = g.f[0].mv === mv ? g.f[0].sf : 0;
+      step(g, [i % 5 < 2 ? bit : 0, 0]);
+      if (last > 1 && g.events.some((e) => e.t === 'move' && e.f === 0)) { repeats++; sf = last; assert.ok(sf + 1 >= m.startup + m.active + 2, `${id} ${mv}: saiu no quadro ${sf}`); }
+    }
+    assert.ok(repeats > 0, `${id} ${mv}`);
+  }
+});
+
+test('botões saem na ordem: SOCO, SOCO, SOCO+ rápido não pula o segundo SOCO nem vira especial', () => {
+  const g = createGame(['hotmonster', 'genildo']);
+  toFight(g); approach(g, 650);
+  const out = [];
+  for (const b of [LP, LP, HP]) { for (let i = 0; i < 11; i++) { step(g, [i === 0 ? b : 0, 0]); for (const e of g.events) if (e.t === 'move' && e.f === 0) out.push(e.mv); } }
+  for (let i = 0; i < 20; i++) { step(g, [0, 0]); for (const e of g.events) if (e.t === 'move' && e.f === 0) out.push(e.mv); }
+  assert.deepEqual(out.slice(0, 3), ['lp', 'lp', 'tc']);
 });
