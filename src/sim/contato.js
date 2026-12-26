@@ -5,6 +5,7 @@ import { TOQUE } from './alcance.js';
 
 export const MEIO_CORPO = 260;      // half the hurt box (see hurtbox in game.js)
 const FOLGA = 60;                   // the box reaches this much past the exact touch
+const JUSTO = { flash: { over: 30 } }; // moves with a smaller FOLGA: the axe kick comes down short facing left
 const MENOR = 640;                  // no move reaches less than this (two bodies stand 520 apart)
 
 // Blows that reach with something that isn't the body: waves, sound, shots and weapons held in the hand; or that
@@ -20,7 +21,7 @@ export function porContato(personagens) {
     for (const [id, m] of Object.entries(c.moves)) {
       const toque = TOQUE[char]?.[id];
       if (!toque || semContato(char, id, m)) continue;
-      const antes = m.box[2] + MEIO_CORPO, alcance = Math.min(antes, Math.max(MENOR, toque + FOLGA));
+      const antes = m.box[2] + MEIO_CORPO, alcance = Math.min(antes, Math.max(MENOR, toque + (JUSTO[char]?.[id] ?? FOLGA)));
       if (alcance >= antes) continue;
       // falta: how much reach the glide has to give back.
       c.moves[id] = { ...m, box: [m.box[0], m.box[1], alcance - MEIO_CORPO, m.box[3]], falta: antes - alcance };

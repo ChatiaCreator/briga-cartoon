@@ -288,7 +288,11 @@ function maxPose(f, m) {
       const time = t < 14 ? k(0, 4.2, t / 14) : k(4.2, 7.0, (t - 14) / (armadaFrom - 14));
       return { ...CLIP, clip: 'Talking_On_A_Cell_Phone', clipTime: time, lockXZ: true, hand: t >= 4 && t < armadaFrom - 2 ? 'phone' : null, blend: 0.12 };
     }
-    return enterClip({ ...later('special', armadaFrom, 18, m.recovery), key: 'max:armada', blend: 0.1 }, t, armadaFrom, sf => maxPose({ ...f, sf }, m));
+    // The leg stays out while it can hit, then catches up on the way back.
+    const S = m.startup, A = m.active, out = A * 0.35;
+    const sf = t < S ? t : t < S + A ? S + (t - S) * 0.35 : S + out + (t - S - A) * (m.recovery + A - out) / m.recovery;
+    const armada = attackPose({ ...f, mv: 'special', sf: sf - armadaFrom }, { startup: 18, active: A, recovery: m.recovery });
+    return enterClip({ ...armada, key: 'max:armada', blend: 0.1 }, t, armadaFrom, sf => maxPose({ ...f, sf }, m));
   }
   if (f.char === 'davidson') {
     // NUVEM DE FUMAÇA: crouches into the smoke (not drawn while gone, see view.js), then the CHAPA
@@ -371,7 +375,8 @@ function specialPose(f, m) {
     const total = m.startup + m.active + m.recovery;
     const starts = m.hits.map((h) => m.startup + h);
     const s = segmentOf(t, starts);
-    const clips = [['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6], ['Chapa_2', 0.2, 0.55, 0.65, 1.05], tocar('chute_giratorio_saltando')];
+    const clips = [['Meia_Lua_De_Frente', 0.6, 0.95, 1.05, 1.6], ['Chapa_2', 0.2, 0.55, 0.65, 1.05],
+      tocar({ golpe: 'parafuso', acerto: [0.705, 0.74] })];
     const pose = segment(t, starts, m.win, total, s, clips[s]);
     if (s === 0) return pose;
     return enterClip(pose, t, starts[s] - 8, sf => specialPose({ ...f, sf }, m));

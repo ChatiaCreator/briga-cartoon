@@ -94,9 +94,9 @@ export const GOLPES = {
   meia_lua_compasso: { nome: 'Meia-lua de compasso', arte: 'capoeira', parte: 'peD', clip: 'Meia_Lua_De_Compasso', tempos: [0.5, 1.18, 1.28, 1.73], base: 'parado' },
   chapeu_de_couro: { nome: 'Chapéu de couro', arte: 'capoeira', parte: 'peE', clip: 'Chapeu_De_Couro', tempos: [0.4, 1.5, 1.6, 2.2], base: 'parado' },
   estrela: { nome: 'Martelo do chão sem mão (estrela)', arte: 'capoeira', parte: 'peD', clip: 'Martelo_Do_Chau_Sem_Mao', tempos: [0.3, 1.12, 1.3, 2.1], base: 'parado' },
-  au_batido: { nome: 'Aú batido', arte: 'capoeira', parte: 'peD', clip: 'Flip_Kick_Back', tempos: [0.5, 0.95, 1.1, 1.9], base: 'parado' },
+  au_batido: { nome: 'Aú batido', arte: 'capoeira', parte: 'peD', clip: 'Flip_Kick_Back', tempos: [0.5, 0.88, 1.03, 1.9], base: 'parado' },
   mortal_frente: { nome: 'Mortal para a frente', arte: 'capoeira', parte: 'peD', clip: 'Flip_Kick_Front', tempos: [0.4, 1.25, 1.45, 1.55], base: 'parado' },
-  parafuso: { nome: 'Parafuso', arte: 'capoeira', parte: 'peD', clip: 'FA_BTwist_Kick', tempos: [0.2, 0.58, 0.74, 1.1], base: 'parado' },
+  parafuso: { nome: 'Parafuso', arte: 'capoeira', parte: 'peD', clip: 'FA_BTwist_Kick', tempos: [0.28, 0.69, 0.71, 1.15], base: 'parado' },
 
   // MMA
   chute_baixo: { nome: 'Chute baixo na perna', arte: 'mma', parte: 'peD', clip: 'Mma_Low_Kick', tempos: [0.3, 0.56, 0.64, 1.1], base: 'parado' },
